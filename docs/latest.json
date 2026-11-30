@@ -1,7 +1,7 @@
 {
-  "game_date": "2026-11-28",
-  "generated_at": "2026-11-29T23:27:38+08:00",
-  "total_games": 5,
+  "game_date": "2026-11-29",
+  "generated_at": "2026-12-01T03:00:13+08:00",
+  "total_games": 10,
   "rating_scale": [
     "夯",
     "顶级",
@@ -11,67 +11,45 @@
     "拉完了"
   ],
   "rating_counts": {
-    "夯": 1,
+    "夯": 4,
     "顶级": 1,
-    "人上人": 1,
+    "人上人": 2,
     "NPC": 0,
-    "拉": 0,
-    "拉完了": 2
+    "拉": 2,
+    "拉完了": 1
   },
   "postseason": false,
-  "headline": "步行者 107-108 公牛",
-  "lead": "今天 5 场，最胶着的是步行者 107-108 公牛：交替领先 11 次，打平 4 次，直到终场分差都没超过 5 分，公牛一度落后 17 分。",
+  "headline": "热火 124-119 骑士",
+  "lead": "今天 10 场，最胶着的是热火 124-119 骑士：交替领先 13 次，打平 15 次，直到终场分差都没超过 5 分。",
   "focus": [
     {
-      "cn": "杜兰特",
-      "state": "played",
-      "team": "火箭",
-      "opp": "76人",
-      "result": "胜",
-      "pts": "16",
-      "reb": "2",
-      "ast": "4",
-      "reason": ""
-    },
-    {
-      "cn": "詹姆斯",
-      "state": "dnp",
-      "team": "76人",
-      "opp": "火箭",
-      "result": "负",
-      "pts": "",
-      "reb": "",
-      "ast": "",
-      "reason": ""
-    },
-    {
-      "cn": "库里",
-      "state": "idle",
-      "team": "勇士",
-      "opp": "",
-      "result": "",
-      "pts": "",
-      "reb": "",
-      "ast": "",
-      "reason": ""
-    },
-    {
       "cn": "东契奇",
-      "state": "idle",
+      "state": "played",
       "team": "湖人",
-      "opp": "",
-      "result": "",
-      "pts": "",
-      "reb": "",
-      "ast": "",
+      "opp": "灰熊",
+      "result": "胜",
+      "pts": "38",
+      "reb": "7",
+      "ast": "6",
       "reason": ""
     },
     {
       "cn": "文班亚马",
-      "state": "idle",
+      "state": "played",
       "team": "马刺",
-      "opp": "",
-      "result": "",
+      "opp": "凯尔特人",
+      "result": "胜",
+      "pts": "40",
+      "reb": "10",
+      "ast": "3",
+      "reason": "轰下 40 分 · 7 记盖帽"
+    },
+    {
+      "cn": "库里",
+      "state": "dnp",
+      "team": "勇士",
+      "opp": "快船",
+      "result": "胜",
       "pts": "",
       "reb": "",
       "ast": "",
@@ -79,8 +57,30 @@
     },
     {
       "cn": "杨瀚森",
-      "state": "idle",
+      "state": "dnp",
       "team": "开拓者",
+      "opp": "鹈鹕",
+      "result": "胜",
+      "pts": "",
+      "reb": "",
+      "ast": "",
+      "reason": ""
+    },
+    {
+      "cn": "詹姆斯",
+      "state": "idle",
+      "team": "76人",
+      "opp": "",
+      "result": "",
+      "pts": "",
+      "reb": "",
+      "ast": "",
+      "reason": ""
+    },
+    {
+      "cn": "杜兰特",
+      "state": "idle",
+      "team": "火箭",
       "opp": "",
       "result": "",
       "pts": "",
@@ -89,203 +89,327 @@
       "reason": ""
     }
   ],
-  "breakouts": [],
-  "records": [
+  "breakouts": [
     {
-      "cn": "生涯新高 30 分",
-      "who": "凯尔·韦尔",
-      "team": "",
-      "kind": "球星",
-      "game": "雷霆 111-119 雄鹿",
-      "source": "Kel’el Ware scores career-high 30 points as the Bucks beat the Thunder 119-111"
+      "cn": "Nurkic",
+      "reason": "三双 10分 13板 13助",
+      "rank": 2,
+      "pts": "10",
+      "reb": "13",
+      "ast": "13",
+      "team": "爵士",
+      "opp": "太阳",
+      "result": "胜"
+    },
+    {
+      "cn": "斯科蒂·巴恩斯",
+      "reason": "轰下 41 分",
+      "rank": 3,
+      "pts": "41",
+      "reb": "10",
+      "ast": "4",
+      "team": "猛龙",
+      "opp": "掘金",
+      "result": "胜"
     }
   ],
+  "records": [],
   "cover": {
-    "date": "2026年11月28日",
-    "away": "步行者",
-    "away_score": 107,
-    "away_color": "0c2340",
-    "home": "公牛",
-    "home_score": 108,
-    "home_color": "ce1141",
-    "footer": "全联盟 5 场|今日最胶着"
+    "date": "2026年11月29日",
+    "away": "热火",
+    "away_score": 124,
+    "away_color": "98002e",
+    "home": "骑士",
+    "home_score": 119,
+    "home_color": "860038",
+    "footer": "全联盟 10 场|今日最胶着"
   },
   "best_action": {
-    "player": "小温德尔·卡特",
-    "kind": "alley",
-    "dist_ft": 3,
+    "player": "Santos",
+    "kind": "clutch",
+    "dist_ft": null,
     "period": 4,
-    "clock_sec": 537.0,
-    "game": "魔术 116-91 奇才"
+    "clock_sec": 0.3,
+    "game": "快船 103-105 勇士"
   },
   "tomorrow": {
-    "date": "2026-11-29",
-    "date_cn": "11月29日（周日）",
+    "date": "2026-11-30",
+    "date_cn": "11月30日（周一）",
     "days_ahead": 1,
-    "total": 10,
+    "total": 7,
     "postseason": false,
     "pick": {
-      "away": "凯尔特人",
-      "home": "马刺",
-      "away_record": "12-7",
-      "home_record": "16-4",
-      "bj_date": "11月30日",
-      "bj_time": "05:00",
+      "away": "湖人",
+      "home": "火箭",
+      "away_record": "16-4",
+      "home_record": "15-5",
+      "bj_date": "12月1日",
+      "bj_time": "08:30",
       "national": [
-        "NBA TV"
+        "NBCSN"
       ],
       "stars": [
-        "文班亚马"
+        "东契奇",
+        "杜兰特"
       ],
       "postseason": false,
       "facts": [
-        "NBA TV 全美直播",
-        "两边都赢得多（12胜7负 / 16胜4负）",
-        "文班亚马 出战"
+        "NBCSN 全美直播",
+        "两队战绩咬在一起（16胜4负 / 15胜5负）",
+        "东契奇、杜兰特 出战"
       ],
-      "score": 155.9
+      "score": 215.5
     },
     "watch": [
       {
-        "away": "湖人",
-        "home": "灰熊",
-        "bj_date": "11月30日",
-        "bj_time": "05:00",
+        "away": "马刺",
+        "home": "雄鹿",
+        "bj_date": "12月1日",
+        "bj_time": "09:00",
         "national": [],
         "core": true
-      },
-      {
-        "away": "快船",
-        "home": "勇士",
-        "bj_date": "11月30日",
-        "bj_time": "09:30",
-        "national": [],
-        "core": true
-      },
-      {
-        "away": "鹈鹕",
-        "home": "开拓者",
-        "bj_date": "11月30日",
-        "bj_time": "07:00",
-        "national": [],
-        "core": false
       }
     ],
     "status": "play"
   },
   "games": [
     {
-      "away": "魔术",
-      "home": "奇才",
-      "away_score": 116,
-      "home_score": 91,
-      "label": null,
-      "rating": {
-        "key": "F",
-        "name": "拉完了",
-        "reason": "赢 25 分，从头花到尾"
-      },
-      "series": null,
-      "overtimes": 0,
-      "hook": "魔术最多领先 37 分，末段被追到 25 分。",
-      "drama": {
-        "lead_changes": 10,
-        "ties": 2,
-        "comeback": 3,
-        "close_seconds_q4": 0,
-        "score": 49.0,
-        "clutch": null
-      }
-    },
-    {
-      "away": "篮网",
-      "home": "黄蜂",
-      "away_score": 118,
-      "home_score": 116,
-      "label": null,
-      "rating": {
-        "key": "A",
-        "name": "顶级",
-        "reason": "只差 2 分"
-      },
-      "series": null,
-      "overtimes": 0,
-      "hook": "篮网只赢 2 分，最后时刻才定胜负。",
-      "drama": {
-        "lead_changes": 1,
-        "ties": 2,
-        "comeback": 2,
-        "close_seconds_q4": 47,
-        "score": 59.6,
-        "clutch": null
-      }
-    },
-    {
-      "away": "步行者",
-      "home": "公牛",
-      "away_score": 107,
-      "home_score": 108,
+      "away": "热火",
+      "home": "骑士",
+      "away_score": 124,
+      "home_score": 119,
       "label": "今日最胶着",
       "rating": {
         "key": "S",
         "name": "夯",
-        "reason": "落后 17 分翻盘，最后只差 1 分"
+        "reason": "末节咬了 9 分钟，最后只差 5 分"
       },
       "series": null,
       "overtimes": 0,
-      "hook": "公牛一度落后 17 分，翻盘赢 1 分。",
+      "hook": "热火只赢 5 分，最后时刻才定胜负。",
       "drama": {
-        "lead_changes": 11,
-        "ties": 4,
-        "comeback": 17,
-        "close_seconds_q4": 569,
-        "score": 171.6,
+        "lead_changes": 13,
+        "ties": 15,
+        "comeback": 6,
+        "close_seconds_q4": 566,
+        "score": 182.4,
         "clutch": null
       }
     },
     {
-      "away": "雷霆",
-      "home": "雄鹿",
-      "away_score": 111,
-      "home_score": 119,
-      "label": "今日最大逆转",
+      "away": "湖人",
+      "home": "灰熊",
+      "away_score": 103,
+      "home_score": 95,
+      "label": "今日最功亏一篑",
       "rating": {
         "key": "B",
         "name": "人上人",
-        "reason": "从落后 10 分打回来"
+        "reason": "只差 8 分"
       },
       "series": null,
       "overtimes": 0,
-      "hook": "全场交替领先 10 次、打平 6 次，雄鹿最后阶段才拉开 8 分。",
+      "hook": "全场交替领先 6 次、打平 3 次，湖人最后阶段才拉开 8 分。",
       "drama": {
-        "lead_changes": 10,
-        "ties": 6,
-        "comeback": 10,
-        "close_seconds_q4": 346,
-        "score": 97.2,
+        "lead_changes": 6,
+        "ties": 3,
+        "comeback": 2,
+        "close_seconds_q4": 263,
+        "score": 68.6,
         "clutch": null
       }
     },
     {
-      "away": "76人",
-      "home": "火箭",
-      "away_score": 93,
-      "home_score": 131,
+      "away": "凯尔特人",
+      "home": "马刺",
+      "away_score": 105,
+      "home_score": 126,
+      "label": null,
+      "rating": {
+        "key": "D",
+        "name": "拉",
+        "reason": "赢 21 分，末节没缠斗"
+      },
+      "series": null,
+      "overtimes": 0,
+      "hook": "马刺最多领先 23 分，最终赢 21 分。",
+      "drama": {
+        "lead_changes": 8,
+        "ties": 5,
+        "comeback": 8,
+        "close_seconds_q4": 0,
+        "score": 55.0,
+        "clutch": null
+      }
+    },
+    {
+      "away": "太阳",
+      "home": "爵士",
+      "away_score": 105,
+      "home_score": 112,
+      "label": null,
+      "rating": {
+        "key": "S",
+        "name": "夯",
+        "reason": "末节咬了 9 分钟，最后只差 7 分"
+      },
+      "series": null,
+      "overtimes": 0,
+      "hook": "全场交替领先 15 次、打平 13 次，爵士最后阶段才拉开 7 分。",
+      "drama": {
+        "lead_changes": 15,
+        "ties": 13,
+        "comeback": 9,
+        "close_seconds_q4": 540,
+        "score": 158.0,
+        "clutch": null
+      }
+    },
+    {
+      "away": "魔术",
+      "home": "活塞",
+      "away_score": 108,
+      "home_score": 101,
+      "label": null,
+      "rating": {
+        "key": "B",
+        "name": "人上人",
+        "reason": "只差 7 分"
+      },
+      "series": null,
+      "overtimes": 0,
+      "hook": "全场交替领先 8 次、打平 6 次，魔术最后阶段才拉开 7 分。",
+      "drama": {
+        "lead_changes": 8,
+        "ties": 6,
+        "comeback": 5,
+        "close_seconds_q4": 289,
+        "score": 94.1,
+        "clutch": null
+      }
+    },
+    {
+      "away": "老鹰",
+      "home": "尼克斯",
+      "away_score": 132,
+      "home_score": 108,
       "label": "今日最平淡",
       "rating": {
         "key": "F",
         "name": "拉完了",
-        "reason": "赢 38 分，全程没缠斗"
+        "reason": "赢 24 分，全程没缠斗"
       },
       "series": null,
       "overtimes": 0,
-      "hook": "火箭最多领先 42 分，最终赢 38 分。",
+      "hook": "老鹰最多领先 30 分，最终赢 24 分。",
       "drama": {
-        "lead_changes": 1,
-        "ties": 1,
-        "comeback": 8,
+        "lead_changes": 0,
+        "ties": 0,
+        "comeback": 0,
         "close_seconds_q4": 0,
-        "score": 15.0,
+        "score": 0.0,
+        "clutch": null
+      }
+    },
+    {
+      "away": "掘金",
+      "home": "猛龙",
+      "away_score": 105,
+      "home_score": 118,
+      "label": null,
+      "rating": {
+        "key": "A",
+        "name": "顶级",
+        "reason": "落后 12 分翻盘，但最后拉开到 13 分"
+      },
+      "series": null,
+      "overtimes": 0,
+      "hook": "猛龙一度落后 12 分，翻盘赢 13 分。",
+      "drama": {
+        "lead_changes": 13,
+        "ties": 17,
+        "comeback": 12,
+        "close_seconds_q4": 481,
+        "score": 143.7,
+        "clutch": null
+      }
+    },
+    {
+      "away": "鹈鹕",
+      "home": "开拓者",
+      "away_score": 109,
+      "home_score": 112,
+      "label": null,
+      "rating": {
+        "key": "S",
+        "name": "夯",
+        "reason": "落后 15 分翻盘，最后只差 3 分"
+      },
+      "series": null,
+      "overtimes": 0,
+      "hook": "全场交替领先 8 次、打平 6 次，开拓者最后阶段才拉开 3 分。",
+      "drama": {
+        "lead_changes": 8,
+        "ties": 6,
+        "comeback": 15,
+        "close_seconds_q4": 327,
+        "score": 142.2,
+        "clutch": null
+      }
+    },
+    {
+      "away": "快船",
+      "home": "勇士",
+      "away_score": 103,
+      "home_score": 105,
+      "label": "今日最大逆转",
+      "rating": {
+        "key": "S",
+        "name": "夯",
+        "reason": "压哨绝杀"
+      },
+      "series": null,
+      "overtimes": 0,
+      "hook": "勇士一度落后 16 分，翻盘赢 2 分。",
+      "drama": {
+        "lead_changes": 3,
+        "ties": 2,
+        "comeback": 16,
+        "close_seconds_q4": 525,
+        "score": 120.2,
+        "clutch": {
+          "kind": "buzzer",
+          "period": 4,
+          "clock": 0.3,
+          "points": 2,
+          "margin": 2,
+          "before": 0,
+          "player_en": "Gui Santos",
+          "side": "home",
+          "overtime": false
+        }
+      }
+    },
+    {
+      "away": "森林狼",
+      "home": "国王",
+      "away_score": 116,
+      "home_score": 98,
+      "label": null,
+      "rating": {
+        "key": "D",
+        "name": "拉",
+        "reason": "赢 18 分，末节没缠斗"
+      },
+      "series": null,
+      "overtimes": 0,
+      "hook": "森林狼最多领先 24 分，最终赢 18 分。",
+      "drama": {
+        "lead_changes": 5,
+        "ties": 6,
+        "comeback": 6,
+        "close_seconds_q4": 0,
+        "score": 44.0,
         "clutch": null
       }
     }
