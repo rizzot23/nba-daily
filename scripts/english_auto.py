@@ -1,0 +1,311 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""每日篮球英语 · 自动写一期（DeepSeek）+ 排版。
+
+用户 2026-12-02 拍板：**英语只在本机手动触发**（晚上回家双击 english.bat），
+不接云端定时任务。战报与留洋才走 Actions 自动。本脚本只在本机跑。
+
+流程：
+  1. 拉北京今天对应的美国比赛日（默认最近一个已终场日）ESPN 赛后稿；
+  2. 把 headline / description / story 节选交给 DeepSeek，选一个熟词生义
+     或固定搭配，按 samples/每日英语-NNN.json 的字段写一期内容；
+  3. 两层硬校验：
+     · 英文原句必须逐字出现在当天素材里（防编造出处 / 版权红线）；
+     · 词不能和过去 30 期重复（维护已讲词表）；
+  4. 写出 samples/每日英语-NNN.json 并调 daily_english.py 排版。
+
+Key 来源（按优先级，都不进公开仓库）：
+  · 环境变量 DEEPSEEK_API_KEY（本机 setx 或临时设置）
+  · 项目根 .workbuddy/deepseek.key（已 gitignore）
+
+用法：
+  python scripts/english_auto.py                  # 自动挑比赛日 + 期号
+  python scripts/english_auto.py --date 2026-11-30  # 指定比赛日
+  python scripts/english_auto.py --dry-run        # 只拉素材和写 prompt，不调 API
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import urllib.request
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SAMPLES = ROOT / "samples"
+KEY_FILE = ROOT / ".workbuddy" / "deepseek.key"
+API_URL = "https://api.deepseek.com/chat/completions"
+MODEL = "deepseek-chat"
+ESPN = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba"
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace", line_buffering=True)
+
+
+def bj_today() -> date:
+    return (datetime.now(timezone.utc) + timedelta(hours=8)).date()
+
+
+def get_key() -> str:
+    k = os.environ.get("DEEPSEEK_API_KEY", "").strip()
+    if k:
+        return k
+    if KEY_FILE.exists():
+        return KEY_FILE.read_text(encoding="utf-8").strip()
+    raise RuntimeError(
+        "没找到 DeepSeek API Key。云端在仓库 Secret 加 DEEPSEEK_API_KEY；"
+        "本机用 setx DEEPSEEK_API_KEY \"sk-...\" 或写进 .workbuddy/deepseek.key")
+
+
+def http_json(url: str, timeout: int = 30) -> dict:
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=timeout) as f:
+        return json.load(f)
+
+
+def pick_game_date(given: str | None) -> str:
+    """指定日用指定的；否则从北京今天往前找最近一个全终场比赛日。"""
+    if given:
+        return given
+    today = bj_today()
+    for back in range(0, 9):
+        day = (today - timedelta(days=back)).isoformat()
+        u = f"{ESPN}/scoreboard?dates={day.replace('-', '')}"
+        try:
+            d = http_json(u, 20)
+        except Exception:
+            continue
+        evs = d.get("events") or []
+        if not evs:
+            continue
+        finished = [e for e in evs
+                    if (e.get("status", {}).get("type", {}).get("name") == "STATUS_FINAL")]
+        if len(finished) >= 2:
+            return day
+    raise RuntimeError("近 9 天没找到有 >=2 场已终场的比赛日")
+
+
+def collect_material(game_date: str) -> tuple[list[dict], str]:
+    """拉当天所有终场赛后稿，返回 (素材列表, 拼接文本)。"""
+    u = f"{ESPN}/scoreboard?dates={game_date.replace('-', '')}"
+    d = http_json(u)
+    out = []
+    for e in d.get("events") or []:
+        if e.get("status", {}).get("type", {}).get("name") != "STATUS_FINAL":
+            continue
+        comp = (e.get("competitions") or [{}])[0]
+        teams = []
+        for side in comp.get("competitors") or []:
+            teams.append(f"{side.get('team', {}).get('displayName', '')} "
+                         f"{side.get('score', '')}")
+        try:
+            su = http_json(f"{ESPN}/summary?event={e['id']}", 25)
+        except Exception:
+            continue
+        art = su.get("article") or {}
+        if not isinstance(art, dict):
+            continue
+        story = re.sub(r"<[^>]+>", " ", art.get("story") or "")
+        story = re.sub(r"\s+", " ", story).strip()
+        if not (art.get("headline") or story):
+            continue
+        out.append({
+            "game": " vs ".join(teams),
+            "headline": (art.get("headline") or "").strip()[:200],
+            "description": (art.get("description") or "").strip()[:300],
+            "story": story[:1200],
+            "source": (art.get("source") or {}).get("description")
+                      or (art.get("source") or {}).get("name") or "ESPN / AP",
+        })
+    if not out:
+        raise RuntimeError(f"{game_date} 没拉到任何赛后稿素材")
+    return out, "\n\n".join(
+        f"【比赛{i+1}：{m['game']}｜来源 {m['source']}】\n"
+        f"标题：{m['headline']}\n导语：{m['description']}\n正文节选：{m['story']}"
+        for i, m in enumerate(out))
+
+
+def past_words() -> list[str]:
+    out = []
+    for p in sorted(SAMPLES.glob("每日英语-*.json")):
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if d.get("word"):
+            out.append(f"{p.stem} {d['word']}（{d.get('date', '')}）")
+    return out
+
+
+def next_no() -> int:
+    nums = [int(re.search(r"(\d+)$", p.stem).group(1))
+            for p in SAMPLES.glob("每日英语-*.json")
+            if re.search(r"(\d+)$", p.stem)]
+    return max(nums, default=0) + 1
+
+
+SYSTEM_PROMPT = """你是 NBA 赛后报道的英语讲解编辑，为中文读者写「每日篮球英语」。
+铁律：
+1. 英文原句（quote）必须逐字出自用户给的当日赛后稿素材，不许改写、不许编造；
+   quote_source 写清来源（ESPN / AP + 比赛）。
+2. 中文讲解、译文、例句全部自己写，不许整段翻译英文原句。
+3. 优先挑熟词生义或固定搭配（例如 clinch a spot、hold off、shy of），
+   别挑生僻词，别讲语法书上的基础义。
+4. 每期最多引 1 句英文原句 + 少量短片段（other_quotes），短片段也必须出自素材。
+5. 避开用户给出的「已讲词表」里的词，不要重复。
+6. 输出严格 JSON，字段完全照用户给的模板，不多不少。JSON 外面不要任何解释文字。
+7. 用简体中文，语气像跟球迷朋友聊天，不要媒体腔、不要 AI 味。"""
+
+
+def build_prompt(game_date: str, material: str, words: list[str], no: int) -> str:
+    label = datetime.strptime(game_date, "%Y-%m-%d").strftime("%Y 年 %-m 月 %-d 日")
+    return f"""比赛日：{game_date}（{label}）
+本期期号：{no:03d}
+
+=== 当日 ESPN 赛后稿素材（英文原句只能从这里逐字摘）===
+{material}
+
+=== 已讲词表（严禁重复）===
+{chr(10).join(words) if words else '（无）'}
+
+=== 输出 JSON 模板（照抄结构，字段一个不少）===
+{{
+  "no": {no},
+  "date": "{game_date}",
+  "date_label": "{label}比赛日",
+  "word": "本期词条（英文小写）",
+  "title": "≤20 字中文标题",
+  "summary": "一句话说这个词",
+  "context_lead": "2-3 句中文串起当天比赛背景",
+  "context_bullets": ["素材里对应的事实1（中文）", "事实2", "事实3"],
+  "context_close": "1 句中文引出本期词",
+  "quote": "从上面素材逐字摘的英文原句",
+  "quote_source": "ESPN / AP，<主队 vs 客队>赛后稿（{game_date}）",
+  "other_quotes": [{{"en": "素材里的短片段", "cn": "中文解释"}}],
+  "meaning": "**词 + 常见搭配** = 中文意思。",
+  "contrast_intro": "一句话引入",
+  "contrast": [{{"usage": "搭配1", "cn": "中文", "example": "英文例句 + 中文译文"}}, {{"usage": "搭配2", "cn": "中文", "example": "英文例句 + 中文译文"}}],
+  "extra": ["补充1", "补充2"],
+  "why_title": "为什么不用某个近义词",
+  "why": ["原因1", "原因2", "原因3"],
+  "examples": [{{"tag": "赛场", "en": "英文例句", "cn": "中文译文"}}, {{"tag": "日常", "en": "英文例句", "cn": "中文译文"}}, {{"tag": "易混", "en": "英文例句", "cn": "中文译文"}}],
+  "takeaway": "**一句话记住**",
+  "closing": "明天见。",
+  "source_note": "原句引自 {game_date} ESPN / AP 赛后报道，仅作语言讲解引用，出处已标明；中文讲解、译文与例句均为原创。",
+  "disclaimer": "本文内容基于公开赛事资料独立撰写，与 NBA 及任何转播平台无关联。"
+}}
+
+只输出 JSON，不要 markdown 代码块标记。"""
+
+
+def call_deepseek(prompt: str, key: str) -> str:
+    import urllib.error
+    body = json.dumps({
+        "model": MODEL,
+        "messages": [{"role": "system", "content": SYSTEM_PROMPT},
+                     {"role": "user", "content": prompt}],
+        "temperature": 0.7,
+        "max_tokens": 3500,
+        "response_format": {"type": "json_object"},
+    }).encode("utf-8")
+    req = urllib.request.Request(API_URL, data=body, headers={
+        "Authorization": f"Bearer {key}", "Content-Type": "application/json",
+        "User-Agent": "english-auto/1.0"})
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=120) as f:
+                d = json.load(f)
+            return d["choices"][0]["message"]["content"]
+        except Exception as e:
+            if attempt == 2:
+                raise
+            print(f"  API 重试 {attempt+1}/3：{e}")
+            time.sleep(5 * (attempt + 1))
+    raise RuntimeError("DeepSeek 调用失败")
+
+
+def parse_json(text: str) -> dict:
+    text = text.strip()
+    text = re.sub(r"^```(?:json)?\s*", "", text)
+    text = re.sub(r"\s*```$", "", text)
+    return json.loads(text)
+
+
+def normalize_quote(s: str) -> str:
+    s = re.sub(r"\s+", " ", s or "").strip()
+    s = s.replace("\u2019", "'").replace("\u2018", "'")
+    s = s.replace("\u201c", '"').replace("\u201d", '"')
+    return s.rstrip(".")
+
+
+def validate(d: dict, materials: str, words: list[str]) -> None:
+    required = ["no", "date", "date_label", "word", "title", "summary",
+                "context_lead", "context_bullets", "context_close", "quote",
+                "quote_source", "meaning", "contrast_intro", "contrast", "extra",
+                "why_title", "why", "examples", "takeaway", "closing",
+                "source_note", "disclaimer"]
+    missing = [k for k in required if k not in d]
+    if missing:
+        raise RuntimeError(f"JSON 缺字段：{missing}")
+    quote = normalize_quote(d["quote"])
+    if len(quote) < 25:
+        raise RuntimeError("英文原句太短，可能没引对")
+    hay = normalize_quote(materials)
+    if quote.lower() not in hay.lower():
+        raise RuntimeError(
+            f"英文原句没在当日素材里逐字找到，拒绝发布：{d['quote'][:80]}")
+    word = str(d["word"]).lower().strip()
+    for w in words:
+        if re.search(rf"\b{re.escape(word)}\b", w, re.I):
+            raise RuntimeError(f"词条 {word} 与已讲词重复：{w}")
+    print(f"  校验通过：原句逐字命中素材、词条 {word} 未重复")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--date", help="指定比赛日 YYYY-MM-DD，默认最近一个终场日")
+    ap.add_argument("--dry-run", action="store_true", help="只拉素材和写 prompt，不调 API")
+    args = ap.parse_args()
+
+    game_date = pick_game_date(args.date)
+    print(f"比赛日：{game_date}")
+    materials_list, materials = collect_material(game_date)
+    print(f"  赛后稿素材 {len(materials_list)} 篇 / {len(materials)} 字符")
+    words = past_words()
+    no = next_no()
+    print(f"  本期期号 {no:03d} ｜ 已讲词 {len(words)} 个")
+
+    prompt = build_prompt(game_date, materials, words, no)
+    if args.dry_run:
+        out = ROOT / ".workbuddy" / "tmp" / "english_prompt.txt"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(prompt, encoding="utf-8")
+        print(f"  dry-run：prompt 写到 {out}")
+        return
+
+    key = get_key()
+    print("  调 DeepSeek 写稿…")
+    raw = call_deepseek(prompt, key)
+    d = parse_json(raw)
+    d["no"] = no
+    d["date"] = game_date
+    d["_words_history"] = words + [f"{no:03d} {d['word']}（{game_date}）"]
+    validate(d, materials, words)
+
+    dst = SAMPLES / f"每日英语-{no:03d}.json"
+    dst.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"[写入] {dst}")
+
+    # 排版（跟本机 columns.py 调的是同一个脚本）
+    eng = ROOT / "scripts" / "daily_english.py"
+    subprocess.run([sys.executable, str(eng), str(dst)], cwd=ROOT, check=True)
+    print(f"[完成] 每日篮球英语 {no:03d} 期已生成")
+
+
+if __name__ == "__main__":
+    main()
