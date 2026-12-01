@@ -349,6 +349,8 @@ img { max-width: 100%; }
   flex-wrap: wrap;
 }
 .site-foot b { color: var(--brand); font-weight: 600; }
+.site-foot a { color: var(--brand); text-decoration: none; }
+.site-foot a:hover { text-decoration: underline; }
 
 /* ---------- 窄屏 ---------- */
 @media (max-width: 760px) {
