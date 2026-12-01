@@ -22,3 +22,6 @@ brand/fonts/*.otf
 # 内部方案文档：只保留本地副本，不进公开仓库（构建与 Pages 都不依赖它们）
 /产品方案.html
 /公众号运营方案.html
+
+# 静态站产物：由 Cloudflare 构建，不进仓库
+site/

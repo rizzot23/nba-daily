@@ -1,0 +1,57 @@
+{
+  "_note": "每日英语一期的内容数据；改完跑 python scripts/columns.py 自动取期号最大的一份排版。**词** 表示强调，`代码` 表示英文词/搭配。英文原句与出处必须真实，中文讲解与例句自写。why_title 可省略，缺省是「为什么不用 won 或 beat」（001 期专用）。",
+  "_words_history": ["001 hold off（2026-11-07）", "002 snap（2026-11-11）", "003 shy of（2026-11-13）"],
+  "no": 3,
+  "date": "2026-11-13",
+  "date_label": "2026 年 11 月 13 日比赛日",
+  "word": "shy of",
+  "title": "差一个篮板也叫 shy？今天捡的是 shy of",
+  "summary": "课本里是「害羞」，赛后稿里是「差一点就够到了」——同一个小词，两副面孔。",
+  "context_lead": "11 月 13、14 日连着两个比赛日，两篇赛后稿不约而同用了一个初中就学过的词，意思却跟课本上完全不是一回事。",
+  "context_bullets": [
+    "魔术 107-99 雄鹿：瓦格纳 35 分 12 助攻，差 1 个篮板就是生涯首个三双。",
+    "热火 137-117 活塞：全队 14 次盖帽，差 1 次追平队史单场纪录。",
+    "两篇稿子隔了一天，写法一模一样：数量 + shy of + 那个差一点就够到的目标。"
+  ],
+  "context_close": "两处都不是「害羞」，而是「差一点」。今天捡后面这个 **shy of**。",
+  "quote": "Wagner falls a rebound shy of a triple-double in the Magic's 107-99 win over the Bucks",
+  "quote_source": "ESPN / AP，魔术 107-99 雄鹿赛后稿标题（2026-11-13）",
+  "other_quotes": [
+    {"en": "**fell a rebound shy of** his first career triple-double", "cn": "同一篇正文里换了个动词，缺口还是那一个篮板"},
+    {"en": "finished with 14 as a team — **one shy of** the franchise record", "cn": "次日热火那篇，差 1 次盖帽平队史纪录（2026-11-14）"}
+  ],
+  "meaning": "**数量 / 名词 + shy of + 目标** = 就差这么一点，够到了却没够到。",
+  "contrast_intro": "先把两个意思分开，别看到 shy 就往性格上想：",
+  "contrast": [
+    {
+      "usage": "be shy / a shy kid",
+      "cn": "害羞、怕生、不好意思",
+      "example": "He's too shy to speak up in class. 他太腼腆，课上不敢开口。"
+    },
+    {
+      "usage": "a rebound shy of ... / one shy of ...",
+      "cn": "差一个篮板 / 差一次就到",
+      "example": "They finished one win shy of the playoffs. 他们差一场胜利就能进季后赛。"
+    }
+  ],
+  "extra": [
+    "它前面几乎总挂着一个具体的「差多少」：`a rebound`（一个篮板）、`one`（一次）、`two points`（两分）、`a few seconds`（几秒）。所以 `shy of` 读起来像记分牌，天然适合写数据；后面接的往往是纪录、三双、季后赛门槛这类「够到了就算数」的目标。",
+    "顺手分清两个近义说法：`fall short of` 也译「差一点、没达到」，但不强调具体缺口，写成绩差一口气更自然；`within` 方向相反，是「已经进到某个范围里」，比如 `within two points`（分差在两分以内）。"
+  ],
+  "why_title": "为什么不用 almost 或 nearly",
+  "why": [
+    "`almost` / `nearly` 只说「差一点」，不说差多少、也不说差的是什么，读者还得自己回数据里找。",
+    "`short of` 能用，但更偏书面；赛后稿偏爱 `shy of`，口语、轻、前面能直接挂数字，一眼看出缺口。",
+    "`a rebound shy of a triple-double` 一句同时交代了两头：目标是三双，缺口是一个篮板。中文得说「差一个篮板就拿到三双」，英文三个词把这件事钉住了。"
+  ],
+  "examples": [
+    {"tag": "赛场", "en": "He finished two assists shy of a triple-double.", "cn": "他差两次助攻就拿到三双。"},
+    {"tag": "日常", "en": "We were five minutes shy of the last train.", "cn": "我们差五分钟没赶上末班车。"},
+    {"tag": "易混 · 害羞", "en": "Don't be shy — ask for a seat.", "cn": "别不好意思，开口要个座儿。"},
+    {"tag": "易混 · 不够", "en": "The fund is still shy of its target.", "cn": "这笔钱离目标还差一点。"}
+  ],
+  "takeaway": "**数量 + shy of + 目标 = 差这一点就够到了；shy 单独用 = 害羞、怕生。**",
+  "closing": "明天见。",
+  "source_note": "原句引自 2026-11-13、11-14 ESPN / AP 赛后报道，仅作语言讲解引用，出处已标明；中文讲解、译文与例句均为原创。",
+  "disclaimer": "本文内容基于公开赛事资料独立撰写，与 NBA 及任何转播平台无关联。"
+}

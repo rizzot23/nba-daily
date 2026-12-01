@@ -1,0 +1,450 @@
+#!/usr/bin/env python3
+"""球不落 · 三栏目静态站生成器
+
+用法：
+  python scripts/site_build.py                # 生成本地站点到 site/
+  python scripts/site_build.py --offline      # 不拉线上，用本地 docs/ 的战报
+  python scripts/site_build.py --publish      # 生成后执行 site.config.json 里的 publish_command
+
+产出纯静态目录，file:// 双击 site/index.html 就能看；域名申请后把 site/ 整个传上去即可。
+本机手动触发，不建定时任务，也不碰公众号 / 微信账号。
+"""
+from __future__ import annotations
+
+import argparse
+import html as htmlmod
+import json
+import re
+import shutil
+import subprocess
+import sys
+import time
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DOCS = ROOT / "docs"
+SAMPLES = ROOT / "samples"
+BRAND = ROOT / "brand"
+SCRIPTS = ROOT / "scripts"
+ARCHIVE = SAMPLES / "archive"
+
+BASE = "https://rizzot23.github.io/nba-daily/"
+
+COL = {
+    "report":  {"name": "战报", "full": "NBA 战报", "color": "#c2410c",
+                "desc": "每天一份 NBA 战报。焦点球星、评级、关键回合和走势图，只写场上发生的事。"},
+    "english": {"name": "每日篮球英语", "full": "每日篮球英语", "color": "#3f70ab",
+                "desc": "从当天的比赛里捡一个用得上的词句。一句英文原句，一段自己写的中文讲解。"},
+    "ncaa":    {"name": "中国球员留洋追踪", "full": "中国球员留洋追踪", "color": "#1f6b58",
+                "desc": "NCAA D1、美国高中、NJCAA。固定名单全员在列，按场次汇总。"},
+}
+ORDER = ["report", "english", "ncaa"]
+NAV = [("", "首页"), ("report/", "战报"), ("english/", "英语"), ("ncaa/", "留洋")]
+
+
+def esc(s: str) -> str:
+    return htmlmod.escape(str(s or ""), quote=True)
+
+
+def fetch_bytes(name: str, offline: bool) -> bytes | None:
+    local = DOCS / name
+    if not offline:
+        try:
+            req = urllib.request.Request(
+                BASE + name + "?t=" + str(int(time.time())),
+                headers={"User-Agent": "Mozilla/5.0", "Cache-Control": "no-cache"})
+            return urllib.request.urlopen(req, timeout=20).read()
+        except Exception:
+            pass
+    return local.read_bytes() if local.exists() else None
+
+
+def fetch_text(name: str, offline: bool) -> str | None:
+    raw = fetch_bytes(name, offline)
+    return raw.decode("utf-8", "replace") if raw else None
+
+
+def body_of(doc: str) -> str:
+    """取 HTML 的 body 内容，剥掉 script/style；不改稿件本身的内联排版。"""
+    m = re.search(r"<body[^>]*>(.*?)</body>", doc, re.S | re.I)
+    s = m.group(1) if m else doc
+    s = re.sub(r"<\s*script\b[^>]*>.*?<\s*/\s*script\s*>", "", s, flags=re.S | re.I)
+    s = re.sub(r"<\s*style\b[^>]*>.*?<\s*/\s*style\s*>", "", s, flags=re.S | re.I)
+    # 战报正文里的走势图是相对 docs/ 的路径，站点上要退回上一级
+    s = re.sub(r"(\bsrc=[\"'])charts/", r"\1../charts/", s)
+    return s.strip()
+
+
+def first_line_md(md: str) -> str:
+    for line in md.splitlines():
+        if line.strip().startswith("# "):
+            return line.strip()[2:].strip()
+    return ""
+
+
+def page(title: str, active: str, content: str, prefix: str = "",
+         description: str = "") -> str:
+    """统一外壳：品牌头 + 导航 + 内容 + 页脚。"""
+    color = COL[active]["color"] if active in COL else "#d9925a"
+    nav = "".join(
+        f'<a href="{prefix}{href}"'
+        + (' class="on"' if (href.rstrip("/") == active) or (not href and not active) else "")
+        + f'>{label}</a>'
+        for href, label in NAV)
+    return f"""<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{esc(title)} · 球不落</title>
+<meta name="description" content="{esc(description or title)}">
+<link rel="stylesheet" href="{prefix}assets/style.css">
+</head>
+<body>
+<header class="site-head"><div class="wrap">
+  <a class="brand-mark" href="{prefix}index.html" aria-label="球不落首页">
+    <img class="logo" src="{prefix}assets/wordmark.png" alt="球不落">
+    <span><b>球不落</b><small>YI QIU BU LUO</small></span>
+  </a>
+  <nav class="site-nav">{nav}</nav>
+</div></header>
+{content}
+<footer class="site-foot"><div class="wrap">
+  <span><b>球不落</b> ｜ 每天一份 NBA 战报，只写场上发生的事</span>
+  <span>本文基于公开赛事资料独立撰写，与 NBA、NCAA 及任何转播平台无关联。</span>
+</div></footer>
+</body>
+</html>
+"""
+
+
+def article(kind: str, slug: str, title: str, date: str, date_label: str,
+            desc: str, body: str, charts: set[str] | None = None) -> dict:
+    return {"kind": kind, "slug": slug, "title": title, "date": date,
+            "date_label": date_label, "desc": desc, "body": body,
+            "charts": charts or set(),
+            "path": f"{kind}/{slug}.html", "url": f"{kind}/{slug}.html"}
+
+
+def collect_report(offline: bool) -> dict | None:
+    data = fetch_text("latest.json", offline)
+    doc = fetch_text("report.html", offline)
+    if not data or not doc:
+        print("  ! 战报未取到（latest.json / report.html 都不在），跳过")
+        return None
+    try:
+        d = json.loads(data)
+    except Exception:
+        print("  ! latest.json 解析失败，跳过战报")
+        return None
+    date = str(d.get("game_date") or "")
+    title = d.get("headline") or (f"{date} NBA 战报" if date else "NBA 战报")
+    desc = d.get("lead") or ""
+    # 说明语「在今天的比赛里…」之类不放；战报正文保持网页版原样
+    charts = set(re.findall(r"""(?:src|href)=["']charts/([\w.-]+\.png)["']""", doc))
+    return article("report", date or "latest", title, date, f"{date}（美国时间）",
+                   desc, body_of(doc), charts)
+
+
+def collect_english() -> list[dict]:
+    out = []
+    files = sorted(SAMPLES.glob("每日英语-*.json"),
+                   key=lambda p: int(re.sub(r"\D", "", p.stem.split("-")[-1]) or 0),
+                   reverse=True)
+    for jf in files:
+        no = jf.stem.split("-")[-1]
+        hf = SAMPLES / f"每日英语-{no}.html"
+        mf = SAMPLES / f"每日英语-{no}.md"
+        if not hf.exists() or not mf.exists():
+            continue
+        try:
+            d = json.loads(jf.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        md = mf.read_text(encoding="utf-8")
+        raw_title = first_line_md(md)
+        title = re.sub(r"^每日(篮球)?英语\s*\d+\s*·\s*", "", raw_title) or raw_title
+        dm = re.search(r"摘要：(.+)", md)
+        desc = (dm.group(1).strip() if dm else "")
+        date = str(d.get("date") or "")
+        out.append(article("english", no, title, date,
+                           d.get("date_label") or date, desc,
+                           body_of(hf.read_text(encoding="utf-8"))))
+    return out
+
+
+def ncaa_range(hf: Path):
+    """从归档文件名或稿件标题取区间，返回 (start, end, slug)。"""
+    m = re.search(r"(\d{4}-\d{2}-\d{2})_(\d{4}-\d{2}-\d{2})", hf.name)
+    if m:
+        return m.group(1), m.group(2), f"{m.group(1)}_{m.group(2)}"
+    md = hf.with_suffix(".md")
+    if md.exists():
+        t = first_line_md(md.read_text(encoding="utf-8"))
+        m2 = re.search(r"(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日\s*[—–-]\s*"
+                       r"(\d{1,2})\s*月\s*(\d{1,2})\s*日", t)
+        if m2:
+            y, m1, d1, m2m, d2 = m2.groups()
+            start = f"{y}-{int(m1):02d}-{int(d1):02d}"
+            end = f"{y}-{int(m2m):02d}-{int(d2):02d}"
+            return start, end, f"{start}_{end}"
+    return hf.stem[-10:], hf.stem[-10:], hf.stem
+
+
+def collect_ncaa() -> list[dict]:
+    files = []
+    main = SAMPLES / "中国球员留洋-样例.html"
+    if main.exists():
+        files.append(main)
+    if ARCHIVE.exists():
+        files += [p for p in ARCHIVE.glob("中国球员留洋-*.html")
+                  if "上一版" not in p.name]
+    seen, out = set(), []
+    for hf in sorted(files, key=lambda p: p.stat().st_mtime, reverse=True):
+        start, end, slug = ncaa_range(hf)
+        if slug in seen:
+            continue
+        seen.add(slug)
+        md = hf.with_suffix(".md")
+        md_text = md.read_text(encoding="utf-8") if md.exists() else ""
+        title = first_line_md(md_text) or "中国球员留洋周报"
+        # 标题里的年份用全角中文，列表里 shortened，正文页仍用原标题
+        dm = re.search(r"\*\*中国球员合计\s*(.+?)\*\*", md_text)
+        desc = dm.group(1).strip() if dm else ""
+        out.append(article("ncaa", slug, title, end, f"{start} — {end}",
+                           desc, body_of(hf.read_text(encoding="utf-8"))))
+    out.sort(key=lambda a: a["date"], reverse=True)
+    return out
+
+
+def write_archive(out: Path, kind: str, arts: list[dict]) -> None:
+    c = COL[kind]
+    rows = []
+    for a in arts:
+        sub = f'<span class="sub">{esc(a["desc"])}</span>' if a["desc"] else ""
+        rows.append(
+            f'<li><a href="{esc(a["slug"])}.html">'
+            f'<span class="date">{esc(a["date_label"])}</span>'
+            f'<span class="ttl">{esc(a["title"])}{sub}</span>'
+            f'<span class="arrow">→</span></a></li>')
+    extra = {
+        "report": "按比赛日排列。战报每天覆盖更新，这里保留最近一期。",
+        "english": "每期一个词，期号连续。英文原句标出处，中文讲解自写。",
+        "ncaa": "北京时间周三更新，区间取美国上周一到上周日。",
+    }[kind]
+    body = f"""<main class="archive wrap" style="--col-color:{c['color']}">
+  <div class="archive-head">
+    <p class="archive-kicker">COLUMN / {kind.upper()}</p>
+    <h1>{esc(c['full'])}</h1>
+    <p>{esc(c['desc'])} {esc(extra)}</p>
+  </div>
+  <ul class="entry-list">{''.join(rows) if rows else '<li class="empty">暂无稿件。</li>'}</ul>
+</main>"""
+    (out / kind / "index.html").write_text(
+        page(c["full"], kind, body, "../", c["desc"]), encoding="utf-8")
+
+
+def write_article_page(out: Path, arts: list[dict], i: int) -> None:
+    a = arts[i]
+    c = COL[a["kind"]]
+    prev_a = arts[i - 1] if i > 0 else None     # 更新一期
+    next_a = arts[i + 1] if i + 1 < len(arts) else None
+    nav_html = '<nav class="article-nav">'
+    if prev_a:
+        nav_html += (f'<a class="prev" href="{esc(prev_a["slug"])}.html">'
+                     f'← 更新一期：{esc(prev_a["title"])}</a>')
+    else:
+        nav_html += '<span class="prev"></span>'
+    if next_a:
+        nav_html += (f'<a class="next" href="{esc(next_a["slug"])}.html">'
+                     f'更早一期：{esc(next_a["title"])} →</a>')
+    nav_html += "</nav>"
+    body = f"""<main class="article wrap" style="--col-color:{c['color']}">
+  <div class="article-inner">
+    <div class="breadcrumb"><a href="../index.html">首页</a> / <a href="./">{esc(c['name'])}</a> / {esc(a['date'])}</div>
+    <header class="article-head">
+      <p class="entry-kicker">{esc(c['full'])}</p>
+      <h1>{esc(a['title'])}</h1>
+      <p class="meta"><i>{esc(a['date_label'])}</i> ｜ 球不落</p>
+    </header>
+    <article class="article-body">{a['body']}</article>
+    {nav_html}
+  </div>
+</main>"""
+    (out / a["kind"] / f"{a['slug']}.html").write_text(
+        page(a["title"], a["kind"], body, "../", a["desc"]), encoding="utf-8")
+
+
+def write_home(out: Path, groups: dict[str, list[dict]]) -> None:
+    cards = []
+    for i, kind in enumerate(ORDER, 1):
+        c = COL[kind]
+        arts = groups[kind]
+        latest = arts[0] if arts else None
+        lab = f'<span>{esc(latest["date_label"])}</span>{esc(latest["title"])}' if latest else "<span>暂无稿件</span>"
+        cards.append(f"""<a class="col" style="--col-color:{c['color']}" href="{kind}/index.html">
+  <span class="col-no">0{i}</span>
+  <p class="col-kicker" style="color:{c['color']}">COLUMN 0{i}</p>
+  <h3>{esc(c['name'])}</h3>
+  <p>{esc(c['desc'])}</p>
+  <span class="col-latest">{lab}</span>
+</a>""")
+    recent = []
+    all_arts = []
+    for kind in ORDER:
+        for a in groups[kind]:
+            all_arts.append((a, kind))
+    all_arts.sort(key=lambda pair: pair[0]["date"], reverse=True)
+    for a, kind in all_arts[:8]:
+        c = COL[kind]
+        recent.append(
+            f'<li><a href="{a["url"]}">'
+            f'<span class="date">{esc(a["date"])}</span>'
+            f'<span class="ttl" style="color:{c["color"]}">[{esc(c["name"])}]</span>'
+            f'<span class="ttl">{esc(a["title"])}</span>'
+            f'<span class="arrow">→</span></a></li>')
+    body = f"""<main>
+  <section class="hero wrap">
+    <p class="kicker">YI QIU BU LUO · 一球不落</p>
+    <h1>比赛、词句，<br>和海外球场上的<em>中国人</em></h1>
+    <p class="dek">三个栏目，各写各的：当天战报、从比赛里捡的英语词、中国球员的留洋周报。不喊口号，只写场上发生的事。</p>
+    <div class="rule"></div>
+  </section>
+  <section class="wrap">
+    <div class="section-head"><h2>三个栏目</h2><span>COLUMNS / 03</span></div>
+    <div class="columns">{''.join(cards)}</div>
+  </section>
+  <section class="recent wrap">
+    <div class="section-head"><h2>最近更新</h2><span>LATEST</span></div>
+    <ul class="entry-list">{''.join(recent) if recent else '<li class="empty">暂无稿件。</li>'}</ul>
+  </section>
+</main>"""
+    (out / "index.html").write_text(page("一球不落", "", body, ""), encoding="utf-8")
+
+
+def write_rss(out: Path, groups: dict[str, list[dict]], base: str) -> None:
+    base = base.rstrip("/") + "/"
+    items = []
+    for kind in ORDER:
+        for a in groups[kind]:
+            items.append(a)
+    items.sort(key=lambda a: a["date"], reverse=True)
+    nodes = []
+    for a in items[:20]:
+        try:
+            pub = datetime.strptime(a["date"], "%Y-%m-%d").replace(
+                tzinfo=timezone.utc).strftime("%a, %d %b %Y %H:%M:%S GMT")
+        except Exception:
+            pub = a["date"]
+        nodes.append(f"""    <item>
+      <title>{esc(a['title'])}</title>
+      <link>{esc(base + a['url'])}</link>
+      <guid isPermaLink="true">{esc(base + a['url'])}</guid>
+      <pubDate>{esc(pub)}</pubDate>
+      <description>{esc(a['desc'] or a['title'])}</description>
+    </item>""")
+    xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+  <title>球不落 · 一球不落</title>
+  <link>{esc(base)}</link>
+  <description>战报、每日篮球英语、中国球员留洋追踪</description>
+{chr(10).join(nodes)}
+</channel></rss>
+"""
+    (out / "feed.xml").write_text(xml, encoding="utf-8")
+
+
+def do_publish(out: Path) -> None:
+    cfg_path = ROOT / "site.config.json"
+    cfg = {}
+    if cfg_path.exists():
+        try:
+            cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+        except Exception:
+            print("  ! site.config.json 解析失败，跳过发布")
+            return
+    cmd = str(cfg.get("publish_command") or "").strip()
+    if not cmd:
+        print("  · 发布接口已预留，但还没配 publish_command。")
+        print("    域名申请好后，在 site.config.json 里填上传 / 推送命令，再跑一次本脚本加 --publish。")
+        return
+    print("  · 执行已配置的发布命令（凭据不会打印）…")
+    try:
+        subprocess.run(cmd, shell=True, cwd=str(ROOT), check=True)
+        print("  · 发布命令执行完成")
+    except subprocess.CalledProcessError as e:
+        print(f"  ! 发布命令失败（退出码 {e.returncode}），本地站点已生成：{out}")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="球不落 · 三栏目静态站生成器")
+    ap.add_argument("--out", default=str(ROOT / "site"), help="输出目录，默认项目根 site/")
+    ap.add_argument("--offline", action="store_true", help="不拉线上，用本地 docs/ 战报")
+    ap.add_argument("--publish", action="store_true", help="生成后执行 site.config.json 里的发布命令")
+    args = ap.parse_args()
+    out = Path(args.out).resolve()
+
+    print("① 收集稿件")
+    groups = {
+        "report": ([a for a in [collect_report(args.offline)] if a]),
+        "english": collect_english(),
+        "ncaa": collect_ncaa(),
+    }
+    for kind in ORDER:
+        print(f"  {COL[kind]['name']}: {len(groups[kind])} 篇")
+
+    print("② 生成页面")
+    # 不整目录 rmtree：既有稿件只增不减，直接覆盖写入即可；
+    # 整目录删除在受保护环境里会触发批量删除拦截，也没必要。
+    for kind in ORDER:
+        (out / kind).mkdir(parents=True, exist_ok=True)
+    assets = out / "assets"
+    assets.mkdir(parents=True, exist_ok=True)
+    for src, dst in [(BRAND / "wordmark-qiubuluo.png", assets / "wordmark.png"),
+                     (BRAND / "avatar-square.png", assets / "avatar.png"),
+                     (SCRIPTS / "site_style.css", assets / "style.css")]:
+        if src.exists():
+            shutil.copy2(src, dst)
+        else:
+            print(f"  ! 缺少素材 {src.name}")
+    # 走势图按战报正文实际引用去拉：本地 docs/charts 常常是几周前的旧图
+    needed = set()
+    for arts in groups.values():
+        for a in arts:
+            needed.update(a.get("charts") or set())
+    if needed:
+        (out / "charts").mkdir(exist_ok=True)
+        for name in sorted(needed):
+            raw = fetch_bytes("charts/" + name, args.offline)
+            if raw:
+                (out / "charts" / name).write_bytes(raw)
+            else:
+                print(f"  ! 走势图缺失：{name}")
+    (out / ".nojekyll").write_text("", encoding="utf-8")
+
+    write_home(out, groups)
+    for kind in ORDER:
+        write_archive(out, kind, groups[kind])
+        for i in range(len(groups[kind])):
+            write_article_page(out, groups[kind], i)
+    cfg_path = ROOT / "site.config.json"
+    base = "https://example.com"
+    if cfg_path.exists():
+        try:
+            base = json.loads(cfg_path.read_text(encoding="utf-8")).get("base_url") or base
+        except Exception:
+            pass
+    write_rss(out, groups, base)
+
+    total = sum(len(v) for v in groups.values()) + 4
+    print(f"  · 共 {total} 个页面 → {out}")
+    print(f"  · 本地预览：{out / 'index.html'}")
+    if args.publish:
+        do_publish(out)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

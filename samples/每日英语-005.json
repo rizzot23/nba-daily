@@ -1,0 +1,57 @@
+{
+  "_note": "每日英语一期的内容数据；改完跑 python scripts/columns.py 自动取期号最大的一份排版。**词** 表示强调，`代码` 表示英文词/搭配。英文原句与出处必须真实，中文讲解与例句自写。why_title 可省略，缺省是「为什么不用 won 或 beat」（001 期专用）。",
+  "_words_history": ["001 hold off（2026-11-07）", "002 snap（2026-11-11）", "003 shy of（2026-11-13）", "004 seal（2026-11-18）", "005 squander（2026-11-22）"],
+  "no": 5,
+  "date": "2026-11-22",
+  "date_label": "2026 年 11 月 22 日比赛日",
+  "word": "squander",
+  "title": "领先 18 分差点没了，赛后稿用 squander",
+  "summary": "课本里是「挥霍钱财」，球场上是「把到手的领先一点点败光」。",
+  "context_lead": "11 月 22 日独行侠客场打爵士，一度领先 18 分，最后两分钟被连追 16 分打平，靠弗拉格 3.7 秒的两罚才 116-114 拿下。赛后稿开头那句，把这场虚惊写得很准。",
+  "context_bullets": [
+    "独行侠 116-114 爵士：弗拉格 28 分，最后 3.7 秒罚球绝杀；爵士的三分 39 中 10、替补米哈伊柳克砍 39 分。",
+    "终场前 2:14 独行侠还领先 114-98，爵士连得 16 分，4.7 秒追成 104 平。",
+    "ESPN / AP 的导语写：独行侠 `squandered an 18-point lead`，差点上演一场大崩盘。"
+  ],
+  "context_close": "001 期讲过 `hold off`——顶住对手追分；这期正好反过来，讲自己把优势挥霍掉：**squander a lead**。",
+  "quote": "Cooper Flagg scored 28 points and made the game-winning free throws with 3.7 seconds left to lift the Dallas Mavericks over the Utah Jazz 116-114 after they squandered an 18-point lead in the fourth quarter on Sunday night.",
+  "quote_source": "ESPN / AP，独行侠 116-114 爵士赛后稿（2026-11-22）",
+  "other_quotes": [
+    {"en": "the Jazz **reeled off** 16 straight points", "cn": "同一篇里写爵士那波追分：一口气连拿 16 分"},
+    {"en": "the Mavericks **barely avoided** an epic collapse", "cn": "还是这一篇：差点躲不过一场经典崩盘"}
+  ],
+  "meaning": "**squander + a lead / an opportunity / money** = 白白浪费掉、一点点葬送掉本来已经到手的东西。",
+  "contrast_intro": "先把课本里的意思和球场上的意思分开：",
+  "contrast": [
+    {
+      "usage": "squander money / squander resources",
+      "cn": "挥霍钱财、糟蹋资源",
+      "example": "He squandered his inheritance in two years. 他两年就把继承来的钱挥霍光了。"
+    },
+    {
+      "usage": "squander a lead / squander an opportunity",
+      "cn": "葬送领先优势 / 白白错失机会",
+      "example": "They squandered a 20-point lead and lost in overtime. 他们葬送了 20 分的领先，加时输了。"
+    }
+  ],
+  "extra": [
+    "它后面最常跟 `lead`（领先）、`chance` / `opportunity`（机会）、`money` / `fortune`（钱）。`squander` 强调的是「本来握在手里，却一点点糟蹋掉」的过程，所以特别适合写领先被追平这种球——不是被对手一巴掌打花，是自己一节一节送出去的。",
+    "顺手分清三个近义说法：`blow a lead` 最口语，语气直，就是「把领先弄丢了」；`give away a lead` 更像「白送」，带点怨队友的味道；`squander` 偏书面，写的是挥霍的过程，赛后稿的导语爱用它。名词也能用：`a squandered opportunity` 就是「白白浪费掉的机会」。"
+  ],
+  "why_title": "为什么不用 waste 或 lose",
+  "why": [
+    "`waste` 太泛，什么都能 waste 一句，读不出「从领先到被追平」那段过程。",
+    "`lose a lead` 只交代结果——领先没了；`squandered an 18-point lead` 还带出「18 分是慢慢败光的」这层意思，跟后面连追 16 分对得上。",
+    "这篇稿子前面刚写 `held off`（顶住对手），后面用 `squandered`（葬送优势），一正一反把这场虚惊说圆了。中文写「浪费 18 分领先」也通，但英文一个 `squander` 就把「挥霍」的味儿带出来了。"
+  ],
+  "examples": [
+    {"tag": "赛场", "en": "They squandered a 15-point lead in the fourth quarter.", "cn": "他们把第四节 15 分的领先优势葬送了。"},
+    {"tag": "日常", "en": "Don't squander the chance to talk to him.", "cn": "别白白错过跟他聊一聊的机会。"},
+    {"tag": "易混 · blow", "en": "The team blew a double-digit lead late.", "cn": "球队在比赛后段弄丢了两位数的领先。"},
+    {"tag": "易混 · 挥霍钱", "en": "She squandered her savings on a car she never drove.", "cn": "她把积蓄全花在一辆从没开过的车上。"}
+  ],
+  "takeaway": "**squander a lead / opportunity = 葬送领先、白白错失机会；squander money = 挥霍钱财。比 waste 更强调「一点点败光」的过程。**",
+  "closing": "明天见。",
+  "source_note": "原句引自 2026-11-22 ESPN / AP 赛后报道，仅作语言讲解引用，出处已标明；中文讲解、译文与例句均为原创。",
+  "disclaimer": "本文内容基于公开赛事资料独立撰写，与 NBA 及任何转播平台无关联。"
+}
