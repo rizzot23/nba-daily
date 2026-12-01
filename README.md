@@ -38,6 +38,7 @@ scripts/
   chart.py              零依赖 PNG 绘图：比分走势双曲线
   cover.py              公众号封面图（Pillow，900×383）
   export_feature.py     今日主打：当天挑一场，出公众号次条 + 头条号两用的写作稿
+  toutiao_export.py     头条号素材导出：标题候选/正文/标签/封面/AI声明，只在本机跑
   teams_zh.json         30 支球队中英名映射
   players_zh.json       球员中文名表（450 条，查不到回落成英文姓氏）
   check_names.py        查当天还有谁没译名，直接输出待补模板
@@ -53,6 +54,13 @@ docs/
   cover.png             公众号封面图
   latest.json           当日比赛摘要（给程序读的）
   charts/<场次id>.png    比分走势图，每场一张，每次运行自动清理旧图
+根目录
+  catchup.bat           本机一键补跑战报（留空 dispatch，闸门自动挑比赛日）
+  english.bat           本机一键写每日篮球英语（DeepSeek 写稿 + 排版）
+  columns.bat           本机兜底：旧版英语排版 + 留洋（周三出上一周）
+  toutiao.bat           本机一键导出头条号发布素材
+samples/
+  头条/                 头条版四篇素材 + 发布清单（纯本地，不进仓库）
 ```
 
 ---
@@ -158,7 +166,7 @@ GitHub Actions 的出口是 Azure 的动态地址段，几百个 IP 且共享。
 | 紧接着 | 公众号后台建「多图文」：主条粘战报、封面用 `cover.png`；次条按需从 `feature.md` 写 | 你 |
 | 发出前 | 核对 14 张走势图、标题摘要、文末免责声明 | 你 |
 | 发 | 点「群发」，管理员微信扫码（不是「发布」） | 你 |
-| 发完（可选） | 头条号发主打的另一版，标题换措辞 | 你 |
+| 发完（可选） | 双击 `toutiao.bat` 备好素材，头条号发主打的另一版，标题换措辞 | 你 |
 
 **发布时间不设死钟点**：战报下午生成后一直挂在 Pages 上，不会过期，按你手边有电脑的时段发即可（建议晚上 21:00 后）。原方案定过 17:30 通勤高峰，但白天没电脑，而「全选复制富文本 → 粘进编辑器 → 确认 14 张走势图」这一步手机替不了：手机 App 编辑器是简易版，跨 App 粘贴只剩纯文字；手机浏览器切电脑 UA 虽能登后台，界面错位、还要另一台设备扫码，只够点群发已存好的草稿。**手机用来打开发布台看战报，发布留到电脑前。** 日更号拼的是「今天有没有」，不是几点发。
 
@@ -168,7 +176,26 @@ GitHub Actions 的出口是 Azure 的动态地址段，几百个 IP 且共享。
 
 **头条发的是同一场，但别复制公众号那篇。** 头条的站外去重会判「疑似搬运」，轻则限流重则扣分；而且公众号次条是写给已经关注你的人看的，头条读者是刷到的陌生人，开头差一句就决定了划不划走。`feature.md` 第 6 节把两边的差异列成了表：字数、开头、人称、数据密度、结尾各不相同。
 
-页面所有样式都是内联的，从浏览器全选复制粘贴到公众号编辑器能保留排版，不需要重新调格式。
+### 头条版素材导出（本机一键）
+
+双击根目录 `toutiao.bat`（或 `python scripts/toutiao_export.py`），在 `samples/头条/` 生成一份**发布清单**和四篇素材：
+
+| 顺序 | 篇目 | 定位 |
+|---|---|---|
+| ① | 今日主打 `今日主打-YYYY-MM-DD` | **推荐发** —— 既定定位就是头条只发这一场深读 |
+| ② | 完整战报 `战报-YYYY-MM-DD` | 可选，整篇搬会被头条判「批量同质化」降权 |
+| ③ | 每日篮球英语 `每日英语-NNN` | 可选，三类混一个号算法不知道推给谁 |
+| ④ | 中国球员留洋 `中国球员留洋-YYYY-MM-DD` | 可选，同上 |
+
+每篇两个文件：`.html` 用浏览器打开 → 全选 → 复制 → 粘进头条编辑器；同名 `.md` 是发布卡（标题候选 ≤30 字、摘要、话题标签、封面路径、AI 声明清单），本地复核用。清单页能一键复制标题候选。
+
+**别复制公众号那版留洋稿。** `samples/中国球员留洋-样例.html` 是给公众号排的：`section`、背景色、左边框、圆角徽章一套，头条编辑器会全洗掉，粘过去必然变样。要用 `samples/头条/` 里的头条版：主版用 `▍` 章节、`◆` 日期、`【评级】`、`｜` 对齐和可见分隔线做层次，这些都是纯文字，头条洗不掉；另附 `-纯文本版.html` / `.txt`，更保守但更朴素。
+
+素材取自线上 `latest.json` / `feature.json` / `feature.md`（本地 `docs/` 是旧的，战报走云端不回写），拉不到会明确提示回退本地；英语取期号最大的 JSON 排好版的 md，留洋取 `samples/中国球员留洋-样例.md`。`--offline` 只用本地，`--only feature english` 只导指定篇目。
+
+**边界**：头条不给个人号发文接口，最后一步只能人工在 `mp.toutiao.com` 粘贴、上传封面（头条不认外链图）、勾「含有 AI 生成内容」、点发布。脚本不碰账号、不接 Actions、不建定时任务、产物不进公开仓库。`feature.md` 是施工图不是成品，顶上的提示条会提醒你正文自己写满 800–1200 字。
+
+页面所有样式都是内联的，公众号版从浏览器全选复制能保留排版；头条只保留基础标签，复杂背景 / 边框会被洗掉——这就是要用头条专用版（必要时用留洋的纯文本兜底版）的原因。
 
 **导语那一行必须改。** 脚本会自动选出当天最值得放头条的一场（加时、绝杀优先，见下文「标题场怎么选」）并给出数据依据（例如「交替领先 5 次，打平 4 次，第 4 节还剩 3:59 才把分差拉开到 5 分以上」），但它只负责摆事实，判断和观点得你自己写。下面带方括号的是占位提示，写完记得删掉。
 
@@ -382,22 +409,80 @@ python scripts/check_names.py --all      # 连替补一起查
 
 ---
 
-## 本机一键跑：每日英语 + 中国球员留洋追踪
+## 三个栏目的运行节奏（2026-12-02 改定）
 
-**口径（用户 2026-11-10 拍板）**：这两个栏目**只在本机一键跑**，不接 GitHub Actions、不建本机计划任务、不把稿件同步进公开仓库，产物全部留在 `samples/`。战报照旧走 `daily-report.yml` + `catchup.bat`，两条链路互不影响。
-
-双击项目根目录的 **`columns.bat`**（或命令行 `python scripts/columns.py`）即可；`columns.bat --force` / `python scripts/columns.py --force` 是强制重跑，用于补跑或验证。脚本只做编排，不生成、不改写任何内容。
-
-| 栏目 | 什么时候出 | 供稿方式 | 产物 |
+| 栏目 | 谁触发 | 内容谁写 | 产物 |
 |---|---|---|---|
-| ② 每日英语 | 有**新一期 JSON** 就排版；同名 `.md/.html` 已存在且比 JSON 新就跳过，绝不重复发旧期 | 内容由人写进 `samples/每日英语-NNN.json`（脚本取期号最大的一份），`daily_english.py` 只排版。改了旧 JSON 也会自动重排 | `samples/每日英语-NNN.md` / `.html` |
-| ③ 中国球员留洋追踪 | **北京周三**出上一周（美国上周一 — 上周日）；周三没开电脑，周三到周日之间第一次双击会补出；同一周只出一次 | `ncaa_cn.py` 自动拉 ESPN，`--start/--end` 由脚本按北京日期算好，不用手填 | `samples/中国球员留洋-样例.md` / `.html`（发布台 ③ 写死的路径，别改文件名） |
+| ① 战报 | **云端自动**（`daily-report.yml`，十档 cron + 幂等闸门）；漏了本机双击 `catchup.bat` 补 | `fetch_nba.py` 拉 ESPN 自动生成 | `docs/report.html` + `latest.json` + 走势图 |
+| ② 每日篮球英语 | **本机晚上手动**：双击 `english.bat`（或 `python scripts/english_auto.py`） | **DeepSeek 自动写稿**：拉当天 ESPN 赛后稿 → 模型选词写 JSON → 两层校验 → 排版 | `samples/每日英语-NNN.json/.md/.html` |
+| ③ 中国球员留洋追踪 | **云端自动**（`ncaa-auto.yml`，北京周三 18:00 + 周六 14:00） | `ncaa_cn.py` 拉 ESPN 自动生成 | `samples/中国球员留洋-样例.md/.html` + `samples/archive/` 归档 |
 
-留洋每期出稿前会把上一版备份到 `samples/archive/中国球员留洋-上一版-<日期>.*`，出稿后再按区间归档一份 `中国球员留洋-<start>_<end>.*`，不会把人工核过的稿子覆盖丢掉。
+**为什么英语不进云端**：用户 2026-12-02 拍板——英语用大模型写稿但要**晚上回家自己触发**，不接定时任务；战报和留洋才全自动。这样 DeepSeek Key 只存本机、不用进 GitHub Secret。
 
-**每日英语版权红线不变**：每期最多引 1–2 句英文原句 + 少量短片段并标出处，中文复述 / 释义 / 例句必须自写；优先熟词生义 / 固定搭配，维护已讲词表、30 天不重复；**只改中文，英文原句 / 例句 / 头图英文副标 `ONE WORD A DAY` 一律不动**。新一期 JSON 直接复制上一期改字段最省事，注意 `date` / `date_label` 要换成当期，别沿用旧日期。
+### 英语：本机一键写（english.bat）
+
+首次用要先配置 DeepSeek API Key（二选一，都不进公开仓库）：
+- 命令行临时设：`setx DEEPSEEK_API_KEY "sk-你的key"`（重开命令行生效）；
+- 或写进项目根 `.workbuddy/deepseek.key`（已被 `.gitignore` 排除）。
+
+然后双击 **`english.bat`**：自动挑最近一个全终场比赛日 → 拉当天 ESPN 赛后稿 → 调 DeepSeek 按 006 期的 JSON 结构写一期 → 校验（英文原句必须逐字出自当天素材、词条不与过去 30 期重复）→ 调 `daily_english.py` 排版。想指定比赛日就 `english.bat --date 2026-11-30`；只想看取材和 prompt 不调 API 就 `english.bat --dry-run`。
+
+**每日篮球英语版权红线不变**：每期最多引 1–2 句英文原句 + 少量短片段并标出处，中文复述 / 释义 / 例句必须自写；脚本已把"英文原句逐字命中素材"和"词不重复"做成硬校验，但**发布前仍要人工过一遍中文讲解**，别直接发。头图英文副标 `ONE WORD A DAY` 不动。
+
+### 留洋：周三 + 周六自动（ncaa-auto.yml）
+
+- **周三 18:00**（北京）出上一周完整版（美国上周一 — 上周日）；
+- **周六 14:00**（北京）出本周至今进展版（美国本周一 — 周五）。
+- 两次按区间文件名归档到 `samples/archive/中国球员留洋-<start>_<end>.*`，同一区间重复触发直接跳过（幂等）；覆盖 `samples/中国球员留洋-样例.*` 前先备份上一版。
+- workflow 和战报共用一个 `concurrency` group（`daily-report`），不会同时改 `docs/` 造成 push 冲突。
+- 想立即补跑：GitHub Actions 手动触发 `ncaa-auto`；本机也能 `python scripts/ncaa_auto.py --force`。
+
+本机旧的 `columns.bat` / `columns.py` 保留作手动兜底：它仍按"周三出上一周"跑英语排版（读现成 JSON）+ 留洋，适合云端没跑成时在家补。产物固定写 `samples/中国球员留洋-样例.*`（发布台 ③ 写死的路径，别改文件名）。
 
 发布台 ②③ 只写本地文件路径、不挂线上链接：浏览器打开对应 `.html` → 全选 → 复制 → 粘进公众号编辑器。头图复用 `brand/covers/` 里 02 / 03 的 800×800 方图。
+
+---
+
+## 网站栏目：自己的域名站（2026-12-01 新增）
+
+微信、公众号、头条都只能手动粘贴；网站是唯一能一路自动到「页面已生成」的渠道。做法是**纯静态站**：产物在根目录 `site/`，双击 `site/index.html` 本地就能看；域名申请后把 `site/` 整个目录传上去即可，不需要服务器和数据库。
+
+双击根目录 **`site.bat`**（或命令行 `python scripts/site_build.py`）。它做五件事：
+
+1. 从线上拉最新 `latest.json` + `report.html`（拉不到退回本地 `docs/`），生成 `site/report/<比赛日>.html`；
+2. 扫描 `samples/每日英语-*.json` 的全部期号，生成 `site/english/001.html` … `006.html`；
+3. 扫描 `samples/中国球员留洋-样例.html` 与 `samples/archive/` 的历史期，按期生成 `site/ncaa/<区间>.html`；
+4. 生成首页、三个栏目归档页、统一样式 `assets/style.css` 和 RSS `feed.xml`；
+5. 按战报正文**实际引用**去拉走势图到 `site/charts/`（本地 `docs/charts/` 常是几周前的旧图，不能直接复制整个目录）。
+
+首页三张栏目卡各自通向归档页；正文页沿用稿件原本的全内联排版，只在外层加面包屑和上 / 下期导航。颜色口径：皮棕 + 墨色 + 暖白，栏目色只做标签和细线，写在项目根 `.impeccable.md`。
+
+### 全自动发布：GitHub Pages 直接托管 main /docs（2026-12-02 定案，替代 Cloudflare 方案）
+
+域名 **`20120122.xyz`**（Spaceship 注册）。原计划走 Cloudflare Pages，但你本机打不开 `dash.cloudflare.com`，所以**改成仓库现成的 GitHub Pages**——不用注册新平台、不用把域名 NS 迁走、不用 API Token，直接复用已有的 Pages 配置（源 = `main` 分支 `/docs`）。
+
+仓库侧已就位（`site/` 产物本身在 `.gitignore` 里，不进仓库；`docs/` 下站点文件与战报产物共存）：
+- `docs/index.html`、`docs/report/`、`docs/english/`、`docs/ncaa/`、`docs/assets/`、`docs/feed.xml`、`docs/CNAME` 已推送到 main；
+- `scripts/site_build.py` 支持 `--out docs`，按 `site.config.json` 的 `base_url` 自动写 `docs/CNAME`；
+- `daily-report.yml` 在战报生成后加一步 `python scripts/site_build.py --offline --out docs`，把站点随战报一起 push；
+- 关键点：GitHub 限制「用 `GITHUB_TOKEN` 推送的提交不触发 Pages 构建」，所以 workflow 末尾显式调 `POST /repos/{owner}/{repo}/pages/builds` 请求一次构建（已加 `pages: write` 权限）；
+- Pages 自定义域在 GitHub 侧已设为 `20120122.xyz`（状态 building；证书签发后 `https://` 才生效）。
+
+**你要在 Spaceship 做一次 DNS 配置**（顶点域 + www）：
+1. 删掉 Spaceship 自带的默认 DNS 记录（若有）；
+2. 加 4 条 **A 记录**：主机 `@`（或留空），值分别为
+   `185.199.108.153` / `185.199.109.153` / `185.199.110.153` / `185.199.111.153`；
+3. 加 1 条 **CNAME 记录**：主机 `www`，值 `rizzot23.github.io`；
+4. 可选 AAAA（IPv6）：`2606:50c0:8000::153` 等四条，不加也能访问。
+
+DNS 生效通常几分钟到几小时。验证：命令行 `nslookup 20120122.xyz` 应返回上面 4 个 IP 之一。GitHub 检测到 DNS 指向正确后会自动签发 HTTPS 证书。
+
+**两条更新路径**：
+- 战报：Actions 生成 → 自动重建站点到 `docs/` → push → 显式请求 Pages 构建（全自动，本机不用管）；
+- 留洋：`ncaa-auto.yml` 出稿后自动 push `samples/` 与 `docs/`，网站跟着更新（全自动，本机不用管）。
+- 英语：本机 `english.bat` 出稿后，把 `samples/每日英语-NNN.*` push 到仓库才会上网站（生成器在 Actions 里读仓库稿件）。**不要建本机定时任务**。
+
+`site.config.json` 里的 `publish_command` 留空不用——上传交给 Pages 了。`--offline` 是给 Actions 构建用的（只读仓库内文件）；本地 `site.bat` 不加 `--offline`，会优先拉线上战报。样式要改就改 `scripts/site_style.css`，别直接改 `site/assets/style.css`（下次生成会覆盖）。**不会做**：不建定时任务，不碰公众号 / 微信 / 头条账号，不自动发文到任何平台。
 
 ---
 
