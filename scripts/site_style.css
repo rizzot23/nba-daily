@@ -37,7 +37,7 @@ img { max-width: 100%; }
 .wrap {
   max-width: 1080px;
   margin: 0 auto;
-  padding: 0 clamp(18px, 5vw, 48px);
+  padding: 0 clamp(20px, 5.5vw, 48px);
 }
 
 /* ---------- 站点头 ---------- */
@@ -100,8 +100,11 @@ img { max-width: 100%; }
 .site-nav a.on { color: var(--ink); border-bottom-color: var(--brand); font-weight: 600; }
 
 /* ---------- 首页 ---------- */
+/* 注意：下面这些容器都同时挂了 .wrap，所以只能用 padding-top / padding-bottom。
+   写成 padding 简写会把 .wrap 的左右内边距清成 0，手机上文字就顶到屏幕边缘。 */
 .hero {
-  padding: clamp(48px, 9vw, 92px) 0 clamp(38px, 6vw, 62px);
+  padding-top: clamp(48px, 9vw, 92px);
+  padding-bottom: clamp(38px, 6vw, 62px);
   border-bottom: 1px solid var(--line);
 }
 .hero .kicker, .col-kicker, .archive-kicker, .entry-kicker {
@@ -232,10 +235,16 @@ img { max-width: 100%; }
   margin-bottom: 3px;
 }
 
-.recent { padding: clamp(40px, 6vw, 64px) 0 clamp(56px, 8vw, 90px); }
+.recent {
+  padding-top: clamp(40px, 6vw, 64px);
+  padding-bottom: clamp(56px, 8vw, 90px);
+}
 
 /* ---------- 归档列表 ---------- */
-.archive { padding: clamp(44px, 7vw, 72px) 0 clamp(60px, 9vw, 100px); }
+.archive {
+  padding-top: clamp(44px, 7vw, 72px);
+  padding-bottom: clamp(60px, 9vw, 100px);
+}
 .archive-head {
   padding-bottom: 30px;
   margin-bottom: 8px;
@@ -258,7 +267,7 @@ img { max-width: 100%; }
   grid-template-columns: 132px 1fr 24px;
   gap: 18px;
   align-items: baseline;
-  padding: 22px 4px;
+  padding: 22px 0;
   transition: background .2s ease;
 }
 .entry-list a:hover { background: #fff; }
