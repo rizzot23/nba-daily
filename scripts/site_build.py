@@ -149,7 +149,7 @@ def page(title: str, active: str, content: str, prefix: str = "",
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{esc(title)} * Zyz</title>
+<title>{esc(title)} · Zyz</title>
 <meta name="description" content="{esc(description or title)}">
 <link rel="icon" type="image/png" href="{prefix}assets/favicon.png">
 <link rel="apple-touch-icon" href="{prefix}assets/apple-touch-icon.png">
@@ -335,9 +335,11 @@ def retitle(p: Path) -> None:
         s = p.read_text(encoding="utf-8")
     except Exception:
         return
-    if "By Rizzot</title>" not in s:
-        return
-    p.write_text(s.replace("By Rizzot</title>", "* Zyz</title>"), encoding="utf-8")
+    new = s
+    for old in ("By Rizzot</title>", "* Zyz</title>"):
+        new = new.replace(old, "· Zyz</title>")
+    if new != s:
+        p.write_text(new, encoding="utf-8")
 
 
 def pager_html(page_no: int, total: int) -> str:
@@ -516,7 +518,7 @@ def write_rss(out: Path, groups: dict[str, list[dict]], base: str) -> None:
     </item>""")
     xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
-  <title>一球不落 * Zyz</title>
+  <title>一球不落 · Zyz</title>
   <link>{esc(base)}</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
 {chr(10).join(nodes)}
