@@ -173,24 +173,59 @@ def page(title: str, active: str, content: str, prefix: str = "",
 
 def article(kind: str, slug: str, title: str, date: str, date_label: str,
             desc: str, body: str, charts: set[str] | None = None,
-            updated: str = "") -> dict:
+            updated: str = "", existing: bool = False) -> dict:
     return {"kind": kind, "slug": slug, "title": title, "date": date,
             "date_label": date_label, "desc": desc, "body": body,
             "charts": charts or set(), "updated": updated,
+            "existing": existing,
             "path": f"{kind}/{slug}.html", "url": f"{kind}/{slug}.html"}
 
 
-def collect_report(offline: bool) -> dict | None:
+def scan_report_history() -> list[dict]:
+    """扫描 docs/report/ 里已生成的战报页，作为历史归档。
+
+    战报每期一个按日期命名的文件（report/2026-11-30.html），生成器只覆盖
+    当天那份、从不删旧文件。所以历史页一直都在，这里把它们读回来列进归档，
+    避免网站看起来「只有一篇」。
+    """
+    out: list[dict] = []
+    rep_dir = DOCS / "report"
+    if not rep_dir.exists():
+        return out
+    for p in rep_dir.glob("*.html"):
+        m = re.match(r"(\d{4}-\d{2}-\d{2})$", p.stem)
+        if not m:
+            continue
+        try:
+            s = p.read_text(encoding="utf-8")
+        except Exception:
+            continue
+        h1 = re.search(r"<h1[^>]*>(.*?)</h1>", s, re.S)
+        title = re.sub(r"<[^>]+>", "", h1.group(1)).strip() if h1 else f"{m.group(1)} NBA 战报"
+        meta = re.search(r'<p class="meta"><i>(.*?)</i>', s, re.S)
+        label = re.sub(r"<[^>]+>", "", meta.group(1)).strip() if meta else f"{m.group(1)}（美国时间）"
+        dm = re.search(r'<meta name="description" content="([^"]*)"', s, re.S)
+        desc = htmlmod.unescape(dm.group(1)).strip() if dm else ""
+        out.append(article("report", m.group(1), htmlmod.unescape(title), m.group(1),
+                           htmlmod.unescape(label), desc, "", existing=True))
+    return out
+
+
+def collect_report(offline: bool) -> list[dict]:
+    """最新一期 + docs/report/ 里全部历史页，按日期倒序。"""
+    history = scan_report_history()
     data = fetch_text("latest.json", offline)
     doc = fetch_text("report.html", offline)
     if not data or not doc:
-        print("  ! 战报未取到（latest.json / report.html 都不在），跳过")
-        return None
+        print("  ! 战报未取到（latest.json / report.html 都不在），只用历史页")
+        history.sort(key=lambda a: a["date"], reverse=True)
+        return history
     try:
         d = json.loads(data)
     except Exception:
-        print("  ! latest.json 解析失败，跳过战报")
-        return None
+        print("  ! latest.json 解析失败，只用历史页")
+        history.sort(key=lambda a: a["date"], reverse=True)
+        return history
     date = str(d.get("game_date") or "")
     title = d.get("headline") or (f"{date} NBA 战报" if date else "NBA 战报")
     desc = d.get("lead") or ""
@@ -208,8 +243,12 @@ def collect_report(offline: bool) -> dict | None:
                 updated = f"{m.group(1)} {m.group(2)}"
     # 说明语「在今天的比赛里…」之类不放；战报正文保持网页版原样
     charts = set(re.findall(r"""(?:src|href)=["']charts/([\w.-]+\.png)["']""", doc))
-    return article("report", date or "latest", title, date, f"{date}（美国时间）",
-                   desc, body_of(doc), charts, updated=updated)
+    latest = article("report", date or "latest", title, date, f"{date}（美国时间）",
+                     desc, body_of(doc), charts, updated=updated)
+    # 同日期以最新一期为准（覆盖历史页里那份的标题/摘要），其余历史页保留
+    merged = {a["date"]: a for a in history}
+    merged[latest["date"]] = latest
+    return sorted(merged.values(), key=lambda a: a["date"], reverse=True)
 
 
 def collect_english() -> list[dict]:
@@ -368,7 +407,9 @@ def write_home(out: Path, groups: dict[str, list[dict]], base: str = "") -> None
     recent = []
     all_arts = []
     for kind in ORDER:
-        for a in groups[kind]:
+        # 战报历史会越来越长，首页「最近更新」只取最近两期，别把英语/留洋挤掉
+        arts = groups[kind][:2] if kind == "report" else groups[kind]
+        for a in arts:
             all_arts.append((a, kind))
     all_arts.sort(key=lambda pair: pair[0]["date"], reverse=True)
     for a, kind in all_arts[:8]:
@@ -463,7 +504,7 @@ def main() -> int:
 
     print("① 收集稿件")
     groups = {
-        "report": ([a for a in [collect_report(args.offline)] if a]),
+        "report": collect_report(args.offline),
         "english": collect_english(),
         "ncaa": collect_ncaa(),
     }
@@ -516,7 +557,15 @@ def main() -> int:
     write_home(out, groups, base)
     for kind in ORDER:
         write_archive(out, kind, groups[kind])
-        for i in range(len(groups[kind])):
+        for i, a in enumerate(groups[kind]):
+            if a.get("existing"):
+                # 历史战报页：正文没读进内存，绝不重写；
+                # 输出目录缺这份时从 docs/report/ 原样复制，别生成空正文。
+                dst = out / kind / f"{a['slug']}.html"
+                src = DOCS / kind / f"{a['slug']}.html"
+                if not dst.exists() and src.exists() and src.resolve() != dst.resolve():
+                    dst.write_bytes(src.read_bytes())
+                continue
             write_article_page(out, groups[kind], i)
     write_rss(out, groups, base)
 
