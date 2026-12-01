@@ -141,6 +141,9 @@ def page(title: str, active: str, content: str, prefix: str = "",
         + (' class="on"' if (href.rstrip("/") == active) or (not href and not active) else "")
         + f'>{label}</a>'
         for href, label in NAV)
+    # 内页末尾统一给一个回首页的入口（首页本身不用）
+    back_home = (f'<div class="wrap back-home"><a href="{prefix}index.html">'
+                 f'← 回到首页</a></div>' if active else "")
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -161,6 +164,7 @@ def page(title: str, active: str, content: str, prefix: str = "",
   <nav class="site-nav">{nav}</nav>
 </div></header>
 {content}
+{back_home}
 <footer class="site-foot"><div class="wrap">
   <span><b>球不落</b> ｜ 每天一份 NBA 战报，只写场上发生的事</span>
   <span>联系方式：<a href="mailto:rizzot@163.com">rizzot@163.com</a></span>
@@ -322,31 +326,69 @@ def collect_ncaa() -> list[dict]:
     return out
 
 
+PAGE_SIZE = 20     # 归档每页条数，超过就自动分页（p2.html、p3.html…）
+
+
+def pager_html(page_no: int, total: int) -> str:
+    """归档分页条。第 1 页是 index.html，第 k 页是 pk.html。"""
+    if total <= 1:
+        return ""
+
+    def url(k: int) -> str:
+        return "index.html" if k == 1 else f"p{k}.html"
+
+    parts = []
+    if page_no > 1:
+        parts.append(f'<a class="step" href="{url(page_no - 1)}">← 上一页</a>')
+    else:
+        parts.append('<span class="step disabled">← 上一页</span>')
+    for k in range(1, total + 1):
+        if k == page_no:
+            parts.append(f'<span class="num on">{k}</span>')
+        else:
+            parts.append(f'<a class="num" href="{url(k)}">{k}</a>')
+    if page_no < total:
+        parts.append(f'<a class="step" href="{url(page_no + 1)}">下一页 →</a>')
+    else:
+        parts.append('<span class="step disabled">下一页 →</span>')
+    return f'<nav class="pager">{"".join(parts)}</nav>'
+
+
 def write_archive(out: Path, kind: str, arts: list[dict]) -> None:
     c = COL[kind]
-    rows = []
-    for a in arts:
-        sub = f'<span class="sub">{esc(a["desc"])}</span>' if a["desc"] else ""
-        rows.append(
-            f'<li><a href="{esc(a["slug"])}.html">'
-            f'<span class="date">{esc(a["date_label"])}</span>'
-            f'<span class="ttl">{esc(a["title"])}{sub}</span>'
-            f'<span class="arrow">→</span></a></li>')
     extra = {
-        "report": "按比赛日排列。战报每天覆盖更新，这里保留最近一期。",
+        "report": "按比赛日倒序排，每期单独存档。",
         "english": "每期一个词，期号连续。英文原句标出处，中文讲解自写。",
         "ncaa": "北京时间每周三、周六更新；周三出上周，周六出本周至今。",
     }[kind]
-    body = f"""<main class="archive wrap" style="--col-color:{c['color']}">
+    total = max(1, (len(arts) + PAGE_SIZE - 1) // PAGE_SIZE)
+    for page_no in range(1, total + 1):
+        chunk = arts[(page_no - 1) * PAGE_SIZE: page_no * PAGE_SIZE]
+        rows = []
+        for a in chunk:
+            sub = f'<span class="sub">{esc(a["desc"])}</span>' if a["desc"] else ""
+            rows.append(
+                f'<li><a href="{esc(a["slug"])}.html">'
+                f'<span class="date">{esc(a["date_label"])}</span>'
+                f'<span class="ttl">{esc(a["title"])}{sub}</span>'
+                f'<span class="arrow">→</span></a></li>')
+        body = f"""<main class="archive wrap" style="--col-color:{c['color']}">
   <div class="archive-head">
     <p class="archive-kicker">COLUMN / {kind.upper()}</p>
     <h1>{esc(c['full'])}</h1>
     <p>{esc(c['desc'])} {esc(extra)}</p>
   </div>
   <ul class="entry-list">{''.join(rows) if rows else '<li class="empty">暂无稿件。</li>'}</ul>
+  {pager_html(page_no, total)}
 </main>"""
-    (out / kind / "index.html").write_text(
-        page(c["full"], kind, body, "../", c["desc"]), encoding="utf-8")
+        name = "index.html" if page_no == 1 else f"p{page_no}.html"
+        (out / kind / name).write_text(
+            page(c["full"], kind, body, "../", c["desc"]), encoding="utf-8")
+    # 篇数变少时清掉多余的分页文件，别留孤页
+    for old in (out / kind).glob("p[0-9]*.html"):
+        m = re.match(r"p(\d+)$", old.stem)
+        if m and int(m.group(1)) > total:
+            old.unlink()
 
 
 def write_article_page(out: Path, arts: list[dict], i: int) -> None:
