@@ -365,6 +365,22 @@ img { max-width: 100%; }
 
 /* ---------- 内页末尾：回首页 ---------- */
 .back-home { padding: 40px 0 40px; text-align: center; }
+/* 正文页：按钮放在正文正下方，在「更早一期」之前，别藏在页脚前 */
+.article-foot-nav { padding: 32px 0 4px; text-align: center; }
+.back-home-link {
+  display: inline-block;
+  padding: 9px 20px;
+  border: 1px solid #e2cdb6;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 14px;
+  text-decoration: none;
+}
+.back-home-link:hover {
+  color: var(--col-color, var(--brand));
+  border-color: var(--col-color, var(--brand));
+}
 .back-home a {
   display: inline-block;
   padding: 9px 18px;

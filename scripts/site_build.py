@@ -133,8 +133,12 @@ def beijing_label(label: str, us_date: str) -> str:
 
 
 def page(title: str, active: str, content: str, prefix: str = "",
-         description: str = "") -> str:
-    """统一外壳：品牌头 + 导航 + 内容 + 页脚。"""
+         description: str = "", back_home: bool = True) -> str:
+    """统一外壳：品牌头 + 导航 + 内容 + 页脚。
+
+    back_home=False 时不在页脚上方输出底部按钮——正文页会自己把按钮
+    放在正文正下方（在「更早一期」那行之前），免得被当成页脚的一部分。
+    """
     color = COL[active]["color"] if active in COL else "#d9925a"
     nav = "".join(
         f'<a href="{prefix}{href}"'
@@ -142,8 +146,8 @@ def page(title: str, active: str, content: str, prefix: str = "",
         + f'>{label}</a>'
         for href, label in NAV)
     # 内页末尾统一给一个回首页的入口（首页本身不用）
-    back_home = (f'<div class="wrap back-home"><a href="{prefix}index.html">'
-                 f'← 回到首页</a></div>' if active else "")
+    home_btn = (f'<div class="wrap back-home"><a href="{prefix}index.html">'
+                f'← 回到首页</a></div>' if (active and back_home) else "")
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -164,7 +168,7 @@ def page(title: str, active: str, content: str, prefix: str = "",
   <nav class="site-nav">{nav}</nav>
 </div></header>
 {content}
-{back_home}
+{home_btn}
 <footer class="site-foot"><div class="wrap">
   <span><b>球不落</b> ｜ 每天一份 NBA 战报，只写场上发生的事</span>
   <span>联系方式：<a href="mailto:rizzot@163.com">rizzot@163.com</a></span>
@@ -430,11 +434,13 @@ def write_article_page(out: Path, arts: list[dict], i: int) -> None:
       <p class="meta"><i>{esc(a['date_label'])}</i> ｜ 球不落{updated_html}</p>
     </header>
     <article class="article-body">{a['body']}</article>
+    <div class="article-foot-nav"><a class="back-home-link" href="../index.html">← 回到首页</a></div>
     {nav_html}
   </div>
 </main>"""
     (out / a["kind"] / f"{a['slug']}.html").write_text(
-        page(a["title"], a["kind"], body, "../", a["desc"]), encoding="utf-8")
+        page(a["title"], a["kind"], body, "../", a["desc"], back_home=False),
+        encoding="utf-8")
 
 
 def write_home(out: Path, groups: dict[str, list[dict]], base: str = "") -> None:
