@@ -105,7 +105,7 @@ def page(title: str, active: str, content: str, prefix: str = "",
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{esc(title)} · 球不落</title>
+<title>{esc(title)} By Rizzot</title>
 <meta name="description" content="{esc(description or title)}">
 <link rel="stylesheet" href="{prefix}assets/style.css">
 </head>
@@ -120,6 +120,7 @@ def page(title: str, active: str, content: str, prefix: str = "",
 {content}
 <footer class="site-foot"><div class="wrap">
   <span><b>球不落</b> ｜ 每天一份 NBA 战报，只写场上发生的事</span>
+  <span>联系方式：<a href="mailto:rizzot@163.com">rizzot@163.com</a></span>
   <span>本文基于公开赛事资料独立撰写，与 NBA、NCAA 及任何转播平台无关联。</span>
 </div></footer>
 </body>
@@ -128,10 +129,11 @@ def page(title: str, active: str, content: str, prefix: str = "",
 
 
 def article(kind: str, slug: str, title: str, date: str, date_label: str,
-            desc: str, body: str, charts: set[str] | None = None) -> dict:
+            desc: str, body: str, charts: set[str] | None = None,
+            updated: str = "") -> dict:
     return {"kind": kind, "slug": slug, "title": title, "date": date,
             "date_label": date_label, "desc": desc, "body": body,
-            "charts": charts or set(),
+            "charts": charts or set(), "updated": updated,
             "path": f"{kind}/{slug}.html", "url": f"{kind}/{slug}.html"}
 
 
@@ -149,10 +151,22 @@ def collect_report(offline: bool) -> dict | None:
     date = str(d.get("game_date") or "")
     title = d.get("headline") or (f"{date} NBA 战报" if date else "NBA 战报")
     desc = d.get("lead") or ""
+    # 本文更新北京时间（精确到分钟）：latest.json 的 generated_at 是带 +08:00 的 ISO 串。
+    # 只取日期 + 时分，别把秒和时区露出来。
+    updated = ""
+    gen = str(d.get("generated_at") or "")
+    if gen:
+        try:
+            from datetime import datetime as _dt
+            updated = _dt.fromisoformat(gen).strftime("%Y-%m-%d %H:%M")
+        except Exception:
+            m = re.match(r"(\d{4}-\d\d-\d\d)[T ](\d\d:\d\d)", gen)
+            if m:
+                updated = f"{m.group(1)} {m.group(2)}"
     # 说明语「在今天的比赛里…」之类不放；战报正文保持网页版原样
     charts = set(re.findall(r"""(?:src|href)=["']charts/([\w.-]+\.png)["']""", doc))
     return article("report", date or "latest", title, date, f"{date}（美国时间）",
-                   desc, body_of(doc), charts)
+                   desc, body_of(doc), charts, updated=updated)
 
 
 def collect_english() -> list[dict]:
@@ -239,7 +253,7 @@ def write_archive(out: Path, kind: str, arts: list[dict]) -> None:
     extra = {
         "report": "按比赛日排列。战报每天覆盖更新，这里保留最近一期。",
         "english": "每期一个词，期号连续。英文原句标出处，中文讲解自写。",
-        "ncaa": "北京时间周三更新，区间取美国上周一到上周日。",
+        "ncaa": "北京时间每周三、周六更新；周三出上周，周六出本周至今。",
     }[kind]
     body = f"""<main class="archive wrap" style="--col-color:{c['color']}">
   <div class="archive-head">
@@ -268,13 +282,15 @@ def write_article_page(out: Path, arts: list[dict], i: int) -> None:
         nav_html += (f'<a class="next" href="{esc(next_a["slug"])}.html">'
                      f'更早一期：{esc(next_a["title"])} →</a>')
     nav_html += "</nav>"
+    updated_html = (f" ｜ 本文更新北京时间 {esc(a['updated'])}"
+                    if a.get("updated") else "")
     body = f"""<main class="article wrap" style="--col-color:{c['color']}">
   <div class="article-inner">
     <div class="breadcrumb"><a href="../index.html">首页</a> / <a href="./">{esc(c['name'])}</a> / {esc(a['date'])}</div>
     <header class="article-head">
       <p class="entry-kicker">{esc(c['full'])}</p>
       <h1>{esc(a['title'])}</h1>
-      <p class="meta"><i>{esc(a['date_label'])}</i> ｜ 球不落</p>
+      <p class="meta"><i>{esc(a['date_label'])}</i> ｜ 球不落{updated_html}</p>
     </header>
     <article class="article-body">{a['body']}</article>
     {nav_html}
@@ -362,7 +378,7 @@ def write_rss(out: Path, groups: dict[str, list[dict]], base: str) -> None:
     </item>""")
     xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
-  <title>球不落 · 一球不落</title>
+  <title>一球不落 By Rizzot</title>
   <link>{esc(base)}</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
 {chr(10).join(nodes)}
