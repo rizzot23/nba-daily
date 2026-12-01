@@ -113,7 +113,7 @@ def page(title: str, active: str, content: str, prefix: str = "",
 <header class="site-head"><div class="wrap">
   <a class="brand-mark" href="{prefix}index.html" aria-label="球不落首页">
     <img class="logo" src="{prefix}assets/wordmark.png" alt="球不落">
-    <span><b>球不落</b><small>YI QIU BU LUO</small></span>
+    <span><b>一球不落</b><small>YI QIU BU LUO</small></span>
   </a>
   <nav class="site-nav">{nav}</nav>
 </div></header>
