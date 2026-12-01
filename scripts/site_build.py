@@ -27,7 +27,7 @@ import subprocess
 import sys
 import time
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -91,6 +91,47 @@ def first_line_md(md: str) -> str:
     return ""
 
 
+def beijing_date(us_date: str) -> str:
+    """美国比赛日 → 北京时间日期（次日）。
+
+    稿件里存的 date 都是美国当地比赛日（ESPN scoreboard 口径）；NBA/NCAA 比赛
+    大多在美国当地晚间开打，落到北京已经是次日。首页统一显示北京时间，避免
+    读者把「11-30 战报」误当成 11-30 就能看到。
+    """
+    m = re.match(r"(\d{4})-(\d{2})-(\d{2})", str(us_date or ""))
+    if not m:
+        return str(us_date or "")
+    try:
+        d = datetime.strptime(m.group(0), "%Y-%m-%d") + timedelta(days=1)
+        return d.strftime("%Y-%m-%d")
+    except ValueError:
+        return str(us_date or "")
+
+
+def beijing_label(label: str, us_date: str) -> str:
+    """卡片上那行日期：中文「11 月 30 日比赛日」/ 区间都要换成北京时间。"""
+    s = str(label or "")
+    if "—" in s:
+        # 留洋区间：2026-11-23 — 2026-11-29 → 两端各 +1 天
+        s = re.sub(r"(\d{4})-(\d{2})-(\d{2})",
+                   lambda m: beijing_date(m.group(0)), s)
+    else:
+        m = re.search(r"(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日", s)
+        if m:
+            y, mo, dy = m.groups()
+            cn = beijing_date(f"{y}-{int(mo):02d}-{int(dy):02d}")
+            cn_m = re.match(r"(\d{4})-(\d{2})-(\d{2})", cn)
+            if cn_m:
+                y2, mo2, dy2 = cn_m.groups()
+                s = s[:m.start()] + f"{y2} 年 {int(mo2)} 月 {int(dy2)} 日" + s[m.end():]
+        elif re.match(r"^\d{4}-\d{2}-\d{2}", s):
+            s = beijing_date(s[:10]) + s[10:]
+    s = s.replace("美国时间", "北京时间")
+    if "北京时间" not in s:
+        s += "（北京时间）"
+    return s
+
+
 def page(title: str, active: str, content: str, prefix: str = "",
          description: str = "") -> str:
     """统一外壳：品牌头 + 导航 + 内容 + 页脚。"""
@@ -107,6 +148,8 @@ def page(title: str, active: str, content: str, prefix: str = "",
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)} By Rizzot</title>
 <meta name="description" content="{esc(description or title)}">
+<link rel="icon" type="image/png" href="{prefix}assets/favicon.png">
+<link rel="apple-touch-icon" href="{prefix}assets/apple-touch-icon.png">
 <link rel="stylesheet" href="{prefix}assets/style.css">
 </head>
 <body>
@@ -313,7 +356,8 @@ def write_home(out: Path, groups: dict[str, list[dict]], base: str = "") -> None
         c = COL[kind]
         arts = groups[kind]
         latest = arts[0] if arts else None
-        lab = f'<span>{esc(latest["date_label"])}</span>{esc(latest["title"])}' if latest else "<span>暂无稿件</span>"
+        lab = (f'<span>{esc(beijing_label(latest["date_label"], latest["date"]))}</span>'
+               f'{esc(latest["title"])}') if latest else "<span>暂无稿件</span>"
         cards.append(f"""<a class="col" style="--col-color:{c['color']}" href="{kind}/index.html">
   <span class="col-no">0{i}</span>
   <p class="col-kicker" style="color:{c['color']}">COLUMN 0{i}</p>
@@ -331,8 +375,8 @@ def write_home(out: Path, groups: dict[str, list[dict]], base: str = "") -> None
         c = COL[kind]
         recent.append(
             f'<li><a href="{a["url"]}">'
-            f'<span class="date">{esc(a["date"])}</span>'
-            f'<span class="ttl" style="color:{c["color"]}">[{esc(c["name"])}]</span>'
+            f'<span class="date">{esc(beijing_date(a["date"]))}</span>'
+            f'<span class="tag" style="color:{c["color"]}">[{esc(c["name"])}]</span>'
             f'<span class="ttl">{esc(a["title"])}</span>'
             f'<span class="arrow">→</span></a></li>')
     body = f"""<main>
@@ -348,7 +392,7 @@ def write_home(out: Path, groups: dict[str, list[dict]], base: str = "") -> None
     <div class="columns">{''.join(cards)}</div>
   </section>
   <section class="recent wrap">
-    <div class="section-head"><h2>最近更新</h2><span>LATEST</span></div>
+    <div class="section-head"><h2>最近更新</h2><span>LATEST · 北京时间</span></div>
     <ul class="entry-list">{''.join(recent) if recent else '<li class="empty">暂无稿件。</li>'}</ul>
   </section>
 </main>"""
@@ -435,6 +479,8 @@ def main() -> int:
     assets.mkdir(parents=True, exist_ok=True)
     for src, dst in [(BRAND / "wordmark-qiubuluo.png", assets / "wordmark.png"),
                      (BRAND / "avatar-square.png", assets / "avatar.png"),
+                     (BRAND / "avatar-square.png", assets / "favicon.png"),
+                     (BRAND / "avatar-square.png", assets / "apple-touch-icon.png"),
                      (SCRIPTS / "site_style.css", assets / "style.css")]:
         if src.exists():
             shutil.copy2(src, dst)
@@ -453,6 +499,10 @@ def main() -> int:
                 (out / "charts" / name).write_bytes(raw)
             else:
                 print(f"  ! 走势图缺失：{name}")
+    # 浏览器直接请求 /favicon.ico 时也要拿到自有图标，别落回域名商默认图标。
+    favicon_src = BRAND / "avatar-square.png"
+    if favicon_src.exists():
+        shutil.copy2(favicon_src, out / "favicon.ico")
     (out / ".nojekyll").write_text("", encoding="utf-8")
 
     cfg_path = ROOT / "site.config.json"

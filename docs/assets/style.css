@@ -279,7 +279,7 @@ img { max-width: 100%; }
 .entry-list .arrow { color: var(--col-color); font-size: 18px; text-align: right; }
 /* 首页「最近更新」多一列栏目标签 */
 .recent .entry-list a { grid-template-columns: 112px auto 1fr 24px; gap: 12px; }
-.recent .entry-list .ttl[style] { font-size: 14px; white-space: nowrap; }
+.recent .entry-list .tag { font-size: 14px; white-space: nowrap; }
 
 /* ---------- 正文页 ---------- */
 .breadcrumb {
@@ -358,11 +358,24 @@ img { max-width: 100%; }
   .site-nav { gap: 16px; font-size: 13px; width: 100%; }
   .columns { grid-template-columns: 1fr; }
   .col { min-height: 0; }
-  .entry-list a { grid-template-columns: 1fr 20px; gap: 4px; }
-  .entry-list .date { grid-column: 1 / -1; }
-  .entry-list .arrow { grid-row: 2; }
-  .recent .entry-list a { grid-template-columns: 1fr 20px; }
-  .recent .entry-list .ttl[style] { white-space: normal; }
+  /* 列表：日期独占一行；标题与箭头同排。必须显式指定箭头所在的列，
+     否则自动排布会把「→」塞进第 1 列，把中文标题挤进 20px 的箭头列，竖着排。 */
+  .entry-list a {
+    grid-template-columns: minmax(0, 1fr) 20px;
+    gap: 5px 10px;
+    align-items: start;
+  }
+  .entry-list .date { grid-column: 1 / -1; grid-row: 1; }
+  .entry-list .ttl { grid-column: 1; grid-row: 2; min-width: 0; overflow-wrap: anywhere; }
+  .entry-list .arrow { grid-column: 2; grid-row: 2; text-align: right; }
+  /* 首页「最近更新」另有一列栏目标签，放日期下面、标题上面 */
+  .recent .entry-list a { grid-template-columns: minmax(0, 1fr) 20px; }
+  .recent .entry-list .tag {
+    grid-column: 1 / -1; grid-row: 2;
+    white-space: normal; font-size: 13px;
+  }
+  .recent .entry-list .ttl { grid-column: 1; grid-row: 3; }
+  .recent .entry-list .arrow { grid-column: 2; grid-row: 3; }
   .article-body { font-size: 15px; }
 }
 
