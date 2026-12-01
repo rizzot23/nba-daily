@@ -364,7 +364,7 @@ img { max-width: 100%; }
 .pager .step.disabled { color: var(--ink-faint); opacity: 0.5; }
 
 /* ---------- 内页末尾：回首页 ---------- */
-.back-home { padding: 34px 0 0; }
+.back-home { padding: 40px 0 40px; text-align: center; }
 .back-home a {
   display: inline-block;
   padding: 9px 18px;
