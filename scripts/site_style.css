@@ -129,6 +129,20 @@ img { max-width: 100%; }
   font-size: clamp(15px, 2vw, 18px);
   color: var(--ink-soft);
 }
+.hero .site-domain {
+  margin: 16px 0 0;
+  font-family: var(--serif-num);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+.hero .site-domain a {
+  color: var(--brand);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid var(--brand);
+}
+.hero .site-domain a:hover { opacity: 0.75; }
 .hero .rule {
   width: 54px;
   height: 3px;

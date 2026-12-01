@@ -284,7 +284,14 @@ def write_article_page(out: Path, arts: list[dict], i: int) -> None:
         page(a["title"], a["kind"], body, "../", a["desc"]), encoding="utf-8")
 
 
-def write_home(out: Path, groups: dict[str, list[dict]]) -> None:
+def write_home(out: Path, groups: dict[str, list[dict]], base: str = "") -> None:
+    # 首页展示正式域名；占位 example.com 时不显示。
+    host = re.sub(r"^https?://", "", base).split("/")[0].strip()
+    domain_html = ""
+    if host and "example.com" not in host:
+        domain_html = (
+            f'<p class="site-domain">本站域名 · '
+            f'<a href="{esc(base)}" target="_blank" rel="noopener">{esc(host)}</a></p>')
     cards = []
     for i, kind in enumerate(ORDER, 1):
         c = COL[kind]
@@ -317,6 +324,7 @@ def write_home(out: Path, groups: dict[str, list[dict]]) -> None:
     <p class="kicker">YI QIU BU LUO · 一球不落</p>
     <h1>比赛、词句，<br>和海外球场上的<em>中国人</em></h1>
     <p class="dek">三个栏目，各写各的：当天战报、从比赛里捡的英语词、中国球员的留洋周报。不喊口号，只写场上发生的事。</p>
+    {domain_html}
     <div class="rule"></div>
   </section>
   <section class="wrap">
@@ -431,11 +439,6 @@ def main() -> int:
                 print(f"  ! 走势图缺失：{name}")
     (out / ".nojekyll").write_text("", encoding="utf-8")
 
-    write_home(out, groups)
-    for kind in ORDER:
-        write_archive(out, kind, groups[kind])
-        for i in range(len(groups[kind])):
-            write_article_page(out, groups[kind], i)
     cfg_path = ROOT / "site.config.json"
     base = "https://example.com"
     if cfg_path.exists():
@@ -443,6 +446,12 @@ def main() -> int:
             base = json.loads(cfg_path.read_text(encoding="utf-8")).get("base_url") or base
         except Exception:
             pass
+
+    write_home(out, groups, base)
+    for kind in ORDER:
+        write_archive(out, kind, groups[kind])
+        for i in range(len(groups[kind])):
+            write_article_page(out, groups[kind], i)
     write_rss(out, groups, base)
 
     # Pages 认 docs/CNAME 绑定自定义域；写进输出目录，随战报一起 push 就生效。
