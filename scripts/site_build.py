@@ -149,7 +149,7 @@ def page(title: str, active: str, content: str, prefix: str = "",
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{esc(title)} By Rizzot</title>
+<title>{esc(title)} * Zyz</title>
 <meta name="description" content="{esc(description or title)}">
 <link rel="icon" type="image/png" href="{prefix}assets/favicon.png">
 <link rel="apple-touch-icon" href="{prefix}assets/apple-touch-icon.png">
@@ -329,6 +329,17 @@ def collect_ncaa() -> list[dict]:
 PAGE_SIZE = 20     # 归档每页条数，超过就自动分页（p2.html、p3.html…）
 
 
+def retitle(p: Path) -> None:
+    """只替换历史页 <title> 里的旧署名，正文一个字不动。"""
+    try:
+        s = p.read_text(encoding="utf-8")
+    except Exception:
+        return
+    if "By Rizzot</title>" not in s:
+        return
+    p.write_text(s.replace("By Rizzot</title>", "* Zyz</title>"), encoding="utf-8")
+
+
 def pager_html(page_no: int, total: int) -> str:
     """归档分页条。第 1 页是 index.html，第 k 页是 pk.html。"""
     if total <= 1:
@@ -505,7 +516,7 @@ def write_rss(out: Path, groups: dict[str, list[dict]], base: str) -> None:
     </item>""")
     xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
-  <title>一球不落 By Rizzot</title>
+  <title>一球不落 * Zyz</title>
   <link>{esc(base)}</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
 {chr(10).join(nodes)}
@@ -607,6 +618,7 @@ def main() -> int:
                 src = DOCS / kind / f"{a['slug']}.html"
                 if not dst.exists() and src.exists() and src.resolve() != dst.resolve():
                     dst.write_bytes(src.read_bytes())
+                retitle(dst)
                 continue
             write_article_page(out, groups[kind], i)
     write_rss(out, groups, base)
