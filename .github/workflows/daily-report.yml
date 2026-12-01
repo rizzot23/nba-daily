@@ -207,6 +207,14 @@ jobs:
           path: docs/
           retention-days: 30
 
+      # 网站栏目（GitHub Pages 源 = main /docs）：战报落盘后立刻重建整站，
+      # --offline 用刚写好的 docs/report.html 与 docs/charts，正好是这一期。
+      # 生成失败也不能连累战报本身 push，所以挂 continue-on-error。
+      - name: 生成网站栏目到 docs（GitHub Pages）
+        if: steps.gate.outputs.go != 'false'
+        continue-on-error: true
+        run: python scripts/site_build.py --offline --out docs
+
       # 真正要紧的一步放最后：前面任何一步出错都不影响它。
       - name: 回写仓库
         if: steps.gate.outputs.go != 'false'

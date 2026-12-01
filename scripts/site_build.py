@@ -2,12 +2,19 @@
 """球不落 · 三栏目静态站生成器
 
 用法：
-  python scripts/site_build.py                # 生成本地站点到 site/
-  python scripts/site_build.py --offline      # 不拉线上，用本地 docs/ 的战报
-  python scripts/site_build.py --publish      # 生成后执行 site.config.json 里的 publish_command
+  python scripts/site_build.py                  # 生成本地站点到 site/
+  python scripts/site_build.py --offline        # 不拉线上，用本地 docs/ 的战报
+  python scripts/site_build.py --out docs       # 生成到 docs/，给 GitHub Pages 用
+  python scripts/site_build.py --publish        # 生成后执行 site.config.json 里的 publish_command
 
-产出纯静态目录，file:// 双击 site/index.html 就能看；域名申请后把 site/ 整个传上去即可。
-本机手动触发，不建定时任务，也不碰公众号 / 微信账号。
+两种落点：
+  · site/  —— 本地预览，双击 site/index.html 就能看。
+  · docs/  —— 仓库 Pages 源就是 main /docs，生成到这里后随战报一起 push，
+              Pages 自动重建整站，比赛后不用本机参与（见 daily-report.yml）。
+             --offline 时用刚生成好的 docs/report.html 与 docs/charts，正好是最新一期。
+
+只写文件、不整目录删除，docs/ 里已有的战报产物（report.html / publish.html / latest.json 等）
+一律保留。本机手动触发，不建定时任务，也不碰公众号 / 微信账号。
 """
 from __future__ import annotations
 
@@ -437,6 +444,13 @@ def main() -> int:
         except Exception:
             pass
     write_rss(out, groups, base)
+
+    # Pages 认 docs/CNAME 绑定自定义域；写进输出目录，随战报一起 push 就生效。
+    # 只有真实域名才写，example.com 占位时不落文件，免得绑错域。
+    host = re.sub(r"^https?://", "", base).split("/")[0].strip()
+    if host and "example.com" not in host:
+        (out / "CNAME").write_text(host + "\n", encoding="utf-8")
+        print(f"  · 域名绑定 CNAME → {host}")
 
     total = sum(len(v) for v in groups.values()) + 4
     print(f"  · 共 {total} 个页面 → {out}")
