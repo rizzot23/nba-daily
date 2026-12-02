@@ -322,6 +322,14 @@ img { max-width: 100%; }
   margin-top: 5px;
   line-height: 1.7;
 }
+/* 战报标题后的「（共 N 场）」：比标题轻一档，不抢比分 */
+.entry-list .cnt {
+  font-size: 13px;
+  font-weight: 400;
+  color: #a8a1aa;
+  margin-left: 2px;
+  white-space: nowrap;
+}
 .entry-list .arrow {
   color: var(--col-color);
   font-size: 15px;

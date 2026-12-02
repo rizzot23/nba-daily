@@ -4,7 +4,6 @@
   "ap_season": 2027,
   "scope": "用户 2026-11-09 要求按三个章节分开汇总、不再只给一个 19 人的大总数：一 NCAA D1（level=D1）、二 美国高中（level=HS）、三 其它（NJCAA 及非前两类）。每章各自给人数 / 比赛场数 / 六档分布，无公开比赛记录的人归回本人所属章节。场数按比分块去重，同一场两名中国球员只算 1 场，两人各算 1 条出场记录、各评各的；六档分布数的是出场记录，页面写「X 次」不写「人次」。固定名单 = players + manual_games 里出现的人 + watchlist_extra，本期没记录的人也要列出来写「本周无公开比赛记录」，不按表现筛人。章节内仍按比赛日 → AP 名次 → 赛季胜场排。",
   "rating_note": "六档夯/顶级/人上人/NPC/拉/拉完了，绝对标准不保底；未出场与数据不全不评级",
-
   "heights": {
     "_note": "用户 2026-11-09 要求每个球员的 G/F/C 后标身高，单位米、两位小数。两套来源分开、不混用：D1 取 ESPN roster 的 height（英寸）换算并四舍五入（如 81 in = 2.06 m，正好是用户举的例子）；NJCAA 与美高取中文公开报道的身高（赵维伦 1.83、张子一 2.08、张宇辰 1.85、张懿赵杰 2.03、杨易轩 2.01、刘浩鑫 2.11，据搜狐体育 / ZAKER《旅美新生代》等 2026-10~11 报道）。英寸换算值与部分中文报道差 2~3 cm，D1 一律以 ESPN 为准，不拿报道值覆盖。",
     "林葳": "1.93",
@@ -27,7 +26,6 @@
     "杨易轩": "2.01",
     "刘浩鑫": "2.11"
   },
-
   "hs_rankings": {
     "_note": "用户 2026-11-09 要求美高也标排名。美国高中没有官方统一排名，各家媒体榜名次不同（同一所贝拉维斯塔：FAB 50 2026-27 季前第 5、MaxPreps 季前 National Top 10 第 3、2025-26 多榜最终第 1，中文报道的「全美第一」指的是上赛季）。为不混淆，全篇只锁一个榜：Ballislife FAB 50 2026-27 季前榜（11 月初分 Top15 / 16-30 / 31-50 三批发布，共 50 校）。rank=null 表示未进该榜前 50，页面写「未进 FAB 50 季前 50」，不拿其它榜补位、不推断。prior 是同一榜单排名行括号里的 2025-26 最终名次。league 只写有公开联赛名单的；林克学院 2026-27 退出 EYBL Scholastic，本季归属未核实，留空不猜。榜单会随赛季更新，换榜或换期次时整块替换并在页脚同步日期。",
     "poll": "FAB 50",
@@ -36,53 +34,186 @@
     "source": "Ballislife · Preseason 2026-27 FAB 50",
     "league_source": "On3 2026-06-24《EYBL Scholastic 2026-27 15 校名单》",
     "schools": {
-      "贝拉维斯塔预科学校": {"rank": 5, "prior": 1, "league": "EYBL Scholastic"},
-      "瓦萨奇学院": {"rank": 22, "prior": 11, "league": "EYBL Scholastic"},
-      "维里塔斯学院": {"rank": null, "prior": null, "league": "EYBL Scholastic"},
-      "林克学院": {"rank": 41, "prior": 10, "league": ""},
-      "纽约诺特丹高中": {"rank": null, "prior": null, "league": ""}
+      "贝拉维斯塔预科学校": {
+        "rank": 5,
+        "prior": 1,
+        "league": "EYBL Scholastic"
+      },
+      "瓦萨奇学院": {
+        "rank": 22,
+        "prior": 11,
+        "league": "EYBL Scholastic"
+      },
+      "维里塔斯学院": {
+        "rank": null,
+        "prior": null,
+        "league": "EYBL Scholastic"
+      },
+      "林克学院": {
+        "rank": 41,
+        "prior": 10,
+        "league": ""
+      },
+      "纽约诺特丹高中": {
+        "rank": null,
+        "prior": null,
+        "league": ""
+      }
     }
   },
-
   "players": [
-    {"cn": "林葳", "en": "Wei Lin", "school_cn": "俄勒冈大学", "team_id": "2483", "level": "D1", "conf": "Big Ten（十大联盟）", "pos": "G", "match": "exact"},
-    {"cn": "王俊杰", "en": "Junjie Wang", "school_cn": "马萨诸塞大学", "team_id": "113", "level": "D1", "conf": "MAC（中美联盟）", "pos": "F", "match": "exact", "note": "2026 夏自旧金山大学转入"},
-    {"cn": "张博源", "en": "Boyuan Zhang", "school_cn": "路易斯维尔大学", "team_id": "97", "level": "D1", "conf": "ACC（大西洋海岸联盟）", "pos": "F", "match": "exact", "note": "大一，2026 届四星"},
-    {"cn": "郇斯楠", "en": "Sinan Huan", "school_cn": "普渡大学", "team_id": "2509", "level": "D1", "conf": "Big Ten（十大联盟）", "pos": "C", "match": "exact", "note": "大一内线"},
-    {"cn": "李信仪", "en": "Xinyi Li", "school_cn": "长岛大学", "team_id": "112358", "level": "D1", "conf": "NEC（东北联盟）", "pos": "F", "match": "exact"},
-    {"cn": "庞清方", "en": "Qingfang Pang", "school_cn": "密西西比河谷州立大学", "team_id": "2400", "level": "D1", "conf": "SWAC（西南竞技联盟）", "pos": "PF", "match": "exact", "note": "PF 是 ESPN 原始值，不是人工细分"},
-    {"cn": "吴天昊", "en": "Tianhao Wu", "school_cn": "密西西比河谷州立大学", "team_id": "2400", "level": "D1", "conf": "SWAC（西南竞技联盟）", "pos": "C", "match": "exact"},
-    {"cn": "淡厚然", "en": "Houran Dan", "school_cn": "夏威夷大学马诺阿分校", "team_id": "62", "level": "D1", "conf": "Mountain West（西部山区联盟）", "pos": "C", "match": "exact", "note": "2026 夏自西雅图大学转入"},
-    {"cn": "郇斯枫", "en": "Steven Huan", "school_cn": "马里兰大学巴尔的摩郡分校", "team_id": "2378", "level": "D1", "conf": "Am. East（美东联盟）", "pos": "F", "match": "inferred", "note": "用了英文教名 Steven，需复核"},
-    {"cn": "于泓凯", "en": "Kai Yu", "school_cn": "瓦尔帕莱索大学", "team_id": "2674", "level": "D1", "conf": "MVC（密苏里谷联盟）", "pos": "C", "match": "inferred", "note": "2026 夏自布拉德利大学转入；英文名 Kai Yu 需复核"},
-    {"cn": "朱正", "en": "Jacob Zhu", "school_cn": "西卡罗莱纳大学", "team_id": "2717", "level": "D1", "conf": "SoCon（南方联盟）", "pos": "G", "match": "inferred", "note": "用了英文教名 Jacob，需复核"},
-    {"cn": "洪麦", "en": "Mai Hong", "school_cn": "田纳西大学马丁分校", "team_id": "2630", "level": "D1", "conf": "OVC（俄亥俄谷联盟）", "pos": "G", "match": "inferred", "note": "姓名顺序与中文相反，需复核"},
-    {"cn": "朱博翰", "en": "Caleb Zhu", "school_cn": "依隆大学", "team_id": "2210", "level": "D1", "conf": "CAA（海岸运动联盟）", "pos": "F", "match": "inferred", "note": "用了英文教名 Caleb，需复核"}
+    {
+      "cn": "林葳",
+      "en": "Wei Lin",
+      "school_cn": "俄勒冈大学",
+      "team_id": "2483",
+      "level": "D1",
+      "conf": "Big Ten（十大联盟）",
+      "pos": "G",
+      "match": "exact"
+    },
+    {
+      "cn": "王俊杰",
+      "en": "Junjie Wang",
+      "school_cn": "马萨诸塞大学",
+      "team_id": "113",
+      "level": "D1",
+      "conf": "MAC（中美联盟）",
+      "pos": "F",
+      "match": "exact",
+      "note": "2026 夏自旧金山大学转入"
+    },
+    {
+      "cn": "张博源",
+      "en": "Boyuan Zhang",
+      "school_cn": "路易斯维尔大学",
+      "team_id": "97",
+      "level": "D1",
+      "conf": "ACC（大西洋海岸联盟）",
+      "pos": "F",
+      "match": "exact",
+      "note": "大一，2026 届四星"
+    },
+    {
+      "cn": "郇斯楠",
+      "en": "Sinan Huan",
+      "school_cn": "普渡大学",
+      "team_id": "2509",
+      "level": "D1",
+      "conf": "Big Ten（十大联盟）",
+      "pos": "C",
+      "match": "exact",
+      "note": "大一内线"
+    },
+    {
+      "cn": "李信仪",
+      "en": "Xinyi Li",
+      "school_cn": "长岛大学",
+      "team_id": "112358",
+      "level": "D1",
+      "conf": "NEC（东北联盟）",
+      "pos": "F",
+      "match": "exact"
+    },
+    {
+      "cn": "庞清方",
+      "en": "Qingfang Pang",
+      "school_cn": "密西西比河谷州立大学",
+      "team_id": "2400",
+      "level": "D1",
+      "conf": "SWAC（西南竞技联盟）",
+      "pos": "PF",
+      "match": "exact",
+      "note": "PF 是 ESPN 原始值，不是人工细分"
+    },
+    {
+      "cn": "吴天昊",
+      "en": "Tianhao Wu",
+      "school_cn": "密西西比河谷州立大学",
+      "team_id": "2400",
+      "level": "D1",
+      "conf": "SWAC（西南竞技联盟）",
+      "pos": "C",
+      "match": "exact"
+    },
+    {
+      "cn": "淡厚然",
+      "en": "Houran Dan",
+      "school_cn": "夏威夷大学马诺阿分校",
+      "team_id": "62",
+      "level": "D1",
+      "conf": "Mountain West（西部山区联盟）",
+      "pos": "C",
+      "match": "exact",
+      "note": "2026 夏自西雅图大学转入"
+    },
+    {
+      "cn": "郇斯枫",
+      "en": "Steven Huan",
+      "school_cn": "马里兰大学巴尔的摩郡分校",
+      "team_id": "2378",
+      "level": "D1",
+      "conf": "Am. East（美东联盟）",
+      "pos": "F",
+      "match": "inferred",
+      "note": "用了英文教名 Steven，需复核"
+    },
+    {
+      "cn": "于泓凯",
+      "en": "Kai Yu",
+      "school_cn": "瓦尔帕莱索大学",
+      "team_id": "2674",
+      "level": "D1",
+      "conf": "MVC（密苏里谷联盟）",
+      "pos": "C",
+      "match": "inferred",
+      "note": "2026 夏自布拉德利大学转入；英文名 Kai Yu 需复核"
+    },
+    {
+      "cn": "朱正",
+      "en": "Jacob Zhu",
+      "school_cn": "西卡罗莱纳大学",
+      "team_id": "2717",
+      "level": "D1",
+      "conf": "SoCon（南方联盟）",
+      "pos": "G",
+      "match": "inferred",
+      "note": "用了英文教名 Jacob，需复核"
+    },
+    {
+      "cn": "洪麦",
+      "en": "Mai Hong",
+      "school_cn": "田纳西大学马丁分校",
+      "team_id": "2630",
+      "level": "D1",
+      "conf": "OVC（俄亥俄谷联盟）",
+      "pos": "G",
+      "match": "inferred",
+      "note": "姓名顺序与中文相反，需复核"
+    },
+    {
+      "cn": "朱博翰",
+      "en": "Caleb Zhu",
+      "school_cn": "依隆大学",
+      "team_id": "2210",
+      "level": "D1",
+      "conf": "CAA（海岸运动联盟）",
+      "pos": "F",
+      "match": "inferred",
+      "note": "用了英文教名 Caleb，需复核"
+    }
   ],
-
   "injuries": {
     "_note": "NCAA 没有官方公开伤病名单，ESPN /injuries 实测返回空数组。按 '球员中文名|YYYY-MM-DD' 人工录入，只写有公开报道的，没查到就留空、绝不推断。",
-    "_example": {"key": "林葳|2026-11-06", "reason": "左踝扭伤", "source": "球队官方伤病通报 2026-11-05"}
+    "_example": {
+      "key": "林葳|2026-11-06",
+      "reason": "左踝扭伤",
+      "source": "球队官方伤病通报 2026-11-05"
+    }
   },
-
   "manual_games": {
     "_note": "非 D1 条目：无统一公开数据源，只能按新闻摘录人工录入。字段缺失留空、不补、不外推；数据不全的不评级。source 必填。位置同样只用粗位置。",
     "entries": [
-      {
-        "date": "2026-11-07",
-        "level": "NJCAA",
-        "cn": "赵维伦",
-        "school_cn": "佛罗里达西南州立学院",
-        "opponent": "未公开",
-        "score": "未公开",
-        "result": "未公开",
-        "pos": "G",
-        "starter": "未公开",
-        "minutes": "未公开",
-        "stats": {"PTS": "30", "AST": "4"},
-        "note": "另有一场 26 分 5 助攻",
-        "source": "搜狐体育 2026-11《3 大新星闪耀 NCAA…》"
-      },
       {
         "date": "2026-11-07",
         "level": "HS",
@@ -94,20 +225,182 @@
         "pos": "C",
         "starter": "未公开",
         "minutes": "未公开",
-        "stats": {"PTS": "26", "REB": "13", "BLK": "6"},
+        "stats": {
+          "PTS": "26",
+          "REB": "13",
+          "BLK": "6"
+        },
         "note": "美高首秀；赛后 PrepHoops 评为纽约州 2029 届第 6",
         "source": "腾讯网 2026-11-07《中国男篮海外球员爆发…》"
+      },
+      {
+        "date": "2026-11-07",
+        "level": "NJCAA",
+        "cn": "赵维伦",
+        "school_cn": "佛罗里达西南州立学院",
+        "opponent": "未公开",
+        "score": "未公开",
+        "result": "未公开",
+        "pos": "G",
+        "starter": "未公开",
+        "minutes": "未公开",
+        "stats": {
+          "PTS": "30",
+          "AST": "4"
+        },
+        "note": "另有一场 26 分 5 助攻",
+        "source": "搜狐体育 2026-11《3 大新星闪耀 NCAA…》"
+      },
+      {
+        "date": "2026-11-20",
+        "level": "HS",
+        "cn": "张懿赵杰",
+        "school_cn": "瓦萨奇学院",
+        "opponent": "橡树崖信仰家庭学院",
+        "score": "58-64",
+        "result": "负",
+        "pos": "F",
+        "starter": "未公开",
+        "minutes": "31",
+        "stats": {
+          "PTS": "24",
+          "REB": "3",
+          "AST": "4",
+          "STL": "2"
+        },
+        "note": "EYBL Scholastic 常规赛首秀；27 投 10 中，三分 11 投 2 中，罚球 2 罚 2 中",
+        "source": "网易/五星体育 2026-11-21《给机会就出手！张懿赵杰24分》"
+      },
+      {
+        "date": "2026-11-21",
+        "level": "HS",
+        "cn": "张宇辰",
+        "school_cn": "贝拉维斯塔预科学校",
+        "opponent": "维里塔斯学院",
+        "score": "64-51",
+        "result": "胜",
+        "pos": "G",
+        "starter": "替补",
+        "minutes": "11",
+        "stats": {
+          "PTS": "3",
+          "REB": "1",
+          "AST": "2"
+        },
+        "note": "EYBL Scholastic 常规赛首秀；4 投 1 中，三分 3 投 1 中",
+        "source": "虎扑 2026-11-21《EYBL：中国德比！张宇辰3分&杨易轩1板》"
+      },
+      {
+        "date": "2026-11-21",
+        "level": "HS",
+        "cn": "杨易轩",
+        "school_cn": "维里塔斯学院",
+        "opponent": "贝拉维斯塔预科学校",
+        "score": "51-64",
+        "result": "负",
+        "pos": "F",
+        "starter": "首发",
+        "minutes": "10",
+        "stats": {
+          "PTS": "0",
+          "REB": "1",
+          "STL": "1"
+        },
+        "note": "3 投 0 中，三分 3 投 0 中，4 次犯规",
+        "source": "虎扑 2026-11-21《EYBL：中国德比！张宇辰3分&杨易轩1板》"
+      },
+      {
+        "date": "2026-11-24",
+        "level": "HS",
+        "cn": "张宇辰",
+        "school_cn": "贝拉维斯塔预科学校",
+        "opponent": "Sagurao 高中",
+        "score": "",
+        "result": "胜",
+        "pos": "G",
+        "starter": "未公开",
+        "minutes": "未公开",
+        "stats": {
+          "PTS": "6",
+          "REB": "1",
+          "AST": "4",
+          "BLK": "1"
+        },
+        "note": "美高邀请赛收官战；三分 3 投 2 中，媒体只写「大胜」，未公布比分",
+        "source": "虎扑 2026-11-24《用三分开启美高得分！张宇辰三分3中2贡献6分4助1帽》"
+      },
+      {
+        "date": "2026-11-24",
+        "level": "HS",
+        "cn": "张懿赵杰",
+        "school_cn": "瓦萨奇学院",
+        "opponent": "田纳西学院预科学校",
+        "score": "72-67",
+        "result": "胜",
+        "pos": "F",
+        "starter": "未公开",
+        "minutes": "14",
+        "stats": {
+          "PTS": "2",
+          "REB": "1",
+          "AST": "3",
+          "STL": "2"
+        },
+        "note": "失误 2 次，5 犯离场；两天内背靠背第二场",
+        "source": "雷速体育 2026-11-25《张懿赵杰昨日2分5犯离场，今日背靠背…》"
+      },
+      {
+        "date": "2026-11-25",
+        "level": "HS",
+        "cn": "张懿赵杰",
+        "school_cn": "瓦萨奇学院",
+        "opponent": "圣詹姆斯学院",
+        "score": "65-68",
+        "result": "负",
+        "pos": "F",
+        "starter": "未公开",
+        "minutes": "32",
+        "stats": {
+          "PTS": "15",
+          "REB": "5",
+          "AST": "1"
+        },
+        "note": "14 投 7 中，三分 6 投 1 中，失误 5 次；全队最高出场时间",
+        "source": "雷速体育 2026-11-25《张懿赵杰昨日2分5犯离场，今日背靠背…》"
       }
     ]
   },
-
   "watchlist_extra": {
     "_note": "固定观察名单里没有结构化数据源、本期也未必有新闻的人。写在正文末尾「本周无公开比赛记录」，不按表现筛人（用户 2026-11-08 追问「为啥没有张宇辰」）。学校与粗位置据新华社 2026-10-14《篮球新秀出国留洋热潮背后的思考》、新华网 2026-09-09 张宇辰经纪团队采访；学校全国排名与联赛归属从 hs_rankings 按 school_cn 查。有公开比赛时改用 manual_games 录入，脚本会自动把他从本区移出。",
     "entries": [
-      {"cn": "张宇辰", "level": "HS", "pos": "G", "school_cn": "贝拉维斯塔预科学校", "where": "美国高中"},
-      {"cn": "张懿赵杰", "level": "HS", "pos": "F", "school_cn": "瓦萨奇学院", "where": "美国高中"},
-      {"cn": "杨易轩", "level": "HS", "pos": "F", "school_cn": "维里塔斯学院", "where": "美国高中"},
-      {"cn": "刘浩鑫", "level": "HS", "pos": "C", "school_cn": "林克学院", "where": "美国高中"}
+      {
+        "cn": "张宇辰",
+        "level": "HS",
+        "pos": "G",
+        "school_cn": "贝拉维斯塔预科学校",
+        "where": "美国高中"
+      },
+      {
+        "cn": "张懿赵杰",
+        "level": "HS",
+        "pos": "F",
+        "school_cn": "瓦萨奇学院",
+        "where": "美国高中"
+      },
+      {
+        "cn": "杨易轩",
+        "level": "HS",
+        "pos": "F",
+        "school_cn": "维里塔斯学院",
+        "where": "美国高中"
+      },
+      {
+        "cn": "刘浩鑫",
+        "level": "HS",
+        "pos": "C",
+        "school_cn": "林克学院",
+        "where": "美国高中"
+      }
     ]
   }
 }

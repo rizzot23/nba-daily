@@ -243,12 +243,30 @@ def page(title: str, active: str, content: str, prefix: str = "",
 
 def article(kind: str, slug: str, title: str, date: str, date_label: str,
             desc: str, body: str, charts: set[str] | None = None,
-            updated: str = "", existing: bool = False) -> dict:
+            updated: str = "", existing: bool = False, games: int = 0) -> dict:
     return {"kind": kind, "slug": slug, "title": title, "date": date,
             "date_label": date_label, "desc": desc, "body": body,
             "charts": charts or set(), "updated": updated,
-            "existing": existing,
+            "existing": existing, "games": games,
             "path": f"{kind}/{slug}.html", "url": f"{kind}/{slug}.html"}
+
+
+def report_games(s: str) -> int:
+    """战报页里当期的总场次：题头那行「共 8 场 ｜ 每行格式…」。
+
+    注意别拿「全联盟 N 场，上述是值得关注场次」——那是明天的场次，
+    也不是「今天 N 场」这种正文里会变的说法；只认题头这一处。
+    """
+    t = re.sub(r"<[^>]+>", "", s)
+    m = re.search(r"共\s*(\d+)\s*场\s*[｜|]", t) or re.search(r"今天\s*(\d+)\s*场", t)
+    return int(m.group(1)) if m else 0
+
+
+def list_title(a: dict) -> str:
+    """列表行的标题：战报后面挂「（共 N 场）」。"""
+    n = int(a.get("games") or 0)
+    tail = f'<span class="cnt">（共 {n} 场）</span>' if n else ""
+    return esc(a["title"]) + tail
 
 
 def scan_report_history() -> list[dict]:
@@ -277,7 +295,8 @@ def scan_report_history() -> list[dict]:
         dm = re.search(r'<meta name="description" content="([^"]*)"', s, re.S)
         desc = htmlmod.unescape(dm.group(1)).strip() if dm else ""
         out.append(article("report", m.group(1), htmlmod.unescape(title), m.group(1),
-                           htmlmod.unescape(label), desc, "", existing=True))
+                           htmlmod.unescape(label), desc, "", existing=True,
+                           games=report_games(s)))
     return out
 
 
@@ -302,8 +321,10 @@ def scan_remote_reports() -> list[dict]:
             desc = htmlmod.unescape(re.sub(r"<[^>]+>", "", sub.group(1))).strip() if sub else ""
             title = re.sub(r"<[^>]+>", "",
                            re.sub(r'<span class="sub">.*?</span>', "", ttl, flags=re.S)).strip()
+            page_doc = fetch_text(f"report/{slug}.html", False) or ""
             out.append(article("report", slug, htmlmod.unescape(title), slug,
-                               htmlmod.unescape(label), desc, "", existing=True))
+                               htmlmod.unescape(label), desc, "", existing=True,
+                               games=report_games(page_doc)))
     return out
 
 
@@ -346,7 +367,8 @@ def collect_report(offline: bool) -> list[dict]:
     # 说明语「在今天的比赛里…」之类不放；战报正文保持网页版原样
     charts = set(re.findall(r"""(?:src|href)=["']charts/([\w.-]+\.png)["']""", doc))
     latest = article("report", date or "latest", title, date, f"{date}（美国时间）",
-                     desc, body_of(doc), charts, updated=updated)
+                     desc, body_of(doc), charts, updated=updated,
+                     games=int(d.get("total_games") or 0) or report_games(doc))
     # 同日期以最新一期为准（覆盖历史页里那份的标题/摘要），其余历史页保留
     merged = {a["date"]: a for a in history}
     merged[latest["date"]] = latest
@@ -414,7 +436,7 @@ def collect_ncaa() -> list[dict]:
         seen.add(slug)
         md = hf.with_suffix(".md")
         md_text = md.read_text(encoding="utf-8") if md.exists() else ""
-        title = first_line_md(md_text) or "中国球员留洋周报"
+        title = first_line_md(md_text) or "中国球员留洋"
         # 标题里的年份用全角中文，列表里 shortened，正文页仍用原标题
         dm = re.search(r"\*\*中国球员合计\s*(.+?)\*\*", md_text)
         desc = dm.group(1).strip() if dm else ""
@@ -488,7 +510,7 @@ def write_archive(out: Path, kind: str, arts: list[dict]) -> None:
             rows.append(
                 f'<li><a href="{esc(a["slug"])}.html">'
                 f'<span class="date">{d_html}</span>'
-                f'<span class="ttl">{esc(a["title"])}{sub}</span>'
+                f'<span class="ttl">{list_title(a)}{sub}</span>'
                 f'<span class="arrow">→</span></a></li>')
         body = f"""<main class="archive wrap" style="--col-color:{c['color']}">
   <div class="archive-head">
@@ -582,13 +604,13 @@ def write_home(out: Path, groups: dict[str, list[dict]], base: str = "") -> None
             f'<span class="date">{esc(beijing_date(a["date"]))}</span>'
             f'<span class="tag" style="color:{c["color"]}">{esc(c["short"])}</span>'
             f'</span>'
-            f'<span class="ttl">{esc(a["title"])}</span>'
+            f'<span class="ttl">{list_title(a)}</span>'
             f'<span class="arrow">→</span></a></li>')
     body = f"""<main>
   <section class="hero wrap">
     <p class="kicker">YI QIU BU LUO · 一球不落</p>
-    <h1>比赛、英语，<br>和海外球场上的<em>中国人</em></h1>
-    <p class="dek">三个栏目，各写各的：当天战报、从比赛里捡的英语词、中国球员的留洋周报。不喊口号，只写场上发生的事。</p>
+    <h1>比赛、英语，<br>以及海外球场上的<em>中国人</em></h1>
+    <p class="dek">三个栏目，各写各的：当天战报、从比赛里捡的英语词、中国球员的留洋近况。不喊口号，只写场上发生的事。</p>
     {domain_html}
     <div class="rule"></div>
   </section>

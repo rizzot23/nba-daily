@@ -45,6 +45,7 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import re
 import time
 import urllib.request
 from collections import Counter
@@ -148,6 +149,23 @@ def fetch(url: str, retries: int = 2) -> dict:
 
 def load_cfg() -> dict:
     return json.loads(CFG_FILE.read_text(encoding="utf-8"))
+
+
+def parse_score(score: str, result: str = "") -> tuple[str, str, bool | None]:
+    """人工录入的「72-67」拆成 (本队, 对手, 是否胜)。
+
+    比分缺失就返回 (—, —, None)，页面按「比分未公开」渲染，不编。
+    胜负优先用比分判；比分缺失才读 result 里的「胜 / 负」。
+    """
+    m = re.search(r"(\d{2,3})\s*[-:：]\s*(\d{2,3})", str(score or ""))
+    if m:
+        a, b = int(m.group(1)), int(m.group(2))
+        return str(a), str(b), a > b
+    if "胜" in str(result or ""):
+        return "—", "—", True
+    if "负" in str(result or ""):
+        return "—", "—", False
+    return "—", "—", None
 
 
 def check_roster(players: list[dict]) -> None:
@@ -300,6 +318,99 @@ def rate_player(r: dict) -> tuple[str, str] | None:
     return "NPC", f"{mins} 分钟，{pts} 分 {reb} 板 {ast} 助（投篮 {fg}）"
 
 
+# ?season= 必须带：不带的话转学生拿到的是上赛季的 game log（淡厚然会显示 35 场）
+GAMELOG = ("https://site.web.api.espn.com/apis/common/v3/sports/basketball/"
+           "mens-college-basketball/athletes/{}/gamelog?season={}")
+
+
+def athlete_ids(team_id: str, cache: dict) -> dict[str, str]:
+    """校队名单：英文名 → athlete id。一个队只拉一次。"""
+    if team_id not in cache:
+        try:
+            r = fetch(f"{BASE}/teams/{team_id}/roster")
+            cache[team_id] = {a.get("displayName", ""): str(a.get("id"))
+                              for a in r.get("athletes", []) if a.get("id")}
+        except Exception:
+            cache[team_id] = {}
+    return cache[team_id]
+
+
+def season_context(aid: str, season: str) -> str:
+    """本季出场场次 / 场均分钟 / 近 5 场分钟。
+
+    用户 2026-12-02 问「不上场或打得少能不能抓点信息」：ESPN 的赛后稿只写主力，
+    替补连名字都不出现（实测 5 场 0 次提及），球员级新闻接口返回的是联盟通稿。
+    所以能自动拿的只有数据本身——把「本季场均多少分钟」摆出来，
+    一眼能看出是轮换边缘还是偶发。原因（教练安排 / 伤病）仍走 injuries 人工录入。
+    """
+    try:
+        d = fetch(GAMELOG.format(aid, season))
+    except Exception:
+        return ""
+    labels = d.get("labels") or []
+    if "MIN" not in labels:
+        return ""
+    mi = labels.index("MIN")
+    rows: list[tuple[str, int]] = []
+    for st in d.get("seasonTypes") or []:
+        for cat in st.get("categories") or []:
+            for g in cat.get("events") or []:
+                stats = g.get("stats") or []
+                if len(stats) <= mi:
+                    continue
+                ev = (d.get("events") or {}).get(str(g.get("eventId")), {})
+                rows.append((str(ev.get("gameDate", "")), num(stats[mi])))
+    if not rows:
+        return ""
+    rows.sort(key=lambda x: x[0])
+    mins = [m for _, m in rows]
+    gp = len(mins)
+    if gp < 2:          # 只打了一两场，场均没意义
+        return ""
+    avg = sum(mins) / gp
+    last5 = "、".join(str(x) for x in mins[-5:])
+    return f"本季出场 {gp} 场 · 场均 {avg:.1f} 分钟 · 近 5 场 {last5} 分钟"
+
+
+def add_season_context(games: list[dict], cfg: dict) -> None:
+    """本周总出场不到 6 分钟的球员，补一行赛季出场情况。"""
+    week_min: dict[str, int] = {}
+    for g in games:
+        for l in g["lines"]:
+            if l.get("status") == "出场":
+                week_min[l["cn"]] = week_min.get(l["cn"], 0) + num(l.get("MIN", ""))
+            else:
+                week_min.setdefault(l["cn"], 0)
+    thin = {k for k, v in week_min.items() if v < 6}
+    if not thin:
+        return
+    cache: dict = {}
+    done: set[str] = set()
+    by_cn = {p["cn"]: p for p in cfg.get("players", []) if p.get("level") == "D1"}
+    for g in sorted(games, key=sort_key):
+        for l in g["lines"]:
+            if l["cn"] not in thin or l["cn"] not in by_cn or l["cn"] in done:
+                continue
+            done.add(l["cn"])
+            p = by_cn[l["cn"]]
+            aid = athlete_ids(str(p["team_id"]), cache).get(p["en"], "")
+            if not aid:
+                continue
+            txt = season_context(aid, str(cfg.get("ap_season", "2027")))
+            if txt:
+                l["season"] = txt
+
+
+def season_md(l: dict) -> str:
+    return f"*赛季：{l['season']}*" if l.get("season") else ""
+
+
+def season_html(l: dict) -> str:
+    if not l.get("season"):
+        return ""
+    return f'<div style="margin-top:5px;font-size:12px;color:#9a9aa2;">赛季：{esc(l["season"])}</div>'
+
+
 def collect(start: date, end: date, cfg: dict, ap: dict, recs: dict) -> list[dict]:
     players = cfg["players"]
     injuries = {k: v for k, v in cfg.get("injuries", {}).items() if not k.startswith("_")}
@@ -371,17 +482,20 @@ def collect(start: date, end: date, cfg: dict, ap: dict, recs: dict) -> list[dic
     for i, mg in enumerate(cfg.get("manual_games", {}).get("entries", [])):
         if not (start.isoformat() <= mg["date"] <= end.isoformat()):
             continue
+        a_sc, h_sc, win = parse_score(mg.get("score", ""), mg.get("result", ""))
         games[(mg["date"], f"manual-{i}")] = {
             "date": mg["date"], "event": f"manual-{i}", "level": mg["level"],
-            "away": {"name": mg.get("school_cn", "—"), "score": "—", "ours": True, "win": None, "tid": ""},
-            "home": {"name": mg.get("opponent", "未公开"), "score": "—", "ours": False, "win": None, "tid": ""},
+            "away": {"name": mg.get("school_cn", "—"), "score": a_sc, "ours": True, "win": win, "tid": ""},
+            "home": {"name": mg.get("opponent", "未公开"), "score": h_sc, "ours": False, "win": None, "tid": ""},
             "lines": [{"cn": mg["cn"], "pos": mg.get("pos", "—"),
                        "height": height_of(cfg, mg["cn"]),
                        "status": "人工录入",
                        "school": mg.get("school_cn", "—"), "conf": "—", "rec": "—", "ap": None,
                        "level": mg["level"], "manual": mg}],
         }
-    return list(games.values())
+    games_list = list(games.values())
+    add_season_context(games_list, cfg)
+    return games_list
 
 
 def sort_key(g: dict) -> tuple:
@@ -512,7 +626,7 @@ def build_summary(games: list[dict], roster: list[dict], missing: list[dict]) ->
 
 
 def score_line(g: dict) -> str:
-    if g["level"] != "D1" or g["home"]["name"] == "未公开":
+    if g["home"]["name"] == "未公开" or g["away"]["score"] in ("", "—") or g["home"]["score"] in ("", "—"):
         return f"**{g['away']['name']}** · 对手与球队比分未公开"
     a = f"{g['away']['name']} {g['away']['score']}"
     h = f"{g['home']['name']} {g['home']['score']}"
@@ -564,8 +678,24 @@ def stats_line(l: dict) -> str:
 
 
 def manual_bits(mg: dict) -> str:
-    bits = " · ".join(f"{LABEL_CN.get(k, k)} {v}" for k, v in mg.get("stats", {}).items())
-    return bits + (" · " + mg["note"] if mg.get("note") else "")
+    """人工录入那一行：位置 → 出场时间 → 逐项数据。备注单独一行。
+
+    备注和统计数据原来用「 · 」串在一起（「得分 6 · 篮板 1 · 美高邀请赛收官战…」），
+    读起来像一条数据，所以拆开：数据归数据，场外说明归备注。
+    """
+    bits = []
+    if mg.get("starter") and mg["starter"] != "未公开":
+        bits.append(mg["starter"])
+    if mg.get("minutes") and str(mg["minutes"]) != "未公开":
+        bits.append(f"出场 {mg['minutes']} 分钟")
+    stats = " · ".join(f"{LABEL_CN.get(k, k)} {v}" for k, v in mg.get("stats", {}).items())
+    if stats:
+        bits.append(stats)
+    return " · ".join(bits)
+
+
+def manual_note(mg: dict) -> str:
+    return str(mg.get("note") or "").strip()
 
 
 # ------------------------------------------------- 美高学校排名 / 所属联赛
@@ -631,7 +761,7 @@ def render(games: list[dict], start: date, end: date, ap_label: str,
            roster: list[dict], missing: list[dict], cfg: dict) -> str:
     sm = build_summary(games, roster, missing)
     out = [
-        f"# 中国球员留洋周报 · {start.year} 年 {start.month} 月 {start.day} 日 — {end.month} 月 {end.day} 日",
+        f"# 中国球员留洋 · {start.year} 年 {start.month} 月 {start.day} 日 — {end.month} 月 {end.day} 日",
         "",
         "> 球不落 ｜ 加粗的一方是球员所在球队，格式为「客队 比分 : 比分 主队」。",
         "",
@@ -672,6 +802,7 @@ def render(games: list[dict], start: date, end: date, ap_label: str,
                             "",
                             manual_bits(mg),
                             "",
+                            *([mg["note"], ""] if mg.get("note") else []),
                             "**不评级**",
                             "",
                             f"> 来源：{mg['source']}",
@@ -680,6 +811,8 @@ def render(games: list[dict], start: date, end: date, ap_label: str,
                         continue
                     if l["status"] == "未出场":
                         out += [f"{l['cn']} · {l['pos']}{h} · 未出场", "", context_line(l), ""]
+                        if season_md(l):
+                            out += [season_md(l), ""]
                         if l.get("injury"):
                             out += [f"**未出场** · {l['injury']['reason']}（据 {l['injury']['source']}）", ""]
                         else:
@@ -691,6 +824,8 @@ def render(games: list[dict], start: date, end: date, ap_label: str,
                     role = "**首发**" if l["starter"] else "替补"
                     out += [f"{l['cn']} · {l['pos']}{h} · {role} · {l['MIN']} 分钟", "", context_line(l), ""]
                     out += [stats_line(l), ""]
+                    if season_md(l):
+                        out += [season_md(l), ""]
                     rated = rate_player(l)
                     out += [f"评级 **{rated[0]}** —— {rated[1]}" if rated else "**不评级**", ""]
                 out += ["---", ""]
@@ -809,8 +944,8 @@ def score_html(g: dict) -> str:
                     f'padding:1px 6px;border-radius:3px;">{esc(txt)}</span>')
         return f'<span style="color:#1b2f28;">{esc(txt)}</span>'
 
-    if g["level"] != "D1" or g["home"]["name"] == "未公开":
-        # 人工录入条目没有比分也没有胜负，别把 win=None 渲染成「负」
+    if g["home"]["name"] == "未公开" or g["away"]["score"] in ("", "—") or g["home"]["score"] in ("", "—"):
+        # 比分缺失的人工录入条目：只出球队名，别把 win=None 渲染成「负」
         return (
             f'<section style="margin:18px 0 10px;font-size:17px;line-height:2;">'
             f'<span style="background:#e7f3ed;color:#17503f;font-weight:bold;'
@@ -853,6 +988,7 @@ def player_html(l: dict, cfg: dict) -> str:
             f'<div style="font-size:13px;color:#8a8a94;margin-top:3px;">{esc(LEVEL_CN.get(l["level"], l["level"]))}</div>'
             f'{hs_html(cfg, l.get("school", ""))}'
             f'<div style="margin-top:5px;font-size:15px;">{esc(manual_bits(mg))}</div>'
+            f'<div style="margin-top:4px;font-size:13px;color:#5b646e;">{esc(manual_note(mg))}</div>'
             f'<div style="margin-top:6px;">{pill("不评级")}</div>'
             f'<div style="margin-top:6px;font-size:12px;color:#a0a0a8;">来源：{esc(mg["source"])}</div>'
             f'</section>'
@@ -867,6 +1003,7 @@ def player_html(l: dict, cfg: dict) -> str:
             f'<section style="margin:0 0 12px;padding-left:12px;border-left:2px solid #dceae2;">'
             f'{head}</div>'
             f'{context_html(l)}'
+            f'{season_html(l)}'
             f'<div style="margin-top:6px;">{pill("未出场")}{injury}</div>'
             f'</section>'
         )
@@ -891,6 +1028,7 @@ def player_html(l: dict, cfg: dict) -> str:
         f'<span style="color:{ACCENT};font-weight:bold;">{esc(l["PTS"])} 分</span> '
         f'{esc(l["REB"])} 板 {esc(l["AST"])} 助 {esc(l["STL"])} 断 {esc(l["BLK"])} 帽 {esc(l["TO"])} 失误'
         f'<span style="color:#a0a0a8;font-size:13px;"> ｜ 投篮 {esc(l["FG"])}、三分 {esc(l["3PT"])}、罚球 {esc(l["FT"])}</span></div>'
+        f'{season_html(l)}'
         f'<div style="margin-top:6px;">{grade_html}</div>'
         f'</section>'
     )
@@ -905,7 +1043,7 @@ def render_html(games: list[dict], start: date, end: date, ap_label: str,
         f'<div style="margin-bottom:6px;">'
         f'<span style="display:inline-block;background:{ACCENT};color:#ffffff;font-size:13px;'
         f'font-weight:bold;padding:2px 9px;border-radius:3px;">球不落</span>'
-        f'<span style="color:#9a9aa2;font-size:13px;margin-left:9px;">中国球员留洋周报</span></div>',
+        f'<span style="color:#9a9aa2;font-size:13px;margin-left:9px;">中国球员留洋</span></div>',
         f'<div style="font-size:25px;font-weight:bold;color:#1b2f28;letter-spacing:1px;">'
         f'{start.month} 月 {start.day} 日 — {end.month} 月 {end.day} 日</div>',
         f'<div style="font-size:13px;color:#a0a0a8;margin-top:4px;">加粗底色的一方是球员所在球队</div>',
@@ -966,7 +1104,7 @@ def render_html(games: list[dict], start: date, end: date, ap_label: str,
     body = "\n".join(parts)
     return ("<!DOCTYPE html>\n<html lang=\"zh-CN\"><head><meta charset=\"utf-8\">"
             "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
-            "<title>中国球员留洋周报</title></head>"
+            "<title>中国球员留洋</title></head>"
             "<body style=\"margin:0;padding:0;background:#ffffff;\">\n" + body + "\n</body></html>\n")
 
 
