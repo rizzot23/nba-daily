@@ -73,6 +73,32 @@ def fetch_text(name: str, offline: bool) -> str | None:
     return raw.decode("utf-8", "replace") if raw else None
 
 
+def tag_tables_for_mobile(s: str) -> str:
+    """站点专用：给比分表 / 球员数据表打上 class，便于窄屏调间距。
+
+    稿件正文是全内联样式（公众号要整段复制），所以只能在**站点这一份副本**上
+    加 class 属性，不改任何视觉声明。公众号版用原始稿件，不受影响。
+    """
+    marks = []
+    for m in re.finditer(r"<table\b", s):
+        end = s.find("</table>", m.end())
+        if end == -1:
+            continue
+        chunk = s[m.end():end]
+        # 比分行：数字用 24px；球员数据行：第一列队名 19% + 数据列 81%
+        cls = "rb-score" if "font-size:24px" in chunk else (
+            "rb-roster" if "width:81%" in chunk else "")
+        if not cls:
+            continue
+        tag_end = s.find(">", m.end())
+        if tag_end == -1 or "class=" in s[m.start():tag_end]:
+            continue
+        marks.append((tag_end, f' class="{cls}"'))
+    for pos, add in reversed(marks):
+        s = s[:pos] + add + s[pos:]
+    return s
+
+
 def body_of(doc: str) -> str:
     """取 HTML 的 body 内容，剥掉 script/style；不改稿件本身的内联排版。"""
     m = re.search(r"<body[^>]*>(.*?)</body>", doc, re.S | re.I)
@@ -81,6 +107,7 @@ def body_of(doc: str) -> str:
     s = re.sub(r"<\s*style\b[^>]*>.*?<\s*/\s*style\s*>", "", s, flags=re.S | re.I)
     # 战报正文里的走势图是相对 docs/ 的路径，站点上要退回上一级
     s = re.sub(r"(\bsrc=[\"'])charts/", r"\1../charts/", s)
+    s = tag_tables_for_mobile(s)
     return s.strip()
 
 

@@ -447,6 +447,23 @@ img { max-width: 100%; }
   .recent .entry-list .ttl { grid-column: 1; grid-row: 3; }
   .recent .entry-list .arrow { grid-column: 2; grid-row: 3; }
   .article-body { font-size: 15px; }
+
+  /* 战报正文是公众号用的全内联排版，窄屏下几处固定百分比表格会挤在一起。
+     稿件本身不动，只在站点这一份里用 !important 拉开间距（class 由
+     site_build.py 的 tag_tables_for_mobile() 打在对应表格上）。 */
+
+  /* 比分：队名右贴、12% 的列放不下 24px 的三位数，会压住队名并吃掉冒号 */
+  .article-body .rb-score td:nth-child(1) { padding-right: 12px !important; }
+  .article-body .rb-score td:nth-child(5) { padding-left: 12px !important; }
+  .article-body .rb-score td:nth-child(2),
+  .article-body .rb-score td:nth-child(4) { font-size: 22px !important; }
+  .article-body .rb-score td:nth-child(3) { color: #b3b3b3 !important; }
+
+  /* 球员数据行：姓名与得分之间只有 2px，队名与数据列之间只有 9px */
+  .article-body .rb-roster td:first-child { padding-right: 12px !important; }
+  .article-body .rb-roster td:last-child span[style*="font-size:16px"] {
+    padding-left: 6px !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
