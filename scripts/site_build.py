@@ -52,7 +52,8 @@ COL = {
                 "desc": "NCAA D1、美国高中、NJCAA。固定名单全员在列，按场次汇总。"},
 }
 ORDER = ["report", "english", "ncaa"]
-NAV = [("", "首页"), ("report/", "战报"), ("english/", "英语"), ("ncaa/", "留洋")]
+NAV = [("", "首页"), ("report/", "战报"), ("english/", "英语"),
+       ("english/words.html", "词库"), ("ncaa/", "留洋")]
 
 
 def esc(s: str) -> str:
@@ -289,7 +290,7 @@ def page(title: str, active: str, content: str, prefix: str = "",
 {content}
 {home_btn}
 <footer class="site-foot"><div class="wrap">
-  <span><b>球不落</b> ｜ 每天一份 NBA 战报，只写场上发生的事</span>
+  <span><b>球不落</b> ｜ 每天一份 NBA 战报，只写场上发生的事 ｜ <a href="{prefix}feed.xml">RSS 订阅</a></span>
   <span>基于公开赛事资料撰写，与 NBA、NCAA 及任何转播平台无关联。</span>
 </div></footer>
 </body>
@@ -466,6 +467,129 @@ def collect_english() -> list[dict]:
     return out
 
 
+def plain_md(s: str) -> str:
+    """把稿子里的 **强调** 与 `代码` 去掉，只留可读纯文本（词库列表用）。"""
+    s = str(s or "")
+    s = s.replace("**", "").replace("`", "")
+    s = re.sub(r"[ \t\u3000]+", " ", s)
+    return s.strip()
+
+
+def collect_words() -> list[dict]:
+    """把每期「每日篮球英语」的词条抽成索引数据。
+
+    只读 JSON（词、释义、标题都在里面），不解析正文，改稿不会让索引错位。
+    同一个词 30 天内不重复，所以这张表同时是查重表。
+    """
+    rows = []
+    for jf in sorted(SAMPLES.glob("每日英语-*.json"),
+                     key=lambda p: int(re.sub(r"\D", "", p.stem.split("-")[-1]) or 0)):
+        try:
+            d = json.loads(jf.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        word = str(d.get("word") or "").strip()
+        no = int(d.get("no") or 0)
+        if not word or not no:
+            continue
+        if not (SAMPLES / f"每日英语-{no:03d}.html").exists():
+            continue
+        meaning = plain_md(d.get("meaning"))
+        title = plain_md(d.get("title"))
+        first = re.match(r"[a-z]", word.lower())
+        rows.append({
+            "no": no,
+            "slug": f"{no:03d}",
+            "date": str(d.get("date") or ""),
+            "word": word,
+            "meaning": meaning,
+            "title": title,
+            "letter": first.group(0) if first else "",
+            "key": " ".join([word, meaning, title]).lower(),
+        })
+    rows.sort(key=lambda r: r["no"], reverse=True)
+    return rows
+
+
+def write_words(out: Path, words: list[dict], base: str) -> None:
+    """英语栏目的词库索引页 english/words.html。
+
+    页面是给网站读者和搜索引擎看的（不进公众号），所以可以用少量原生 JS：
+    输入即筛、按首字母跳。词条只增不减，越攒越值钱。
+    """
+    c = COL["english"]
+    letters = sorted({w["letter"] for w in words if w["letter"]})
+    chips = [f'<button class="on" data-l="">全部 {len(words)}</button>']
+    for L in letters:
+        n = sum(1 for w in words if w["letter"] == L)
+        chips.append(f'<button data-l="{L}">{L.upper()} <b>{n}</b></button>')
+    rows = []
+    for w in words:
+        rows.append(
+            f'<li data-l="{w["letter"]}" data-k="{esc(w["key"])}">'
+            f'<a href="{w["slug"]}.html">'
+            f'<span class="w">{esc(w["word"])}</span>'
+            f'<span class="m">{esc(w["meaning"])}</span>'
+            f'<span class="src">第 {w["no"]:03d} 期 · {esc(w["date"])}</span>'
+            f'</a></li>')
+    terms = [{"@type": "DefinedTerm", "name": w["word"],
+              "description": w["meaning"],
+              "url": f"{base.rstrip('/')}/english/{w['slug']}.html"} for w in words]
+    ld = json.dumps({"@context": "https://schema.org", "@type": "DefinedTermSet",
+                     "name": "篮球英语词库", "inLanguage": "zh-CN",
+                     "url": f"{base.rstrip('/')}/english/words.html",
+                     "hasDefinedTerm": terms}, ensure_ascii=False)
+    body = f"""<main class="archive wrap" style="--col-color:{c['color']}">
+  <div class="archive-head">
+    <p class="archive-kicker">GLOSSARY / ENGLISH</p>
+    <h1>篮球英语词库</h1>
+    <p>每期「每日篮球英语」从当天赛后稿里捡一个词或搭配，同一个词 30 天内不重复。这里按时间倒序收录全部 {len(words)} 条，点词条回那一期。</p>
+    <a class="archive-link" href="index.html">← 回到英语栏目</a>
+  </div>
+  <div class="words-tools">
+    <input id="wq" class="words-search" type="search" autocomplete="off"
+           placeholder="搜词或释义，比如 comeback / 反扑" aria-label="搜索词条">
+    <div class="words-letters" id="wl">{''.join(chips)}</div>
+  </div>
+  <ul class="word-list" id="wlist">{''.join(rows)}</ul>
+  <p class="words-empty" id="wempty" hidden>没有匹配的词条，换个写法试试。</p>
+  <p class="words-foot">词条解释都标注了原句出处，英文原句来自当天比赛的公开赛后稿，中文讲解为自写。</p>
+</main>
+<script>
+(function () {{
+  var q = document.getElementById('wq'),
+      list = document.getElementById('wlist'),
+      box = document.getElementById('wl'),
+      empty = document.getElementById('wempty'),
+      items = [].slice.call(list.children),
+      letter = '';
+  function apply() {{
+    var t = (q.value || '').trim().toLowerCase(), n = 0;
+    items.forEach(function (li) {{
+      var ok = (!letter || li.getAttribute('data-l') === letter) &&
+               (!t || (li.getAttribute('data-k') || '').indexOf(t) > -1);
+      li.hidden = !ok;
+      if (ok) n++;
+    }});
+    empty.hidden = n > 0;
+  }}
+  q.addEventListener('input', apply);
+  box.addEventListener('click', function (e) {{
+    var b = e.target.closest('button');
+    if (!b) return;
+    [].forEach.call(box.children, function (x) {{ x.classList.remove('on'); }});
+    b.classList.add('on');
+    letter = b.getAttribute('data-l') || '';
+    apply();
+  }});
+}})();
+</script>"""
+    (out / "english" / "words.html").write_text(
+        page("篮球英语词库", "english/words.html", body, "../",
+             f"每期「每日篮球英语」捡来的词与搭配，共 {len(words)} 条，可搜索、按首字母筛，点词条回原期。",
+             url="english/words.html", ld=ld), encoding="utf-8")
+
+
 def ncaa_range(hf: Path):
     """从归档文件名或稿件标题取区间，返回 (start, end, slug)。"""
     m = re.search(r"(\d{4}-\d{2}-\d{2})_(\d{4}-\d{2}-\d{2})", hf.name)
@@ -528,6 +652,17 @@ def retitle(p: Path, url: str = "", a: dict | None = None) -> None:
         new = new.replace(old, "· Zyz</title>")
     # 页脚联系方式已全站移除，旧页里那一段整行删掉
     new = re.sub(r'[ \t]*<span>联系方式：<a href="mailto:[^"]+">[^<]*</a></span>\s*\n', "", new)
+    # 后来加的栏目（词库）与 RSS 入口只在新模板里，历史页靠这里补外壳，正文不动。
+    # 两处都做了幂等判断，重复跑不会叠加。
+    if "词库" not in new:
+        new = re.sub(r'(<a href="((?:\.\./)?)english/">英语</a>)',
+                     lambda m: m.group(1) + f'<a href="{m.group(2)}english/words.html">词库</a>',
+                     new, count=1)
+    if "RSS 订阅" not in new and "只写场上发生的事</span>" in new:
+        prefix = "" if re.search(r'class="brand-mark" href="index\.html"', new) else "../"
+        new = new.replace(
+            "只写场上发生的事</span>",
+            f'只写场上发生的事 ｜ <a href="{prefix}feed.xml">RSS 订阅</a></span>', 1)
     # 历史页同样要能被搜索引擎读懂：补 canonical / og / Article 结构化数据
     if url and 'rel="canonical"' not in new and "</head>" in new:
         host = SITE_BASE.rstrip("/")
@@ -597,6 +732,7 @@ def write_archive(out: Path, kind: str, arts: list[dict]) -> None:
     <p class="archive-kicker">COLUMN / {kind.upper()}</p>
     <h1>{esc(c['full'])}</h1>
     <p>{esc(c['desc'])} {esc(extra)}</p>
+    {'<a class="archive-link" href="words.html">全部词条索引 →</a>' if kind == 'english' else ''}
   </div>
   <ul class="entry-list">{''.join(rows) if rows else '<li class="empty">暂无稿件。</li>'}</ul>
   {pager_html(page_no, total)}
@@ -705,6 +841,19 @@ def write_home(out: Path, groups: dict[str, list[dict]], base: str = "") -> None
     <div class="section-head"><h2>最近更新</h2><span>LATEST · 北京时间</span></div>
     <ul class="entry-list">{''.join(recent) if recent else '<li class="empty">暂无稿件。</li>'}</ul>
   </section>
+  <section class="subscribe wrap">
+    <div class="sub-box">
+      <div>
+        <p class="sub-k">SUBSCRIBE</p>
+        <h2>不想每天来刷，就订阅</h2>
+        <p>把这个地址加进任意 RSS 阅读器（Feedly、Inoreader、NetNewsWire 都行），新稿发出会自己出现。不用注册、不收邮箱，不想看删掉就行。</p>
+      </div>
+      <div class="sub-act">
+        <code>{esc(base.rstrip('/') + '/feed.xml' if host and 'example.com' not in host else 'feed.xml')}</code>
+        <a class="sub-btn" href="feed.xml">打开 feed.xml</a>
+      </div>
+    </div>
+  </section>
 </main>"""
     (out / "index.html").write_text(
         page("一球不落", "", body, "", ld=ld_website(SITE_BASE),
@@ -776,6 +925,9 @@ def write_seo(out: Path, base: str, groups: dict | None = None) -> None:
                 lm = ""
         if rel == "index.html":
             pri, freq = "1.0", "daily"
+        elif rel == "english/words.html":
+            # 词库是常青页：新增一条就多一个长尾入口，但不需要每天抓
+            pri, freq = "0.8", "weekly"
         elif re.match(r"^(report|english|ncaa)/index\.html$", rel):
             pri, freq = "0.8", "daily"
         elif "/" not in rel:
@@ -897,6 +1049,7 @@ def main() -> int:
                 continue
             write_article_page(out, groups[kind], i)
     write_rss(out, groups, base)
+    write_words(out, collect_words(), base)
     write_seo(out, base, groups)
 
     # Pages 认 docs/CNAME 绑定自定义域；写进输出目录，随战报一起 push 就生效。
@@ -906,7 +1059,7 @@ def main() -> int:
         (out / "CNAME").write_text(host + "\n", encoding="utf-8")
         print(f"  · 域名绑定 CNAME → {host}")
 
-    total = sum(len(v) for v in groups.values()) + 4
+    total = sum(len(v) for v in groups.values()) + 5   # 首页 + 三个归档 + 词库
     print(f"  · 共 {total} 个页面 → {out}")
     print(f"  · 本地预览：{out / 'index.html'}")
     if args.publish:

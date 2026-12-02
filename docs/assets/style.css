@@ -389,6 +389,151 @@ img { max-width: 100%; }
   font-size: 14.5px;
   max-width: 600px;
 }
+/* 归档页里通往栏目内索引页（目前只有英语 → 词库）的入口 */
+.archive-link {
+  display: inline-block;
+  margin-top: 14px;
+  font-size: 13.5px;
+  color: var(--col-color);
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 1px;
+}
+
+/* ---------- 词库（英语栏目索引页） ---------- */
+.words-tools { padding-top: 22px; }
+.words-search {
+  width: 100%;
+  max-width: 380px;
+  font: inherit;
+  font-size: 14px;
+  padding: 9px 15px;
+  color: var(--ink);
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  outline: none;
+  transition: border-color .2s var(--ease);
+}
+.words-search::placeholder { color: #aaa3ab; }
+.words-search:focus { border-color: var(--col-color); }
+.words-letters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+.words-letters button {
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  padding: 7px 10px;
+  color: var(--ink-soft);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color .2s var(--ease), border-color .2s var(--ease), background .2s var(--ease);
+}
+.words-letters button b { font-weight: 500; color: var(--ink-faint); margin-left: 3px; }
+.words-letters button:hover { border-color: var(--col-color); color: var(--ink); }
+.words-letters button.on {
+  background: var(--col-color);
+  border-color: var(--col-color);
+  color: #fff;
+}
+.words-letters button.on b { color: rgba(255, 255, 255, .7); }
+.word-list { list-style: none; margin: 10px 0 0; padding: 0; }
+.word-list li { border-bottom: 1px solid var(--line); }
+.word-list li:last-child { border-bottom: 0; }
+.word-list a {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr) 132px;
+  gap: 18px;
+  align-items: baseline;
+  margin: 0 -12px;
+  padding: 17px 12px;
+  transition: background .2s var(--ease);
+}
+.word-list a:hover { background: var(--sheet); }
+.word-list .w {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--col-color);
+}
+.word-list .m { font-size: 14.5px; color: var(--ink-soft); line-height: 1.7; }
+.word-list .src {
+  font-family: var(--serif-num);
+  font-size: 12.5px;
+  color: var(--ink-faint);
+  text-align: right;
+  white-space: nowrap;
+}
+.words-empty { padding: 26px 0; color: var(--ink-faint); font-size: 14px; }
+.words-foot {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 12.5px;
+  color: var(--ink-faint);
+  line-height: 1.85;
+}
+
+/* ---------- 订阅（首页底部） ---------- */
+.subscribe {
+  padding-top: 8px;
+  padding-bottom: clamp(44px, 6vw, 66px);
+}
+.sub-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px 28px;
+  padding: 22px 24px;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.sub-k {
+  margin: 0 0 9px;
+  font-family: var(--serif-num);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--brand-ink);
+}
+.sub-box h2 {
+  margin: 0 0 7px;
+  font-size: 18px;
+  letter-spacing: -0.01em;
+}
+.sub-box p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.8;
+  color: var(--ink-soft);
+  max-width: 470px;
+}
+.sub-act { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; }
+.sub-act code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  color: var(--ink-soft);
+  background: var(--paper);
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+.sub-btn {
+  font-size: 13px;
+  color: #fff;
+  background: var(--brand-ink);
+  border-radius: 999px;
+  padding: 7px 16px;
+  transition: background .2s var(--ease);
+}
+.sub-btn:hover { background: var(--brand); }
 
 /* ---------- 分页 ---------- */
 .pager {
@@ -608,6 +753,33 @@ img { max-width: 100%; }
 
   .pager { padding-top: 20px; }
   .back-home { padding: 24px 0 26px; }
+
+  /* 词库：手机上词条占满一行，释义掉到第二行，期号跟词条同排右对齐 */
+  .words-search { max-width: none; font-size: 15px; }
+  .words-letters { gap: 5px; }
+  .words-letters button { font-size: 11.5px; padding: 6px 8px; }
+  .word-list a {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 10px;
+    padding: 14px 10px;
+  }
+  .word-list .w { grid-column: 1; grid-row: 1; font-size: 17px; }
+  .word-list .src {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: right;
+    font-size: 11.5px;
+    padding-top: 4px;
+  }
+  .word-list .m { grid-column: 1 / -1; grid-row: 2; font-size: 13.5px; }
+
+  .subscribe { padding-bottom: 46px; }
+  .sub-box { padding: 18px 16px; border-radius: 12px; }
+  .sub-box h2 { font-size: 17px; }
+  .sub-box p { font-size: 13px; }
+  .sub-act { align-items: stretch; width: 100%; }
+  .sub-act code { font-size: 11px; overflow-wrap: anywhere; }
+  .sub-btn { text-align: center; }
 
   .breadcrumb { padding-top: 18px; font-size: 12px; }
   .article-head { padding: 18px 0 18px; }
