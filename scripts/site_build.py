@@ -39,6 +39,10 @@ ARCHIVE = SAMPLES / "archive"
 
 BASE = "https://rizzot23.github.io/nba-daily/"
 
+# 线上正式域名：canonical / og:url / sitemap / robots 都用它。
+# main() 读到 site.config.json 的 base_url 时会覆盖。
+SITE_BASE = "https://20120122.xyz"
+
 COL = {
     "report":  {"name": "战报", "short": "战报", "full": "NBA 战报", "color": "#c2410c",
                 "desc": "每天一份 NBA 战报。焦点球星、评级、关键回合和走势图，只写场上发生的事。"},
@@ -195,8 +199,42 @@ def split_label(label: str) -> tuple[str, str]:
     return s, ""
 
 
+def ld_website(base: str) -> str:
+    host = base.rstrip("/")
+    return json.dumps({
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "一球不落",
+        "alternateName": ["Every Ball Counts", "球不落"],
+        "url": host + "/",
+        "inLanguage": "zh-CN",
+        "description": "每天一份 NBA 战报、每日篮球英语、中国球员留洋追踪。",
+    }, ensure_ascii=False)
+
+
+def ld_article(a: dict, base: str) -> str:
+    host = base.rstrip("/")
+    link = f"{host}/{a['path']}"
+    return json.dumps({
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": a["title"],
+        "description": a.get("desc") or a["title"],
+        "datePublished": a.get("date") or "",
+        "dateModified": a.get("updated") or a.get("date") or "",
+        "inLanguage": "zh-CN",
+        "url": link,
+        "mainEntityOfPage": {"@type": "WebPage", "@id": link},
+        "image": host + "/assets/avatar.png",
+        "author": {"@type": "Person", "name": "Zyz"},
+        "publisher": {"@type": "Organization", "name": "一球不落",
+                      "logo": {"@type": "ImageObject", "url": host + "/assets/avatar.png"}},
+    }, ensure_ascii=False)
+
+
 def page(title: str, active: str, content: str, prefix: str = "",
-         description: str = "", back_home: bool = True) -> str:
+         description: str = "", back_home: bool = True,
+         url: str = "", ld: str = "", og_type: str = "website") -> str:
     """统一外壳：品牌头 + 导航 + 内容 + 页脚。
 
     back_home=False 时不在页脚上方输出底部按钮——正文页会自己把按钮
@@ -211,6 +249,11 @@ def page(title: str, active: str, content: str, prefix: str = "",
     # 内页末尾统一给一个回首页的入口（首页本身不用）
     home_btn = (f'<div class="wrap back-home"><a href="{prefix}index.html">'
                 f'← 回到首页</a></div>' if (active and back_home) else "")
+    # 搜索引擎用：canonical 与 og:url 一律指线上绝对地址，
+    # 本地 site/ 与 docs/ 生成同一份，不会因为相对路径被当成两个页面。
+    site = SITE_BASE.rstrip("/")
+    canon = f"{site}/{url}" if url else site + "/"
+    ld_html = (f'<script type="application/ld+json">{ld}</script>' if ld else "")
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -218,15 +261,28 @@ def page(title: str, active: str, content: str, prefix: str = "",
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)} · Zyz</title>
 <meta name="description" content="{esc(description or title)}">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="{canon}">
+<meta property="og:type" content="{og_type}">
+<meta property="og:site_name" content="一球不落 Every Ball Counts">
+<meta property="og:title" content="{esc(title)} · Zyz">
+<meta property="og:description" content="{esc(description or title)}">
+<meta property="og:url" content="{canon}">
+<meta property="og:image" content="{site}/assets/avatar.png">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#faf7f2">
+<link rel="alternate" type="application/rss+xml" title="一球不落" href="{site}/feed.xml">
 <link rel="icon" type="image/png" href="{prefix}assets/favicon.png">
 <link rel="apple-touch-icon" href="{prefix}assets/apple-touch-icon.png">
 <link rel="stylesheet" href="{prefix}assets/style.css">
+{ld_html}
 </head>
 <body>
 <header class="site-head"><div class="wrap">
   <a class="brand-mark" href="{prefix}index.html" aria-label="球不落首页">
     <img class="logo" src="{prefix}assets/wordmark.png" alt="球不落">
-    <span><b>一球不落</b><small>YI QIU BU LUO</small></span>
+    <span><b>一球不落</b><small>EVERY BALL COUNTS</small></span>
   </a>
   <nav class="site-nav">{nav}</nav>
 </div></header>
@@ -457,10 +513,11 @@ def collect_ncaa() -> list[dict]:
 PAGE_SIZE = 20     # 归档每页条数，超过就自动分页（p2.html、p3.html…）
 
 
-def retitle(p: Path) -> None:
-    """历史页只做外壳级小补丁：<title> 署名后缀、去掉页脚邮箱。
+def retitle(p: Path, url: str = "", a: dict | None = None) -> None:
+    """历史页只做外壳级小补丁：<title> 署名后缀、页脚邮箱、SEO 头部。
 
     正文一个字不动——历史页正文没载入内存，重写会变空页。
+    canonical / og / 结构化数据只往 <head> 里补，已经有了就不重复写。
     """
     try:
         s = p.read_text(encoding="utf-8")
@@ -471,6 +528,20 @@ def retitle(p: Path) -> None:
         new = new.replace(old, "· Zyz</title>")
     # 页脚联系方式已全站移除，旧页里那一段整行删掉
     new = re.sub(r'[ \t]*<span>联系方式：<a href="mailto:[^"]+">[^<]*</a></span>\s*\n', "", new)
+    # 历史页同样要能被搜索引擎读懂：补 canonical / og / Article 结构化数据
+    if url and 'rel="canonical"' not in new and "</head>" in new:
+        host = SITE_BASE.rstrip("/")
+        link = f"{host}/{url}"
+        m = re.search(r"<title>(.*?)</title>", new, re.S)
+        head = (f'<link rel="canonical" href="{link}">\n'
+                f'<meta property="og:type" content="article">\n'
+                f'<meta property="og:site_name" content="一球不落 Every Ball Counts">\n'
+                f'<meta property="og:title" content="{esc(m.group(1) if m else "")}">\n'
+                f'<meta property="og:url" content="{link}">\n'
+                f'<meta property="og:image" content="{host}/assets/avatar.png">\n')
+        if a:
+            head += f'<script type="application/ld+json">{ld_article(a, host)}</script>\n'
+        new = new.replace("</head>", head + "</head>", 1)
     if new != s:
         p.write_text(new, encoding="utf-8")
 
@@ -532,7 +603,9 @@ def write_archive(out: Path, kind: str, arts: list[dict]) -> None:
 </main>"""
         name = "index.html" if page_no == 1 else f"p{page_no}.html"
         (out / kind / name).write_text(
-            page(c["full"], kind, body, "../", c["desc"]), encoding="utf-8")
+            page(c["full"], kind, body, "../", c["desc"],
+                 url=f"{kind}/" if page_no == 1 else f"{kind}/p{page_no}.html"),
+            encoding="utf-8")
     # 篇数变少时清掉多余的分页文件，别留孤页
     for old in (out / kind).glob("p[0-9]*.html"):
         m = re.match(r"p(\d+)$", old.stem)
@@ -571,7 +644,8 @@ def write_article_page(out: Path, arts: list[dict], i: int) -> None:
   </div>
 </main>"""
     (out / a["kind"] / f"{a['slug']}.html").write_text(
-        page(a["title"], a["kind"], body, "../", a["desc"], back_home=False),
+        page(a["title"], a["kind"], body, "../", a["desc"], back_home=False,
+             url=a["path"], ld=ld_article(a, SITE_BASE), og_type="article"),
         encoding="utf-8")
 
 
@@ -617,7 +691,7 @@ def write_home(out: Path, groups: dict[str, list[dict]], base: str = "") -> None
             f'<span class="arrow">→</span></a></li>')
     body = f"""<main>
   <section class="hero wrap">
-    <p class="kicker">YI QIU BU LUO · 一球不落</p>
+    <p class="kicker">EVERY BALL COUNTS · 一球不落</p>
     <h1>比赛、英语，<br>以及海外球场上的<em>中国人</em></h1>
     <p class="dek">三个栏目，各写各的：当天战报、从比赛里捡的英语词、中国球员的留洋近况。</p>
     {domain_html}
@@ -632,7 +706,10 @@ def write_home(out: Path, groups: dict[str, list[dict]], base: str = "") -> None
     <ul class="entry-list">{''.join(recent) if recent else '<li class="empty">暂无稿件。</li>'}</ul>
   </section>
 </main>"""
-    (out / "index.html").write_text(page("一球不落", "", body, ""), encoding="utf-8")
+    (out / "index.html").write_text(
+        page("一球不落", "", body, "", ld=ld_website(SITE_BASE),
+             description="每天一份 NBA 战报、每日篮球英语、中国球员留洋追踪。"),
+        encoding="utf-8")
 
 
 def write_rss(out: Path, groups: dict[str, list[dict]], base: str) -> None:
@@ -665,6 +742,54 @@ def write_rss(out: Path, groups: dict[str, list[dict]], base: str) -> None:
 </channel></rss>
 """
     (out / "feed.xml").write_text(xml, encoding="utf-8")
+
+
+def write_seo(out: Path, base: str, groups: dict | None = None) -> None:
+    """robots.txt + sitemap.xml。
+
+    搜索引擎对新站第一件事是「能被发现」：sitemap 列全部页面、robots 指路。
+    发布台（publish.html）与原始战报（report.html）是内部页面，不进索引。
+    """
+    host = base.rstrip("/")
+    dates = {}
+    for arts in (groups or {}).values():
+        for a in arts:
+            dates[a["path"]] = a.get("date") or ""
+    (out / "robots.txt").write_text(
+        "User-agent: *\nAllow: /\n\n"
+        f"Sitemap: {host}/sitemap.xml\n", encoding="utf-8")
+
+    rows = []
+    files = sorted(out.rglob("*.html"),
+                   key=lambda x: ({"index.html": 0}.get(x.relative_to(out).as_posix(), 1),
+                                  x.relative_to(out).as_posix()))
+    for p in files:
+        rel = p.relative_to(out).as_posix()
+        if rel in ("publish.html", "report.html"):
+            continue
+        loc = host + "/" if rel == "index.html" else f"{host}/{rel}"
+        lm = dates.get(rel) or ""
+        if not lm:
+            try:
+                lm = datetime.utcfromtimestamp(p.stat().st_mtime).strftime("%Y-%m-%d")
+            except Exception:
+                lm = ""
+        if rel == "index.html":
+            pri, freq = "1.0", "daily"
+        elif re.match(r"^(report|english|ncaa)/index\.html$", rel):
+            pri, freq = "0.8", "daily"
+        elif "/" not in rel:
+            pri, freq = "0.5", "monthly"
+        else:
+            pri, freq = "0.7", "monthly"
+        rows.append(f"  <url><loc>{loc}</loc>"
+                    + (f"<lastmod>{lm}</lastmod>" if lm else "")
+                    + f"<changefreq>{freq}</changefreq><priority>{pri}</priority></url>")
+    xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+           + "\n".join(rows) + "\n</urlset>\n")
+    (out / "sitemap.xml").write_text(xml, encoding="utf-8")
+    print(f"  · sitemap.xml {len(rows)} 条 · robots.txt 已写")
 
 
 def do_publish(out: Path) -> None:
@@ -749,6 +874,8 @@ def main() -> int:
         except Exception:
             pass
 
+    global SITE_BASE
+    SITE_BASE = base
     write_home(out, groups, base)
     for kind in ORDER:
         write_archive(out, kind, groups[kind])
@@ -766,10 +893,11 @@ def main() -> int:
                         raw = fetch_bytes(f"{kind}/{a['slug']}.html", args.offline)
                         if raw:
                             dst.write_bytes(raw)
-                retitle(dst)
+                retitle(dst, f"{kind}/{a['slug']}.html", a)
                 continue
             write_article_page(out, groups[kind], i)
     write_rss(out, groups, base)
+    write_seo(out, base, groups)
 
     # Pages 认 docs/CNAME 绑定自定义域；写进输出目录，随战报一起 push 就生效。
     # 只有真实域名才写，example.com 占位时不落文件，免得绑错域。
