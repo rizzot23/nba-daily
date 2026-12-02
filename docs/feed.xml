@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0"><channel>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>
   <title>一球不落 · Zyz</title>
   <link>https://20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
+  <language>zh-CN</language>
+  <lastBuildDate>Wed, 02 Dec 2026 16:04:06 GMT</lastBuildDate>
+  <atom:link href="https://20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>猛龙 114-119 火箭</title>
       <link>https://20120122.xyz/report/2026-12-01.html</link>

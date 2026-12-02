@@ -679,7 +679,7 @@ def write_subscribe(out: Path, base: str) -> None:
 
   <section class="sub-sec">
     <h2>会收到什么</h2>
-    <p>三个栏目混在一个源里，按时间排：NBA 战报（比赛日每天一篇）、每日篮球英语（每两三天一篇）、中国球员留洋追踪（每周三、周六各一篇）。源里保留最近 20 条，更早的去<a href="report/">战报归档</a>和<a href="english/">英语归档</a>翻。</p>
+    <p>三个栏目混在一个源里，按时间排：NBA 战报（比赛日每天一篇）、每日篮球英语（每两三天一篇）、中国球员留洋追踪（每周三、周六各一篇）。源里保留最近 20 条，更早的去<a href="report/">战报归档</a>、<a href="english/">英语归档</a>、<a href="ncaa/">留洋归档</a>翻。</p>
   </section>
 
   <section class="sub-sec">
@@ -1009,10 +1009,13 @@ def write_rss(out: Path, groups: dict[str, list[dict]], base: str) -> None:
       <description>{esc(a['desc'] or a['title'])}</description>
     </item>""")
     xml = f"""<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0"><channel>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>
   <title>一球不落 · Zyz</title>
   <link>{esc(base)}</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
+  <language>zh-CN</language>
+  <lastBuildDate>{datetime.now(timezone.utc).strftime("%a, %d %b %Y %H:%M:%S GMT")}</lastBuildDate>
+  <atom:link href="{esc(base + "feed.xml")}" rel="self" type="application/rss+xml"/>
 {chr(10).join(nodes)}
 </channel></rss>
 """
