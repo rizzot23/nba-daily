@@ -245,9 +245,40 @@ def scan_report_history() -> list[dict]:
     return out
 
 
+def scan_remote_reports() -> list[dict]:
+    """在线兜底：把线上已发布的战报页也读进归档。
+
+    云端 workflow 只往 GitHub 推，不会回写到本机 docs/。本机一旦落后，
+    只扫本地文件就会把刚出的那期漏掉——归档和首页「少一期」就是这么来的。
+    """
+    out: list[dict] = []
+    for page in ("report/", "report/p2.html", "report/p3.html", "report/p4.html"):
+        doc = fetch_text(page, False)
+        if not doc:
+            continue
+        for m in re.finditer(
+                r'<a href="(\d{4}-\d{2}-\d{2})\.html">\s*'
+                r'<span class="date">([^<]*)</span>\s*'
+                r'<span class="ttl">(.*?)</span><span class="arrow"', doc, re.S):
+            slug, label, ttl = m.group(1), m.group(2), m.group(3)
+            sub = re.search(r'<span class="sub">(.*?)</span>', ttl, re.S)
+            desc = htmlmod.unescape(re.sub(r"<[^>]+>", "", sub.group(1))).strip() if sub else ""
+            title = re.sub(r"<[^>]+>", "",
+                           re.sub(r'<span class="sub">.*?</span>', "", ttl, flags=re.S)).strip()
+            out.append(article("report", slug, htmlmod.unescape(title), slug,
+                               htmlmod.unescape(label), desc, "", existing=True))
+    return out
+
+
 def collect_report(offline: bool) -> list[dict]:
-    """最新一期 + docs/report/ 里全部历史页，按日期倒序。"""
+    """最新一期 + 本地 / 线上全部历史页，按日期倒序。"""
     history = scan_report_history()
+    if not offline:
+        known = {a["date"] for a in history}
+        remote = [a for a in scan_remote_reports() if a["date"] not in known]
+        if remote:
+            print(f"  · 线上另有 {len(remote)} 期本地没有的战报，已补进归档")
+            history.extend(remote)
     data = fetch_text("latest.json", offline)
     doc = fetch_text("report.html", offline)
     if not data or not doc:
@@ -652,11 +683,17 @@ def main() -> int:
         for i, a in enumerate(groups[kind]):
             if a.get("existing"):
                 # 历史战报页：正文没读进内存，绝不重写；
-                # 输出目录缺这份时从 docs/report/ 原样复制，别生成空正文。
+                # 输出目录缺这份就先从本地 docs/report/ 复制，本地也没有（本机
+                # 落后于云端）就从线上原样取回，别生成空正文。
                 dst = out / kind / f"{a['slug']}.html"
                 src = DOCS / kind / f"{a['slug']}.html"
-                if not dst.exists() and src.exists() and src.resolve() != dst.resolve():
-                    dst.write_bytes(src.read_bytes())
+                if not dst.exists():
+                    if src.exists() and src.resolve() != dst.resolve():
+                        dst.write_bytes(src.read_bytes())
+                    else:
+                        raw = fetch_bytes(f"{kind}/{a['slug']}.html", args.offline)
+                        if raw:
+                            dst.write_bytes(raw)
                 retitle(dst)
                 continue
             write_article_page(out, groups[kind], i)
