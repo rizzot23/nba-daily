@@ -19,6 +19,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html as htmlmod
 import json
 import re
@@ -54,6 +55,23 @@ COL = {
 ORDER = ["report", "english", "ncaa"]
 NAV = [("", "首页"), ("report/", "战报"), ("english/", "英语"),
        ("english/words.html", "词库"), ("ncaa/", "留洋")]
+# 样式表加内容指纹：Pages 的 CSS 带 10 分钟缓存，改了样式不加版本号，
+# 回到站上的读者还会看到旧样式（12-02 就被这个坑过一次）。
+try:
+    CSS_VER = hashlib.sha1((SCRIPTS / "site_style.css").read_bytes()).hexdigest()[:8]
+except Exception:
+    CSS_VER = "1"
+
+
+def nav_html(active: str, prefix: str) -> str:
+    """全站唯一的导航渲染处。任何页面（含历史页、工具页）都从这里取，别各写一套。"""
+    parts = []
+    for href, label in NAV:
+        key = href.rstrip("/")
+        on = (key == active) or (not href and not active)
+        attr = ' class="on" aria-current="page"' if on else ""
+        parts.append(f'<a href="{prefix}{href}"{attr}>{label}</a>')
+    return "".join(parts)
 
 
 def esc(s: str) -> str:
@@ -242,11 +260,7 @@ def page(title: str, active: str, content: str, prefix: str = "",
     放在正文正下方（在「更早一期」那行之前），免得被当成页脚的一部分。
     """
     color = COL[active]["color"] if active in COL else "#d9925a"
-    nav = "".join(
-        f'<a href="{prefix}{href}"'
-        + (' class="on"' if (href.rstrip("/") == active) or (not href and not active) else "")
-        + f'>{label}</a>'
-        for href, label in NAV)
+    nav = nav_html(active, prefix)
     # 内页末尾统一给一个回首页的入口（首页本身不用）
     home_btn = (f'<div class="wrap back-home"><a href="{prefix}index.html">'
                 f'← 回到首页</a></div>' if (active and back_home) else "")
@@ -276,21 +290,22 @@ def page(title: str, active: str, content: str, prefix: str = "",
 <link rel="alternate" type="application/rss+xml" title="一球不落" href="{site}/feed.xml">
 <link rel="icon" type="image/png" href="{prefix}assets/favicon.png">
 <link rel="apple-touch-icon" href="{prefix}assets/apple-touch-icon.png">
-<link rel="stylesheet" href="{prefix}assets/style.css">
+<link rel="stylesheet" href="{prefix}assets/style.css?v={CSS_VER}">
 {ld_html}
 </head>
 <body>
+<a class="skip" href="#main">跳到正文</a>
 <header class="site-head"><div class="wrap">
   <a class="brand-mark" href="{prefix}index.html" aria-label="球不落首页">
     <img class="logo" src="{prefix}assets/wordmark.png" alt="球不落">
     <span><b>一球不落</b><small>EVERY BALL COUNTS</small></span>
   </a>
-  <nav class="site-nav">{nav}</nav>
+  <nav class="site-nav" aria-label="主导航">{nav}</nav>
 </div></header>
 {content}
 {home_btn}
 <footer class="site-foot"><div class="wrap">
-  <span><b>球不落</b> ｜ 每天一份 NBA 战报，只写场上发生的事 ｜ <a href="{prefix}feed.xml">RSS 订阅</a></span>
+  <span><b>球不落</b> ｜ 每天一份 NBA 战报，只写场上发生的事 ｜ <a href="{prefix}subscribe.html">RSS 订阅</a></span>
   <span>基于公开赛事资料撰写，与 NBA、NCAA 及任何转播平台无关联。</span>
 </div></footer>
 </body>
@@ -495,6 +510,9 @@ def collect_words() -> list[dict]:
         if not (SAMPLES / f"每日英语-{no:03d}.html").exists():
             continue
         meaning = plain_md(d.get("meaning"))
+        # 释义原文常写成「hold off = 顶住…」，词条已经在左边，去掉重复的前缀
+        if meaning.lower().startswith(word.lower() + " = "):
+            meaning = meaning[len(word) + 3:]
         title = plain_md(d.get("title"))
         first = re.match(r"[a-z]", word.lower())
         rows.append({
@@ -519,18 +537,21 @@ def write_words(out: Path, words: list[dict], base: str) -> None:
     """
     c = COL["english"]
     letters = sorted({w["letter"] for w in words if w["letter"]})
-    chips = [f'<button class="on" data-l="">全部 {len(words)}</button>']
+    chips = [f'<button type="button" class="on" data-l="" aria-pressed="true">全部 {len(words)}</button>']
     for L in letters:
         n = sum(1 for w in words if w["letter"] == L)
-        chips.append(f'<button data-l="{L}">{L.upper()} <b>{n}</b></button>')
+        chips.append(f'<button type="button" data-l="{L}" aria-pressed="false">'
+                     f'{L.upper()} <b>{n}</b></button>')
     rows = []
     for w in words:
+        # 词条与期号同占左侧一栏（期号在词条下面），释义占右栏。
+        # 这样短词不会在中间留出一大片空白，期号也不会孤零零飘在行尾。
         rows.append(
             f'<li data-l="{w["letter"]}" data-k="{esc(w["key"])}">'
             f'<a href="{w["slug"]}.html">'
             f'<span class="w">{esc(w["word"])}</span>'
-            f'<span class="m">{esc(w["meaning"])}</span>'
             f'<span class="src">第 {w["no"]:03d} 期 · {esc(w["date"])}</span>'
+            f'<span class="m">{esc(w["meaning"])}</span>'
             f'</a></li>')
     terms = [{"@type": "DefinedTerm", "name": w["word"],
               "description": w["meaning"],
@@ -539,21 +560,24 @@ def write_words(out: Path, words: list[dict], base: str) -> None:
                      "name": "篮球英语词库", "inLanguage": "zh-CN",
                      "url": f"{base.rstrip('/')}/english/words.html",
                      "hasDefinedTerm": terms}, ensure_ascii=False)
-    body = f"""<main class="archive wrap" style="--col-color:{c['color']}">
+    body = f"""<main class="archive wrap words-page" id="main" style="--col-color:{c['color']}">
   <div class="archive-head">
     <p class="archive-kicker">GLOSSARY / ENGLISH</p>
     <h1>篮球英语词库</h1>
-    <p>每期「每日篮球英语」从当天赛后稿里捡一个词或搭配，同一个词 30 天内不重复。这里按时间倒序收录全部 {len(words)} 条，点词条回那一期。</p>
+    <p>每期「每日篮球英语」从当天赛后稿里捡一个词或搭配，同一个词 30 天内不重复。按期号倒序，点词条回原期。</p>
     <a class="archive-link" href="index.html">← 回到英语栏目</a>
   </div>
-  <div class="words-tools">
+  <div class="words-tools" role="search">
+    <label class="words-label" for="wq">搜词条</label>
     <input id="wq" class="words-search" type="search" autocomplete="off"
-           placeholder="搜词或释义，比如 comeback / 反扑" aria-label="搜索词条">
-    <div class="words-letters" id="wl">{''.join(chips)}</div>
+           placeholder="试试 comeback，或中文「反扑」">
+    <div class="words-letters" id="wl" role="group" aria-label="按首字母筛选">
+      {''.join(chips)}
+    </div>
   </div>
   <ul class="word-list" id="wlist">{''.join(rows)}</ul>
   <p class="words-empty" id="wempty" hidden>没有匹配的词条，换个写法试试。</p>
-  <p class="words-foot">词条解释都标注了原句出处，英文原句来自当天比赛的公开赛后稿，中文讲解为自写。</p>
+  <p class="words-foot" id="wcount" aria-live="polite">共 {len(words)} 条。词条解释都标注了原句出处，英文原句来自当天比赛的公开赛后稿，中文讲解为自写。</p>
 </main>
 <script>
 (function () {{
@@ -561,7 +585,9 @@ def write_words(out: Path, words: list[dict], base: str) -> None:
       list = document.getElementById('wlist'),
       box = document.getElementById('wl'),
       empty = document.getElementById('wempty'),
+      count = document.getElementById('wcount'),
       items = [].slice.call(list.children),
+      total = items.length,
       letter = '';
   function apply() {{
     var t = (q.value || '').trim().toLowerCase(), n = 0;
@@ -572,13 +598,19 @@ def write_words(out: Path, words: list[dict], base: str) -> None:
       if (ok) n++;
     }});
     empty.hidden = n > 0;
+    count.textContent = n === total ? '共 ' + total + ' 条。词条解释都标注了原句出处，英文原句来自当天比赛的公开赛后稿，中文讲解为自写。'
+                                    : '筛出 ' + n + ' 条，共 ' + total + ' 条。';
   }}
   q.addEventListener('input', apply);
   box.addEventListener('click', function (e) {{
     var b = e.target.closest('button');
     if (!b) return;
-    [].forEach.call(box.children, function (x) {{ x.classList.remove('on'); }});
+    [].forEach.call(box.children, function (x) {{
+      x.classList.remove('on');
+      x.setAttribute('aria-pressed', 'false');
+    }});
     b.classList.add('on');
+    b.setAttribute('aria-pressed', 'true');
     letter = b.getAttribute('data-l') || '';
     apply();
   }});
@@ -588,6 +620,86 @@ def write_words(out: Path, words: list[dict], base: str) -> None:
         page("篮球英语词库", "english/words.html", body, "../",
              f"每期「每日篮球英语」捡来的词与搭配，共 {len(words)} 条，可搜索、按首字母筛，点词条回原期。",
              url="english/words.html", ld=ld), encoding="utf-8")
+
+
+def write_subscribe(out: Path, base: str) -> None:
+    """订阅说明页 subscribe.html。
+
+    没有公众号推送、也没有邮件列表，RSS 是唯一的「订阅」；但把地址和阅读器
+    说明塞在首页卡片里既挤又难看，所以单独一页，首页只留页脚入口。
+    """
+    host = base.rstrip("/") if base and "example.com" not in base else "https://20120122.xyz"
+    feed = f"{host}/feed.xml"
+    body = f"""<main class="archive wrap sub-page" id="main" style="--col-color:var(--brand-ink)">
+  <div class="archive-head">
+    <p class="archive-kicker">SUBSCRIBE / RSS</p>
+    <h1>订阅这个站</h1>
+    <p>这里没有公众号推送，也没有邮件列表。想看新稿，用 RSS：一个地址，任何阅读器都能读，不用注册、不收邮箱。</p>
+  </div>
+
+  <section class="sub-sec">
+    <h2>复制订阅地址</h2>
+    <div class="feed-box">
+      <code id="feedurl">{esc(feed)}</code>
+      <button type="button" class="copy" data-copy="{esc(feed)}">复制地址</button>
+    </div>
+    <p class="feed-alt">想在浏览器里看看它长什么样，直接打开 <a href="feed.xml">feed.xml</a>。</p>
+    <p class="sub-hint" id="copied" aria-live="polite"></p>
+  </section>
+
+  <section class="sub-sec">
+    <h2>装一个阅读器</h2>
+    <p>RSS 阅读器就是一个「只放你想看的站」的收件箱。下面几个都有免费版，装一个即可：</p>
+    <ul class="reader-list">
+      <li><b>Feedly</b><span>网页、iOS、Android。注册账号后直接在网页里添加订阅源，最省事。</span></li>
+      <li><b>Inoreader</b><span>网页、iOS、Android。界面偏信息密度高，适合订很多源。</span></li>
+      <li><b>NetNewsWire</b><span>macOS、iOS。开源免费，不注册账号也能用。</span></li>
+      <li><b>ReadYou</b><span>Android 开源客户端；Windows 上可用 Fluent Reader。</span></li>
+      <li><b>不装也行</b><span>把首页加入浏览器书签或微信收藏，代价是不会有任何提醒。</span></li>
+    </ul>
+  </section>
+
+  <section class="sub-sec">
+    <h2>在阅读器里添加</h2>
+    <p>找到「添加订阅源 / Add feed / Add subscription」，把上面复制的地址粘进去。多数阅读器也认域名，直接输 <code>20120122.xyz</code> 会自动找到 <code>/feed.xml</code>。</p>
+  </section>
+
+  <section class="sub-sec">
+    <h2>会收到什么</h2>
+    <p>三个栏目混在一个源里，按时间排：NBA 战报（比赛日每天一篇）、每日篮球英语（每两三天一篇）、中国球员留洋追踪（每周三、周六各一篇）。源里保留最近 20 条，更早的去<a href="report/">战报归档</a>和<a href="english/">英语归档</a>翻。</p>
+  </section>
+
+  <section class="sub-sec">
+    <h2>不会有什么</h2>
+    <p>不收邮箱，没有用户系统，页面没有统计脚本和广告，也没有弹窗。RSS 是一份公开的 XML，谁都能读，包括搜索引擎。</p>
+  </section>
+</main>
+<script>
+(function () {{
+  var btn = document.querySelector('.copy'),
+      tip = document.getElementById('copied');
+  if (!btn) return;
+  btn.addEventListener('click', function () {{
+    var text = btn.getAttribute('data-copy');
+    function ok() {{ tip.textContent = '已复制，去阅读器里粘贴即可。'; }}
+    function fail() {{ tip.textContent = '自动复制被浏览器拦了，手动选中上面的地址复制。'; }}
+    if (navigator.clipboard && navigator.clipboard.writeText) {{
+      navigator.clipboard.writeText(text).then(ok, fail);
+    }} else {{
+      var r = document.createRange();
+      r.selectNode(document.getElementById('feedurl'));
+      var s = window.getSelection();
+      s.removeAllRanges();
+      s.addRange(r);
+      try {{ document.execCommand('copy'); ok(); }} catch (e) {{ fail(); }}
+    }}
+  }});
+}})();
+</script>"""
+    (out / "subscribe.html").write_text(
+        page("订阅这个站", "subscribe", body, "",
+             "用 RSS 订阅一球不落：一个地址，任何阅读器都能读；不注册、不收邮箱、没有广告。",
+             url="subscribe.html"), encoding="utf-8")
 
 
 def ncaa_range(hf: Path):
@@ -652,17 +764,31 @@ def retitle(p: Path, url: str = "", a: dict | None = None) -> None:
         new = new.replace(old, "· Zyz</title>")
     # 页脚联系方式已全站移除，旧页里那一段整行删掉
     new = re.sub(r'[ \t]*<span>联系方式：<a href="mailto:[^"]+">[^<]*</a></span>\s*\n', "", new)
-    # 后来加的栏目（词库）与 RSS 入口只在新模板里，历史页靠这里补外壳，正文不动。
-    # 两处都做了幂等判断，重复跑不会叠加。
-    if "词库" not in new:
-        new = re.sub(r'(<a href="((?:\.\./)?)english/">英语</a>)',
-                     lambda m: m.group(1) + f'<a href="{m.group(2)}english/words.html">词库</a>',
-                     new, count=1)
+    # 外壳统一（正文一个字不动）：导航四项/五项不一致、页脚缺订阅入口、样式表
+    # 缓存不刷新，都是外壳层的事，历史页也在这里补齐。全部幂等，重复跑不叠加。
+    prefix = "" if re.search(r'class="brand-mark" href="index\.html"', new) else "../"
+    mnav = re.search(r'<nav class="site-nav"[^>]*>(.*?)</nav>', new, re.S)
+    if mnav:
+        active = ""
+        mon = re.search(r'<a href="([^"]*)"[^>]*class="on"', mnav.group(1))
+        if mon:
+            active = re.sub(r"^" + re.escape(prefix), "", mon.group(1)).rstrip("/")
+        new = (new[:mnav.start()]
+               + f'<nav class="site-nav" aria-label="主导航">{nav_html(active, prefix)}</nav>'
+               + new[mnav.end():])
+    if 'class="skip"' not in new:
+        new = new.replace("<body>", '<body>\n<a class="skip" href="#main">跳到正文</a>', 1)
+    if re.search(r"<main(?![^>]*\bid=)", new):
+        new = re.sub(r"<main(?![\w-])", '<main id="main"', new, count=1)
+    new = re.sub(r'assets/style\.css(?:\?v=[0-9a-f]+)?"',
+                 f'assets/style.css?v={CSS_VER}"', new)
+    # 订阅入口：老页面上是 feed.xml，新口径统一指到说明页
+    new = re.sub(rf'href="{re.escape(prefix)}feed\.xml">RSS 订阅',
+                 f'href="{prefix}subscribe.html">RSS 订阅', new)
     if "RSS 订阅" not in new and "只写场上发生的事</span>" in new:
-        prefix = "" if re.search(r'class="brand-mark" href="index\.html"', new) else "../"
         new = new.replace(
             "只写场上发生的事</span>",
-            f'只写场上发生的事 ｜ <a href="{prefix}feed.xml">RSS 订阅</a></span>', 1)
+            f'只写场上发生的事 ｜ <a href="{prefix}subscribe.html">RSS 订阅</a></span>', 1)
     # 历史页同样要能被搜索引擎读懂：补 canonical / og / Article 结构化数据
     if url and 'rel="canonical"' not in new and "</head>" in new:
         host = SITE_BASE.rstrip("/")
@@ -726,8 +852,8 @@ def write_archive(out: Path, kind: str, arts: list[dict]) -> None:
                 f'<li><a href="{esc(a["slug"])}.html">'
                 f'<span class="date">{d_html}</span>'
                 f'<span class="ttl">{list_title(a)}{sub}</span>'
-                f'<span class="arrow">→</span></a></li>')
-        body = f"""<main class="archive wrap" style="--col-color:{c['color']}">
+                f'<span class="arrow" aria-hidden="true">→</span></a></li>')
+        body = f"""<main class="archive wrap" id="main" style="--col-color:{c['color']}">
   <div class="archive-head">
     <p class="archive-kicker">COLUMN / {kind.upper()}</p>
     <h1>{esc(c['full'])}</h1>
@@ -766,7 +892,7 @@ def write_article_page(out: Path, arts: list[dict], i: int) -> None:
     nav_html += "</nav>"
     updated_html = (f" ｜ 本文更新北京时间 {esc(a['updated'])}"
                     if a.get("updated") else "")
-    body = f"""<main class="article wrap" style="--col-color:{c['color']}">
+    body = f"""<main class="article wrap" id="main" style="--col-color:{c['color']}">
   <div class="article-inner">
     <div class="breadcrumb"><a href="../index.html">首页</a> / <a href="./">{esc(c['name'])}</a> / {esc(a['date'])}</div>
     <header class="article-head">
@@ -824,8 +950,8 @@ def write_home(out: Path, groups: dict[str, list[dict]], base: str = "") -> None
             f'<span class="tag" style="color:{c["color"]}">{esc(c["short"])}</span>'
             f'</span>'
             f'<span class="ttl">{list_title(a)}</span>'
-            f'<span class="arrow">→</span></a></li>')
-    body = f"""<main>
+            f'<span class="arrow" aria-hidden="true">→</span></a></li>')
+    body = f"""<main id="main">
   <section class="hero wrap">
     <p class="kicker">EVERY BALL COUNTS · 一球不落</p>
     <h1>比赛、英语，<br>以及海外球场上的<em>中国人</em></h1>
@@ -840,19 +966,6 @@ def write_home(out: Path, groups: dict[str, list[dict]], base: str = "") -> None
   <section class="recent wrap">
     <div class="section-head"><h2>最近更新</h2><span>LATEST · 北京时间</span></div>
     <ul class="entry-list">{''.join(recent) if recent else '<li class="empty">暂无稿件。</li>'}</ul>
-  </section>
-  <section class="subscribe wrap">
-    <div class="sub-box">
-      <div>
-        <p class="sub-k">SUBSCRIBE</p>
-        <h2>不想每天来刷，就订阅</h2>
-        <p>把这个地址加进任意 RSS 阅读器（Feedly、Inoreader、NetNewsWire 都行），新稿发出会自己出现。不用注册、不收邮箱，不想看删掉就行。</p>
-      </div>
-      <div class="sub-act">
-        <code>{esc(base.rstrip('/') + '/feed.xml' if host and 'example.com' not in host else 'feed.xml')}</code>
-        <a class="sub-btn" href="feed.xml">打开 feed.xml</a>
-      </div>
-    </div>
   </section>
 </main>"""
     (out / "index.html").write_text(
@@ -1050,6 +1163,7 @@ def main() -> int:
             write_article_page(out, groups[kind], i)
     write_rss(out, groups, base)
     write_words(out, collect_words(), base)
+    write_subscribe(out, base)
     write_seo(out, base, groups)
 
     # Pages 认 docs/CNAME 绑定自定义域；写进输出目录，随战报一起 push 就生效。
@@ -1059,7 +1173,7 @@ def main() -> int:
         (out / "CNAME").write_text(host + "\n", encoding="utf-8")
         print(f"  · 域名绑定 CNAME → {host}")
 
-    total = sum(len(v) for v in groups.values()) + 5   # 首页 + 三个归档 + 词库
+    total = sum(len(v) for v in groups.values()) + 6   # 首页 + 三个归档 + 词库 + 订阅
     print(f"  · 共 {total} 个页面 → {out}")
     print(f"  · 本地预览：{out / 'index.html'}")
     if args.publish:

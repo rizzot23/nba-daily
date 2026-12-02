@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>订阅这个站 · Zyz</title>
+<meta name="description" content="用 RSS 订阅一球不落：一个地址，任何阅读器都能读；不注册、不收邮箱、没有广告。">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://20120122.xyz/subscribe.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="一球不落 Every Ball Counts">
+<meta property="og:title" content="订阅这个站 · Zyz">
+<meta property="og:description" content="用 RSS 订阅一球不落：一个地址，任何阅读器都能读；不注册、不收邮箱、没有广告。">
+<meta property="og:url" content="https://20120122.xyz/subscribe.html">
+<meta property="og:image" content="https://20120122.xyz/assets/avatar.png">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#faf7f2">
+<link rel="alternate" type="application/rss+xml" title="一球不落" href="https://20120122.xyz/feed.xml">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/style.css?v=7bcf4d34">
+
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-head"><div class="wrap">
+  <a class="brand-mark" href="index.html" aria-label="球不落首页">
+    <img class="logo" src="assets/wordmark.png" alt="球不落">
+    <span><b>一球不落</b><small>EVERY BALL COUNTS</small></span>
+  </a>
+  <nav class="site-nav" aria-label="主导航"><a href="">首页</a><a href="report/">战报</a><a href="english/">英语</a><a href="english/words.html">词库</a><a href="ncaa/">留洋</a></nav>
+</div></header>
+<main class="archive wrap sub-page" id="main" style="--col-color:var(--brand-ink)">
+  <div class="archive-head">
+    <p class="archive-kicker">SUBSCRIBE / RSS</p>
+    <h1>订阅这个站</h1>
+    <p>这里没有公众号推送，也没有邮件列表。想看新稿，用 RSS：一个地址，任何阅读器都能读，不用注册、不收邮箱。</p>
+  </div>
+
+  <section class="sub-sec">
+    <h2>复制订阅地址</h2>
+    <div class="feed-box">
+      <code id="feedurl">https://20120122.xyz/feed.xml</code>
+      <button type="button" class="copy" data-copy="https://20120122.xyz/feed.xml">复制地址</button>
+    </div>
+    <p class="feed-alt">想在浏览器里看看它长什么样，直接打开 <a href="feed.xml">feed.xml</a>。</p>
+    <p class="sub-hint" id="copied" aria-live="polite"></p>
+  </section>
+
+  <section class="sub-sec">
+    <h2>装一个阅读器</h2>
+    <p>RSS 阅读器就是一个「只放你想看的站」的收件箱。下面几个都有免费版，装一个即可：</p>
+    <ul class="reader-list">
+      <li><b>Feedly</b><span>网页、iOS、Android。注册账号后直接在网页里添加订阅源，最省事。</span></li>
+      <li><b>Inoreader</b><span>网页、iOS、Android。界面偏信息密度高，适合订很多源。</span></li>
+      <li><b>NetNewsWire</b><span>macOS、iOS。开源免费，不注册账号也能用。</span></li>
+      <li><b>ReadYou</b><span>Android 开源客户端；Windows 上可用 Fluent Reader。</span></li>
+      <li><b>不装也行</b><span>把首页加入浏览器书签或微信收藏，代价是不会有任何提醒。</span></li>
+    </ul>
+  </section>
+
+  <section class="sub-sec">
+    <h2>在阅读器里添加</h2>
+    <p>找到「添加订阅源 / Add feed / Add subscription」，把上面复制的地址粘进去。多数阅读器也认域名，直接输 <code>20120122.xyz</code> 会自动找到 <code>/feed.xml</code>。</p>
+  </section>
+
+  <section class="sub-sec">
+    <h2>会收到什么</h2>
+    <p>三个栏目混在一个源里，按时间排：NBA 战报（比赛日每天一篇）、每日篮球英语（每两三天一篇）、中国球员留洋追踪（每周三、周六各一篇）。源里保留最近 20 条，更早的去<a href="report/">战报归档</a>和<a href="english/">英语归档</a>翻。</p>
+  </section>
+
+  <section class="sub-sec">
+    <h2>不会有什么</h2>
+    <p>不收邮箱，没有用户系统，页面没有统计脚本和广告，也没有弹窗。RSS 是一份公开的 XML，谁都能读，包括搜索引擎。</p>
+  </section>
+</main>
+<script>
+(function () {
+  var btn = document.querySelector('.copy'),
+      tip = document.getElementById('copied');
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    var text = btn.getAttribute('data-copy');
+    function ok() { tip.textContent = '已复制，去阅读器里粘贴即可。'; }
+    function fail() { tip.textContent = '自动复制被浏览器拦了，手动选中上面的地址复制。'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(ok, fail);
+    } else {
+      var r = document.createRange();
+      r.selectNode(document.getElementById('feedurl'));
+      var s = window.getSelection();
+      s.removeAllRanges();
+      s.addRange(r);
+      try { document.execCommand('copy'); ok(); } catch (e) { fail(); }
+    }
+  });
+})();
+</script>
+<div class="wrap back-home"><a href="index.html">← 回到首页</a></div>
+<footer class="site-foot"><div class="wrap">
+  <span><b>球不落</b> ｜ 每天一份 NBA 战报，只写场上发生的事 ｜ <a href="subscribe.html">RSS 订阅</a></span>
+  <span>基于公开赛事资料撰写，与 NBA、NCAA 及任何转播平台无关联。</span>
+</div></footer>
+</body>
+</html>
