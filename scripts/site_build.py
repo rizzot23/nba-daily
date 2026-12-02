@@ -171,7 +171,6 @@ def page(title: str, active: str, content: str, prefix: str = "",
 {home_btn}
 <footer class="site-foot"><div class="wrap">
   <span><b>球不落</b> ｜ 每天一份 NBA 战报，只写场上发生的事</span>
-  <span>联系方式：<a href="mailto:rizzot@163.com">rizzot@163.com</a></span>
   <span>本文基于公开赛事资料独立撰写，与 NBA、NCAA 及任何转播平台无关联。</span>
 </div></footer>
 </body>
@@ -334,7 +333,10 @@ PAGE_SIZE = 20     # 归档每页条数，超过就自动分页（p2.html、p3.h
 
 
 def retitle(p: Path) -> None:
-    """只替换历史页 <title> 里的旧署名，正文一个字不动。"""
+    """历史页只做外壳级小补丁：<title> 署名后缀、去掉页脚邮箱。
+
+    正文一个字不动——历史页正文没载入内存，重写会变空页。
+    """
     try:
         s = p.read_text(encoding="utf-8")
     except Exception:
@@ -342,6 +344,8 @@ def retitle(p: Path) -> None:
     new = s
     for old in ("By Rizzot</title>", "* Zyz</title>"):
         new = new.replace(old, "· Zyz</title>")
+    # 页脚联系方式已全站移除，旧页里那一段整行删掉
+    new = re.sub(r'[ \t]*<span>联系方式：<a href="mailto:[^"]+">[^<]*</a></span>\s*\n', "", new)
     if new != s:
         p.write_text(new, encoding="utf-8")
 
