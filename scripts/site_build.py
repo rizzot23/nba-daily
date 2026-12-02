@@ -70,7 +70,10 @@ def nav_html(active: str, prefix: str) -> str:
         key = href.rstrip("/")
         on = (key == active) or (not href and not active)
         attr = ' class="on" aria-current="page"' if on else ""
-        parts.append(f'<a href="{prefix}{href}"{attr}>{label}</a>')
+        # 首页不能输出 href=""：空值在 subscribe.html 这类根目录页上等于「刷新当前页」，
+        # 点了像没反应（12-02 用户反馈）。统一指到 index.html。
+        target = prefix + (href or "index.html")
+        parts.append(f'<a href="{target}"{attr}>{label}</a>')
     return "".join(parts)
 
 
