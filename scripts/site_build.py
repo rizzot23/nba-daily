@@ -40,11 +40,11 @@ ARCHIVE = SAMPLES / "archive"
 BASE = "https://rizzot23.github.io/nba-daily/"
 
 COL = {
-    "report":  {"name": "战报", "full": "NBA 战报", "color": "#c2410c",
+    "report":  {"name": "战报", "short": "战报", "full": "NBA 战报", "color": "#c2410c",
                 "desc": "每天一份 NBA 战报。焦点球星、评级、关键回合和走势图，只写场上发生的事。"},
-    "english": {"name": "每日篮球英语", "full": "每日篮球英语", "color": "#3f70ab",
+    "english": {"name": "每日篮球英语", "short": "英语", "full": "每日篮球英语", "color": "#3f70ab",
                 "desc": "从当天的比赛里捡一个用得上的词句。一句英文原句，一段自己写的中文讲解。"},
-    "ncaa":    {"name": "中国球员留洋追踪", "full": "中国球员留洋追踪", "color": "#1f6b58",
+    "ncaa":    {"name": "中国球员留洋追踪", "short": "留洋", "full": "中国球员留洋追踪", "color": "#1f6b58",
                 "desc": "NCAA D1、美国高中、NJCAA。固定名单全员在列，按场次汇总。"},
 }
 ORDER = ["report", "english", "ncaa"]
@@ -111,6 +111,22 @@ def body_of(doc: str) -> str:
     return s.strip()
 
 
+def drop_dup_title(body: str, title: str) -> str:
+    """删掉正文开头那个和页面标题一模一样的大标题。
+
+    英语稿的第一行就是标题（页面 head 已经有一遍），正文里再来一遍
+    等于同一句话在一屏里说两次；只在这一处修显示，稿件本身不动。
+    """
+    m = re.search(r'<div style="font-size:25px;font-weight:bold;[^"]*">(.*?)</div>',
+                  body, re.S)
+    if not m:
+        return body
+    text = htmlmod.unescape(re.sub(r"<[^>]+>", "", m.group(1))).strip()
+    if text and text == str(title).strip():
+        return body[:m.start()] + body[m.end():]
+    return body
+
+
 def first_line_md(md: str) -> str:
     for line in md.splitlines():
         if line.strip().startswith("# "):
@@ -157,6 +173,26 @@ def beijing_label(label: str, us_date: str) -> str:
     if "北京时间" not in s:
         s += "（北京时间）"
     return s
+
+
+def split_label(label: str) -> tuple[str, str]:
+    """把日期标签拆成「主行 + 小字副行」。
+
+    列表左侧只有 132px 一列，整串塞一行会在奇怪的地方断开：
+    「2026-12-01（美国时间）」断成「美国时 / 间」，
+    「2026 年 12 月 1 日比赛日」断成「比 / 赛日」。
+    """
+    s = str(label or "").strip()
+    m = re.match(r"^(.*?)（(.+?)）$", s)
+    if m:
+        return m.group(1).strip(), f"（{m.group(2).strip()}）"
+    m = re.match(r"^(.*?\d\s*日)\s*(比赛日)$", s)
+    if m:
+        return m.group(1).strip(), m.group(2)
+    m = re.match(r"^(\d{4}-\d\d-\d\d)\s*[—–-]\s*(\d{4}-\d\d-\d\d)$", s)
+    if m:
+        return m.group(1), f"— {m.group(2)}"
+    return s, ""
 
 
 def page(title: str, active: str, content: str, prefix: str = "",
@@ -256,11 +292,12 @@ def scan_remote_reports() -> list[dict]:
         doc = fetch_text(page, False)
         if not doc:
             continue
+        # 日期可能带一行小字（<i>（美国时间）</i>），也可能还是早期的一串纯文本
         for m in re.finditer(
                 r'<a href="(\d{4}-\d{2}-\d{2})\.html">\s*'
-                r'<span class="date">([^<]*)</span>\s*'
+                r'<span class="date">([^<]*)(?:<i>([^<]*)</i>)?</span>\s*'
                 r'<span class="ttl">(.*?)</span><span class="arrow"', doc, re.S):
-            slug, label, ttl = m.group(1), m.group(2), m.group(3)
+            slug, label, ttl = m.group(1), (m.group(2) + (m.group(3) or "")), m.group(4)
             sub = re.search(r'<span class="sub">(.*?)</span>', ttl, re.S)
             desc = htmlmod.unescape(re.sub(r"<[^>]+>", "", sub.group(1))).strip() if sub else ""
             title = re.sub(r"<[^>]+>", "",
@@ -337,9 +374,9 @@ def collect_english() -> list[dict]:
         dm = re.search(r"摘要：(.+)", md)
         desc = (dm.group(1).strip() if dm else "")
         date = str(d.get("date") or "")
+        body = drop_dup_title(body_of(hf.read_text(encoding="utf-8")), title)
         out.append(article("english", no, title, date,
-                           d.get("date_label") or date, desc,
-                           body_of(hf.read_text(encoding="utf-8"))))
+                           d.get("date_label") or date, desc, body))
     return out
 
 
@@ -436,9 +473,9 @@ def pager_html(page_no: int, total: int) -> str:
 def write_archive(out: Path, kind: str, arts: list[dict]) -> None:
     c = COL[kind]
     extra = {
-        "report": "按比赛日倒序排，每期单独存档。",
-        "english": "每期一个词，期号连续。英文原句标出处，中文讲解自写。",
-        "ncaa": "北京时间每周三、周六更新；周三出上周，周六出本周至今。",
+        "report": "按比赛日倒序，每期单独存档。",
+        "english": "按比赛日倒序，期号越大越新。",
+        "ncaa": "北京时间每周三、周六更新。",
     }[kind]
     total = max(1, (len(arts) + PAGE_SIZE - 1) // PAGE_SIZE)
     for page_no in range(1, total + 1):
@@ -446,9 +483,11 @@ def write_archive(out: Path, kind: str, arts: list[dict]) -> None:
         rows = []
         for a in chunk:
             sub = f'<span class="sub">{esc(a["desc"])}</span>' if a["desc"] else ""
+            d_main, d_aside = split_label(a["date_label"])
+            d_html = esc(d_main) + (f"<i>{esc(d_aside)}</i>" if d_aside else "")
             rows.append(
                 f'<li><a href="{esc(a["slug"])}.html">'
-                f'<span class="date">{esc(a["date_label"])}</span>'
+                f'<span class="date">{d_html}</span>'
                 f'<span class="ttl">{esc(a["title"])}{sub}</span>'
                 f'<span class="arrow">→</span></a></li>')
         body = f"""<main class="archive wrap" style="--col-color:{c['color']}">
@@ -539,8 +578,10 @@ def write_home(out: Path, groups: dict[str, list[dict]], base: str = "") -> None
         c = COL[kind]
         recent.append(
             f'<li><a href="{a["url"]}">'
+            f'<span class="meta">'
             f'<span class="date">{esc(beijing_date(a["date"]))}</span>'
-            f'<span class="tag" style="color:{c["color"]}">[{esc(c["name"])}]</span>'
+            f'<span class="tag" style="color:{c["color"]}">{esc(c["short"])}</span>'
+            f'</span>'
             f'<span class="ttl">{esc(a["title"])}</span>'
             f'<span class="arrow">→</span></a></li>')
     body = f"""<main>
