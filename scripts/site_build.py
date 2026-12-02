@@ -560,6 +560,16 @@ def write_words(out: Path, words: list[dict], base: str) -> None:
                      "name": "篮球英语词库", "inLanguage": "zh-CN",
                      "url": f"{base.rstrip('/')}/english/words.html",
                      "hasDefinedTerm": terms}, ensure_ascii=False)
+    # 占位符里的例子必须出自词库本身：写死过一个 comeback，词库里根本没有这个词，
+    # 读者照着搜是空的。这里取最近两期词条（永远搜得到），再说明中英文都能搜。
+    if words:
+        demo = [w["word"] for w in words[:2]]
+        if len(demo) > 1:
+            ph = f"试试 {demo[0]} 或 {demo[1]}，中英文都能搜"
+        else:
+            ph = f"试试 {demo[0]}，中英文都能搜"
+    else:
+        ph = "搜英文词或中文释义"
     body = f"""<main class="archive wrap words-page" id="main" style="--col-color:{c['color']}">
   <div class="archive-head">
     <p class="archive-kicker">GLOSSARY / ENGLISH</p>
@@ -570,7 +580,7 @@ def write_words(out: Path, words: list[dict], base: str) -> None:
   <div class="words-tools" role="search">
     <label class="words-label" for="wq">搜词条</label>
     <input id="wq" class="words-search" type="search" autocomplete="off"
-           placeholder="试试 comeback，或中文「反扑」">
+           placeholder="{esc(ph)}">
     <div class="words-letters" id="wl" role="group" aria-label="按首字母筛选">
       {''.join(chips)}
     </div>
