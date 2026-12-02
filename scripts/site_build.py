@@ -234,7 +234,7 @@ def page(title: str, active: str, content: str, prefix: str = "",
 {home_btn}
 <footer class="site-foot"><div class="wrap">
   <span><b>球不落</b> ｜ 每天一份 NBA 战报，只写场上发生的事</span>
-  <span>本文基于公开赛事资料独立撰写，与 NBA、NCAA 及任何转播平台无关联。</span>
+  <span>基于公开赛事资料撰写，与 NBA、NCAA 及任何转播平台无关联。</span>
 </div></footer>
 </body>
 </html>
@@ -619,7 +619,7 @@ def write_home(out: Path, groups: dict[str, list[dict]], base: str = "") -> None
   <section class="hero wrap">
     <p class="kicker">YI QIU BU LUO · 一球不落</p>
     <h1>比赛、英语，<br>以及海外球场上的<em>中国人</em></h1>
-    <p class="dek">三个栏目，各写各的：当天战报、从比赛里捡的英语词、中国球员的留洋近况。不喊口号，只写场上发生的事。</p>
+    <p class="dek">三个栏目，各写各的：当天战报、从比赛里捡的英语词、中国球员的留洋近况。</p>
     {domain_html}
     <div class="rule"></div>
   </section>
