@@ -262,6 +262,14 @@ def report_games(s: str) -> int:
     return int(m.group(1)) if m else 0
 
 
+def list_desc(a: dict) -> str:
+    """列表行的摘要：标题已经写了「共 N 场」，摘要开头就别再重复「今天 N 场，」。"""
+    d = str(a.get("desc") or "")
+    if int(a.get("games") or 0):
+        d = re.sub(r"^今天\s*\d+\s*场[，,]\s*", "", d)
+    return d
+
+
 def list_title(a: dict) -> str:
     """列表行的标题：战报后面挂「（共 N 场）」。"""
     n = int(a.get("games") or 0)
@@ -504,7 +512,8 @@ def write_archive(out: Path, kind: str, arts: list[dict]) -> None:
         chunk = arts[(page_no - 1) * PAGE_SIZE: page_no * PAGE_SIZE]
         rows = []
         for a in chunk:
-            sub = f'<span class="sub">{esc(a["desc"])}</span>' if a["desc"] else ""
+            d_sub = list_desc(a)
+            sub = f'<span class="sub">{esc(d_sub)}</span>' if d_sub else ""
             d_main, d_aside = split_label(a["date_label"])
             d_html = esc(d_main) + (f"<i>{esc(d_aside)}</i>" if d_aside else "")
             rows.append(
