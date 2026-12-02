@@ -693,7 +693,7 @@ def write_home(out: Path, groups: dict[str, list[dict]], base: str = "") -> None
   <section class="hero wrap">
     <p class="kicker">EVERY BALL COUNTS · 一球不落</p>
     <h1>比赛、英语，<br>以及海外球场上的<em>中国人</em></h1>
-    <p class="dek">三个栏目，各写各的：当天战报、从比赛里捡的英语词、中国球员的留洋近况。</p>
+    <p class="dek">三个栏目，各写各的：当天战报、从比赛里捡的英语词句、中国球员的留洋近况。</p>
     {domain_html}
     <div class="rule"></div>
   </section>
