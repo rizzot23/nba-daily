@@ -38,8 +38,19 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: 检查 DeepSeek Key
+        id: key
+        run: |
+          if [ -z "$DEEPSEEK_API_KEY" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::仓库没有配 DEEPSEEK_API_KEY，本次跳过（不会出稿，也不会标红）"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: 抓 ESPN + 写稿 + 校验
         id: gen
+        if: steps.key.outputs.skip == 'false'
         run: python scripts/espn_digest.py
 
       - name: 生成网站到 docs（GitHub Pages）
