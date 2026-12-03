@@ -2947,11 +2947,16 @@ def main():
             print(f"  场次 {g['id']} 走势图生成失败：{e}")
     print(f"  共 {made} 张")
 
-    # 清掉历史遗留的图，避免仓库里越堆越多
-    keep = {f"{g['id']}.png" for g in games if g.get("chart")}
+    # 图要留：原来这里写的是「不在本期就删」，结果每期跑完都把往期走势图清空，
+    # 历史战报全部裂图（12-03 才被发现，11-07 那期 14 张补了又被删）。
+    # 一张图 6KB 左右，按 90 天保留完全无压力。
+    cutoff = time.time() - 90 * 86400
     for f in (OUT_DIR / "charts").glob("*.png"):
-        if f.name not in keep:
-            f.unlink()
+        try:
+            if f.stat().st_mtime < cutoff:
+                f.unlink()
+        except OSError:
+            pass
 
     print("[4/5] 查明日赛程")
     try:
