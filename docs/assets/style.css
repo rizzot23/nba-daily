@@ -695,7 +695,32 @@ img { max-width: 100%; }
   margin-right: auto !important;
 }
 
-.article-foot-nav { padding: 28px 0 4px; text-align: center; }
+/* 居中的「回到首页」和下面右对齐的上下期导航不在一条轴上。
+   新版把两者放进同一个 flex 行：左「回到首页」、右「更早一期」，
+   一条底栏交代两个去向。历史页仍是旧结构，.article-foot-nav 继续留着兜底。 */
+.article-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 24px;
+  padding: 26px 0 4px;
+}
+.article-foot .article-nav {
+  flex: 0 1 auto;
+  justify-content: flex-end;
+  min-width: 0;
+  padding: 0;
+}
+.article-foot .article-nav a {
+  max-width: none;
+  display: inline-block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* 上下两期都有时才各占一半，单边就整条放得下 */
+.article-foot .article-nav.two a { max-width: 48%; }
+.article-foot-nav { padding: 28px 0 2px; text-align: left; }
 .article-nav {
   display: flex;
   justify-content: space-between;
@@ -713,27 +738,40 @@ img { max-width: 100%; }
 .article-nav .next { text-align: right; }
 .empty { color: var(--ink-faint); }
 
-/* ---------- 回首页按钮 ---------- */
-.back-home { padding: 30px 0 30px; text-align: center; }
+/* ---------- 回首页入口 ----------
+   原来是个奶茶色描边的胶囊按钮、居中浮在留白里，跟左边的列表不在一条轴线上，
+   在紫色文摘页上尤其突兀。改成和内容左对齐的文字链接：无边框、无底色，
+   hover 才出色，靠箭头位移表达可点。 */
+.back-home { padding-top: 38px; padding-bottom: 6px; text-align: left; }
 .back-home-link,
 .back-home a {
-  display: inline-block;
-  padding: 8px 18px;
-  border: 1px solid #e2cdb6;
-  border-radius: 999px;
-  background: var(--sheet);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 0 5px;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  background: none;
   color: var(--ink-soft);
   font-size: 13.5px;
   text-decoration: none;
-  transition: color .2s var(--ease), border-color .2s var(--ease),
-              background .2s var(--ease);
+  transition: color .2s var(--ease), border-color .2s var(--ease);
 }
 .back-home-link:hover,
 .back-home a:hover {
   color: var(--col-color, var(--brand-ink));
-  border-color: var(--col-color, var(--brand-ink));
-  background: #fff;
+  border-bottom-color: currentColor;
+  background: none;
 }
+/* 箭头在 hover 时轻轻左移，替代原来整块变色的强调 */
+.back-home a span,
+.back-home-link span {
+  display: inline-block;
+  transition: transform .2s var(--ease);
+}
+.back-home a:hover span,
+.back-home-link:hover span { transform: translateX(-3px); }
 
 /* ---------- 页脚 ---------- */
 .site-foot {
@@ -819,7 +857,7 @@ img { max-width: 100%; }
   .archive-head p { font-size: 13px; }
 
   .pager { padding-top: 20px; }
-  .back-home { padding: 24px 0 26px; }
+  .back-home { padding-top: 30px; padding-bottom: 4px; }
 
   /* 词库：手机上词条占满一行，释义掉到第二行，期号跟词条同排右对齐 */
   .words-search { max-width: none; font-size: 15px; }
@@ -855,6 +893,8 @@ img { max-width: 100%; }
   .article-head .meta { margin-top: 13px; padding-top: 11px; font-size: 12px; }
   .article-body { padding: 16px 14px 18px; font-size: 15px; }
   .article-foot-nav { padding: 24px 0 2px; }
+  .article-foot { flex-wrap: wrap; gap: 12px; padding-top: 22px; }
+  .article-foot .article-nav { flex-basis: 100%; }
   .article-nav { font-size: 12.5px; gap: 12px; }
   .article-nav a { max-width: 48%; }
 

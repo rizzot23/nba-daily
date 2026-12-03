@@ -267,8 +267,9 @@ def page(title: str, active: str, content: str, prefix: str = "",
     color = COL[active]["color"] if active in COL else "#d9925a"
     nav = nav_html(active, prefix)
     # 内页末尾统一给一个回首页的入口（首页本身不用）
-    home_btn = (f'<div class="wrap back-home"><a href="{prefix}index.html">'
-                f'← 回到首页</a></div>' if (active and back_home) else "")
+    home_btn = (f'<div class="wrap back-home" style="--col-color:{color}">'
+                f'<a href="{prefix}index.html"><span aria-hidden="true">←</span>回到首页</a>'
+                f'</div>' if (active and back_home) else "")
     # 搜索引擎用：canonical 与 og:url 一律指线上绝对地址，
     # 本地 site/ 与 docs/ 生成同一份，不会因为相对路径被当成两个页面。
     site = SITE_BASE.rstrip("/")
@@ -928,7 +929,8 @@ def write_article_page(out: Path, arts: list[dict], i: int) -> None:
     c = COL[a["kind"]]
     prev_a = arts[i - 1] if i > 0 else None     # 更新一期
     next_a = arts[i + 1] if i + 1 < len(arts) else None
-    nav_html = '<nav class="article-nav">'
+    nav_cls = "article-nav two" if (prev_a and next_a) else "article-nav one"
+    nav_html = f'<nav class="{nav_cls}">'
     if prev_a:
         nav_html += (f'<a class="prev" href="{esc(prev_a["slug"])}.html">'
                      f'← 更新一期：{esc(prev_a["title"])}</a>')
@@ -949,8 +951,7 @@ def write_article_page(out: Path, arts: list[dict], i: int) -> None:
       <p class="meta"><i>{esc(a['date_label'])}</i> ｜ 球不落{updated_html}</p>
     </header>
     <article class="article-body">{a['body']}</article>
-    <div class="article-foot-nav"><a class="back-home-link" href="../index.html">← 回到首页</a></div>
-    {nav_html}
+    <div class="article-foot"><a class="back-home-link" href="../index.html"><span aria-hidden="true">←</span>回到首页</a>{nav_html}</div>
   </div>
 </main>"""
     (out / a["kind"] / f"{a['slug']}.html").write_text(
