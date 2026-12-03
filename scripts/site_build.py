@@ -805,6 +805,10 @@ def retitle(p: Path, url: str = "", a: dict | None = None) -> None:
     new = s
     for old in ("By Rizzot</title>", "* Zyz</title>"):
         new = new.replace(old, "· Zyz</title>")
+    # 品牌英文 12-02 已从拼音换成 EVERY BALL COUNTS，但历史页是「只复制不重写」，
+    # 11-30 / 12-01 那两期头部还挂着 YI QIU BU LUO，在这里补一刀（幂等）。
+    for old in ("YI QIU BU LUO", "Yi Qiu Bu Luo", "yi qiu bu luo"):
+        new = new.replace(old, "EVERY BALL COUNTS")
     # 页脚联系方式已全站移除，旧页里那一段整行删掉
     new = re.sub(r'[ \t]*<span>联系方式：<a href="mailto:[^"]+">[^<]*</a></span>\s*\n', "", new)
     # 外壳统一（正文一个字不动）：导航四项/五项不一致、页脚缺订阅入口、样式表

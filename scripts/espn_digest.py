@@ -137,6 +137,42 @@ def used_ids() -> set[str]:
     return out
 
 
+def focus_team_words() -> list[str]:
+    """战报每天必写这几位焦点球星的球队（scripts/focus.json 固定名单）。
+
+    文摘如果也写同一支队，读者一天会看到两篇同题的稿子（12-03 就是
+    战报与文摘都写了 76 人）。这里只取队名昵称，别用城市名——
+    "Los Angeles" 会把湖人和快船一起误伤。
+    """
+    try:
+        data = json.loads((ROOT / "scripts" / "focus.json").read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    out: list[str] = []
+    for it in data:
+        full = (it.get("team") or "").strip()
+        parts = full.split()
+        if parts:
+            out.append(parts[-1])                     # 76ers / Warriors / Lakers
+            if len(parts) >= 2 and parts[-2] == "Trail":
+                out.append(" ".join(parts[-2:]))      # Trail Blazers
+        if it.get("team_cn"):
+            out.append(it["team_cn"])
+    return [w for w in dict.fromkeys(out) if len(w) >= 3]
+
+
+def hits_focus_team(text: str, words: list[str]) -> str:
+    low = text.lower()
+    for w in words:
+        wl = w.lower()
+        if wl.isascii():
+            if re.search(rf"\b{re.escape(wl)}\b", low):
+                return w
+        elif wl in low:
+            return w
+    return ""
+
+
 def pick(cands: list[dict], used: set[str], force_id: str | None) -> tuple[dict, dict]:
     """选一篇「值得读」的：比赛报道 / 人物特写优先，榜单、工具介绍、盘口这类直接否掉。
 
@@ -178,6 +214,12 @@ def pick(cands: list[dict], used: set[str], force_id: str | None) -> tuple[dict,
             score += 2
         if good.search(st["title"]):
             score += 1
+        # 撞上战报的焦点球队就大幅降权（-10 盖过最高 7 分），但不硬排除：
+        # 当天只有这篇能写时，宁可重复一次也不开天窗。
+        hit = hits_focus_team(st["title"] + " " + st["text"][:800], focus_team_words())
+        if hit:
+            score -= 10
+            print(f"  降权：这篇写到 {hit}，战报当天也会写这支队")
         print(f"  候选 {aid}：{st['words']} 词 / {len(st['paragraphs'])} 段 / "
               f"预算 {st['budget']} 词 / score={score}｜{st['title'][:46]}")
         if best is None or score > best[0]:

@@ -116,6 +116,10 @@ def normalize_name(name):
     return " ".join(s.lower().split())
 
 
+# 查不到中文名的球员会被记在这里，跑完打一行日志——页面上的英文名就是这些人。
+MISS_PLAYERS: set[str] = set()
+
+
 def cn_player(display_name, mapping):
     """中文名优先，查不到就用姓氏原文，避免名单过长后维护不动。"""
     if not display_name:
@@ -123,6 +127,7 @@ def cn_player(display_name, mapping):
     hit = mapping.get(normalize_name(display_name))
     if hit:
         return hit
+    MISS_PLAYERS.add(display_name)
     parts = [p for p in display_name.split() if p not in ("Jr.", "Sr.", "II", "III", "IV")]
     return parts[-1] if parts else display_name
 
@@ -3060,6 +3065,10 @@ def main():
         json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
     )
 
+    if MISS_PLAYERS:
+        print(f"  ! {len(MISS_PLAYERS)} 人没中文名，页面上会显示英文："
+              + "、".join(sorted(MISS_PLAYERS)))
+        print("    补 scripts/players_zh.json 即可，键用小写全名。")
     print(f"[5/5] 完成：{out_path}")
     print(f"      {OUT_DIR / 'latest.json'}（{len(finished)} 场）")
 

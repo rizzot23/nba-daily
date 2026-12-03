@@ -72,8 +72,17 @@ def http_json(url: str, timeout: int = 30) -> dict:
         return json.load(f)
 
 
-def pick_game_date(given: str | None) -> str:
-    """指定日用指定的；否则从北京今天往前找最近一个全终场比赛日。"""
+def is_final(e: dict) -> bool:
+    return e.get("status", {}).get("type", {}).get("name") == "STATUS_FINAL"
+
+
+def pick_game_date(given: str | None, wait: bool = False) -> str:
+    """指定日用指定的；否则从北京今天往前找最近一个全终场比赛日。
+
+    wait=True（云端中午跑）时，如果今天已有比赛、但还没全终场，就先等一会儿：
+    中午 12 点前后最后一场常常刚打完，赛后稿要过十几分钟才挂出来。
+    最多等 25 分钟，等不到就用已终场的那部分出稿。
+    """
     if given:
         return given
     today = bj_today()
@@ -87,10 +96,22 @@ def pick_game_date(given: str | None) -> str:
         evs = d.get("events") or []
         if not evs:
             continue
-        finished = [e for e in evs
-                    if (e.get("status", {}).get("type", {}).get("name") == "STATUS_FINAL")]
-        if len(finished) >= 2:
-            return day
+        finished = [e for e in evs if is_final(e)]
+        if len(finished) < 2:
+            continue
+        if wait and back == 0 and len(finished) < len(evs):
+            for _ in range(5):
+                print(f"  今天还有 {len(evs) - len(finished)} 场没终场，等 5 分钟再看…")
+                time.sleep(300)
+                try:
+                    d = http_json(u, 20)
+                except Exception:
+                    continue
+                evs = d.get("events") or evs
+                finished = [e for e in evs if is_final(e)]
+                if len(finished) >= len(evs):
+                    break
+        return day
     raise RuntimeError("近 9 天没找到有 >=2 场已终场的比赛日")
 
 
@@ -331,10 +352,12 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", help="指定比赛日 YYYY-MM-DD，默认最近一个终场日")
     ap.add_argument("--dry-run", action="store_true", help="只拉素材和写 prompt，不调 API")
+    ap.add_argument("--no-wait", action="store_true",
+                    help="当天没全终场也不等（本机手动跑时用，省时间）")
     args = ap.parse_args()
 
     try:
-        game_date = pick_game_date(args.date)
+        game_date = pick_game_date(args.date, wait=not args.no_wait)
     except Exception as e:
         print(f"跳过：{e}")
         set_output("generated", "false")
