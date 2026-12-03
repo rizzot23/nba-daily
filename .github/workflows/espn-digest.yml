@@ -1,0 +1,85 @@
+name: 一球不落 ESPN 文摘（每天上午）
+
+# 用户 2026-12-03 定：每天一篇，北京上午自动出。
+# 形态是「摘段 + 中文解读」，不是全文翻译：英文逐字引用、上限 180 词且不超过原文 18%，
+# 中文是评论（这段在说什么 + 表达点），校验不过就整期不发，宁缺勿错。
+on:
+  schedule:
+    # UTC 比北京慢 8 小时：23:30 UTC = 北京次日 07:30。
+    # GitHub 的 schedule 是「尽力而为」，实际会晚几分钟到半小时，落在 08:00 前后。
+    - cron: "30 23 * * *"
+  workflow_dispatch:            # 手动补跑；今天已出过会自动跳过，要重出用 espn_digest.py --force
+
+# 和战报、留洋共用同一个 concurrency group：三个 workflow 不会同时改 docs/ 撞 push。
+concurrency:
+  group: daily-report
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TZ: Asia/Shanghai
+      DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 配置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 抓 ESPN + 写稿 + 校验
+        id: gen
+        run: python scripts/espn_digest.py
+
+      - name: 生成网站到 docs（GitHub Pages）
+        if: steps.gen.outputs.generated == 'true'
+        continue-on-error: true
+        run: python scripts/site_build.py --offline --out docs
+
+      - name: 回写仓库
+        if: steps.gen.outputs.generated == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "nba-report-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add samples/ docs/ scripts/
+          if git diff --staged --quiet; then
+            echo "无变化，跳过提交"
+            exit 0
+          fi
+          git commit -m "ESPN 文摘：$(date '+%Y-%m-%d') 自动生成"
+
+          for i in 1 2 3; do
+            if git push; then
+              echo "推送成功（第 $i 次尝试）"
+              # GITHUB_TOKEN 的 push 不触发 Pages 构建，显式请求一次。
+              curl -sS -X POST \
+                -H "Authorization: Bearer $GH_TOKEN" \
+                -H "Accept: application/vnd.github+json" \
+                "https://api.github.com/repos/$GITHUB_REPOSITORY/pages/builds" \
+                && echo "  → 已请求 Pages 重建" \
+                || echo "  → Pages 重建请求失败"
+              exit 0
+            fi
+            echo "第 $i 次推送被拒，拉取远端后重试"
+            if ! git pull --rebase --autostash origin "$GITHUB_REF_NAME"; then
+              echo "变基失败，放弃本次提交"
+              git rebase --abort 2>/dev/null || true
+              exit 1
+            fi
+            sleep 5
+          done
+          echo "连续三次推送失败"
+          exit 1
