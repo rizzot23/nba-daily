@@ -51,10 +51,12 @@ COL = {
                 "desc": "从当天的比赛里捡一个用得上的词句。一句英文原句，一段自己写的中文讲解。"},
     "ncaa":    {"name": "中国球员留洋追踪", "short": "留洋", "full": "中国球员留洋追踪", "color": "#1f6b58",
                 "desc": "NCAA D1、美国高中、NJCAA。固定名单全员在列，按场次汇总。"},
+    "digest":  {"name": "ESPN 文摘", "short": "文摘", "full": "ESPN 文摘", "color": "#5b4a8a",
+                "desc": "每天从 ESPN 的 NBA 报道里选一篇，摘两段原文，中文讲清这段在说什么。"},
 }
-ORDER = ["report", "english", "ncaa"]
+ORDER = ["report", "english", "digest", "ncaa"]
 NAV = [("", "首页"), ("report/", "战报"), ("english/", "英语"),
-       ("english/words.html", "词库"), ("ncaa/", "留洋")]
+       ("digest/", "文摘"), ("ncaa/", "留洋")]
 # 样式表加内容指纹：Pages 的 CSS 带 10 分钟缓存，改了样式不加版本号，
 # 回到站上的读者还会看到旧样式（12-02 就被这个坑过一次）。
 try:
@@ -485,6 +487,34 @@ def collect_english() -> list[dict]:
     return out
 
 
+def collect_digest() -> list[dict]:
+    """ESPN 文摘。读 samples/ESPN文摘-NNN.json + 同名 md/html（md 给标题和摘要）。"""
+    out = []
+    files = sorted(SAMPLES.glob("ESPN文摘-*.json"),
+                   key=lambda p: int(re.sub(r"\D", "", p.stem.split("-")[-1]) or 0),
+                   reverse=True)
+    for jf in files:
+        no = jf.stem.split("-")[-1]
+        hf = SAMPLES / f"ESPN文摘-{no}.html"
+        mf = SAMPLES / f"ESPN文摘-{no}.md"
+        if not hf.exists() or not mf.exists():
+            continue
+        try:
+            d = json.loads(jf.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        md = mf.read_text(encoding="utf-8")
+        raw_title = first_line_md(md)
+        title = re.sub(r"^ESPN\s*文摘\s*\d+\s*·\s*", "", raw_title) or raw_title
+        dm = re.search(r"摘要：(.+)", md)
+        desc = (dm.group(1).strip() if dm else "")
+        date = str(d.get("date") or "")
+        body = drop_dup_title(body_of(hf.read_text(encoding="utf-8")), title)
+        out.append(article("digest", no, title, date,
+                           d.get("date_label") or date, desc, body))
+    return out
+
+
 def plain_md(s: str) -> str:
     """把稿子里的 **强调** 与 `代码` 去掉，只留可读纯文本（词库列表用）。"""
     s = str(s or "")
@@ -630,7 +660,7 @@ def write_words(out: Path, words: list[dict], base: str) -> None:
 }})();
 </script>"""
     (out / "english" / "words.html").write_text(
-        page("篮球英语词库", "english/words.html", body, "../",
+        page("篮球英语词库", "english", body, "../",
              f"每期「每日篮球英语」捡来的词与搭配，共 {len(words)} 条，可搜索、按首字母筛，点词条回原期。",
              url="english/words.html", ld=ld), encoding="utf-8")
 
@@ -850,6 +880,7 @@ def write_archive(out: Path, kind: str, arts: list[dict]) -> None:
     extra = {
         "report": "按比赛日倒序，每期单独存档。",
         "english": "按比赛日倒序，期号越大越新。",
+        "digest": "北京时间每天上午更新，只摘原文，不做全文翻译。",
         "ncaa": "北京时间每周三、周六更新。",
     }[kind]
     total = max(1, (len(arts) + PAGE_SIZE - 1) // PAGE_SIZE)
@@ -937,8 +968,15 @@ def write_home(out: Path, groups: dict[str, list[dict]], base: str = "") -> None
         c = COL[kind]
         arts = groups[kind]
         latest = arts[0] if arts else None
-        lab = (f'<span>{esc(beijing_label(latest["date_label"], latest["date"]))}</span>'
-               f'{esc(latest["title"])}') if latest else "<span>暂无稿件</span>"
+        # 文摘的 date 就是北京出稿日，不能再按「美国比赛日 → 次日」加一天；
+        # 战报/英语/留洋存的是美国当地日期，才需要换算。
+        if latest and kind == "digest":
+            lab = f'<span>{esc(latest["date_label"])}</span>{esc(latest["title"])}'
+        elif latest:
+            lab = (f'<span>{esc(beijing_label(latest["date_label"], latest["date"]))}</span>'
+                   f'{esc(latest["title"])}')
+        else:
+            lab = "<span>暂无稿件</span>"
         cards.append(f"""<a class="col" style="--col-color:{c['color']}" href="{kind}/index.html">
   <span class="col-no">0{i}</span>
   <p class="col-kicker" style="color:{c['color']}">COLUMN 0{i}</p>
@@ -959,7 +997,7 @@ def write_home(out: Path, groups: dict[str, list[dict]], base: str = "") -> None
         recent.append(
             f'<li><a href="{a["url"]}">'
             f'<span class="meta">'
-            f'<span class="date">{esc(beijing_date(a["date"]))}</span>'
+            f'<span class="date">{esc(a["date"] if kind == "digest" else beijing_date(a["date"]))}</span>'
             f'<span class="tag" style="color:{c["color"]}">{esc(c["short"])}</span>'
             f'</span>'
             f'<span class="ttl">{list_title(a)}</span>'
@@ -968,12 +1006,12 @@ def write_home(out: Path, groups: dict[str, list[dict]], base: str = "") -> None
   <section class="hero wrap">
     <p class="kicker">EVERY BALL COUNTS · 一球不落</p>
     <h1>比赛、英语，<br>以及海外球场上的<em>中国人</em></h1>
-    <p class="dek">三个栏目，各写各的：当天战报、从比赛里捡的英语词句、中国球员的留洋近况。</p>
+    <p class="dek">四个栏目，各写各的：战报、英语词句、ESPN 原文摘录、中国球员留洋。</p>
     {domain_html}
     <div class="rule"></div>
   </section>
   <section class="wrap">
-    <div class="section-head"><h2>三个栏目</h2><span>COLUMNS / 03</span></div>
+    <div class="section-head"><h2>四个栏目</h2><span>COLUMNS / 04</span></div>
     <div class="columns">{''.join(cards)}</div>
   </section>
   <section class="recent wrap">
@@ -1057,7 +1095,7 @@ def write_seo(out: Path, base: str, groups: dict | None = None) -> None:
         elif rel == "english/words.html":
             # 词库是常青页：新增一条就多一个长尾入口，但不需要每天抓
             pri, freq = "0.8", "weekly"
-        elif re.match(r"^(report|english|ncaa)/index\.html$", rel):
+        elif re.match(r"^(report|english|digest|ncaa)/index\.html$", rel):
             pri, freq = "0.8", "daily"
         elif "/" not in rel:
             pri, freq = "0.5", "monthly"
@@ -1107,6 +1145,7 @@ def main() -> int:
     groups = {
         "report": collect_report(args.offline),
         "english": collect_english(),
+        "digest": collect_digest(),
         "ncaa": collect_ncaa(),
     }
     for kind in ORDER:
