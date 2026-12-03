@@ -2,8 +2,10 @@
 # -*- coding: utf-8 -*-
 """每日篮球英语 · 自动写一期（DeepSeek）+ 排版。
 
-用户 2026-12-02 拍板：**英语只在本机手动触发**（晚上回家双击 english.bat），
-不接云端定时任务。战报与留洋才走 Actions 自动。本脚本只在本机跑。
+2026-12-02 曾是「只在本机手动跑」，2026-12-03 用户改口要求自动化：
+现在两条路都能走 —— 本机 `english.bat`，或云端 `.github/workflows/english-auto.yml`
+（北京每天早上跑一次，需在仓库配 Secret `DEEPSEEK_API_KEY`）。
+云端跑时靠「同一比赛日只出一期」的幂等判断，不会重复出稿。
 
 流程：
   1. 拉北京今天对应的美国比赛日（默认最近一个已终场日）ESPN 赛后稿；
@@ -40,7 +42,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SAMPLES = ROOT / "samples"
 KEY_FILE = ROOT / ".workbuddy" / "deepseek.key"
 API_URL = "https://api.deepseek.com/chat/completions"
-MODEL = "deepseek-chat"
+# deepseek-chat / deepseek-reasoner 两个旧名 2026-07-24 起弃用（官方公告），
+# 优先用新名 deepseek-v4-flash，失败再退回旧名，免得哪天旧名被彻底关掉就哑了。
+MODELS = ["deepseek-v4-flash", "deepseek-chat"]
 ESPN = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba"
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -114,13 +118,20 @@ def collect_material(game_date: str) -> tuple[list[dict], str]:
         story = re.sub(r"\s+", " ", story).strip()
         if not (art.get("headline") or story):
             continue
+        # ESPN 的 source 有时是对象、有时是纯字符串，两种都兜住
+        src = art.get("source")
+        if isinstance(src, dict):
+            source = src.get("description") or src.get("name") or "ESPN / AP"
+        elif isinstance(src, str) and src.strip():
+            source = src.strip()
+        else:
+            source = "ESPN / AP"
         out.append({
             "game": " vs ".join(teams),
             "headline": (art.get("headline") or "").strip()[:200],
             "description": (art.get("description") or "").strip()[:300],
             "story": story[:1200],
-            "source": (art.get("source") or {}).get("description")
-                      or (art.get("source") or {}).get("name") or "ESPN / AP",
+            "source": source,
         })
     if not out:
         raise RuntimeError(f"{game_date} 没拉到任何赛后稿素材")
@@ -149,6 +160,27 @@ def next_no() -> int:
     return max(nums, default=0) + 1
 
 
+def set_output(key: str, value: str) -> None:
+    """云端 workflow 靠这个决定要不要往下走（本机跑时没有这个文件，忽略）。"""
+    p = os.environ.get("GITHUB_OUTPUT")
+    if p:
+        with open(p, "a", encoding="utf-8") as f:
+            f.write(f"{key}={value}\n")
+
+
+def done_for(game_date: str) -> bool:
+    """同一比赛日只出一期。云端每天跑，休赛日 pick_game_date 会回退到前几天，
+    不挡就会把昨天那期再写一遍。"""
+    for p in sorted(SAMPLES.glob("每日英语-*.json")):
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if str(d.get("date", ""))[:10] == game_date:
+            return True
+    return False
+
+
 SYSTEM_PROMPT = """你是 NBA 赛后报道的英语讲解编辑，为中文读者写「每日篮球英语」。
 铁律：
 1. 英文原句（quote）必须逐字出自用户给的当日赛后稿素材，不许改写、不许编造；
@@ -163,7 +195,9 @@ SYSTEM_PROMPT = """你是 NBA 赛后报道的英语讲解编辑，为中文读�
 
 
 def build_prompt(game_date: str, material: str, words: list[str], no: int) -> str:
-    label = datetime.strptime(game_date, "%Y-%m-%d").strftime("%Y 年 %-m 月 %-d 日")
+    # Windows 的 strftime 不支持 %-m / %-d（GNU 扩展），手工拼中文日期
+    dt = datetime.strptime(game_date, "%Y-%m-%d")
+    label = f"{dt.year} 年 {dt.month} 月 {dt.day} 日"
     return f"""比赛日：{game_date}（{label}）
 本期期号：{no:03d}
 
@@ -204,29 +238,33 @@ def build_prompt(game_date: str, material: str, words: list[str], no: int) -> st
 
 
 def call_deepseek(prompt: str, key: str) -> str:
-    import urllib.error
-    body = json.dumps({
-        "model": MODEL,
-        "messages": [{"role": "system", "content": SYSTEM_PROMPT},
-                     {"role": "user", "content": prompt}],
-        "temperature": 0.7,
-        "max_tokens": 3500,
-        "response_format": {"type": "json_object"},
-    }).encode("utf-8")
-    req = urllib.request.Request(API_URL, data=body, headers={
-        "Authorization": f"Bearer {key}", "Content-Type": "application/json",
-        "User-Agent": "english-auto/1.0"})
-    for attempt in range(3):
-        try:
-            with urllib.request.urlopen(req, timeout=120) as f:
-                d = json.load(f)
-            return d["choices"][0]["message"]["content"]
-        except Exception as e:
-            if attempt == 2:
-                raise
-            print(f"  API 重试 {attempt+1}/3：{e}")
-            time.sleep(5 * (attempt + 1))
-    raise RuntimeError("DeepSeek 调用失败")
+    """按 MODELS 顺序试；某个模型名不认（400/404）就换下一个。"""
+    last_err: Exception | None = None
+    for model in MODELS:
+        body = json.dumps({
+            "model": model,
+            "messages": [{"role": "system", "content": SYSTEM_PROMPT},
+                         {"role": "user", "content": prompt}],
+            "temperature": 0.7,
+            "max_tokens": 3500,
+            "response_format": {"type": "json_object"},
+        }).encode("utf-8")
+        req = urllib.request.Request(API_URL, data=body, headers={
+            "Authorization": f"Bearer {key}", "Content-Type": "application/json",
+            "User-Agent": "english-auto/1.0"})
+        for attempt in range(3):
+            try:
+                with urllib.request.urlopen(req, timeout=180) as f:
+                    d = json.load(f)
+                print(f"  模型：{model}")
+                return d["choices"][0]["message"]["content"]
+            except Exception as e:
+                last_err = e
+                print(f"  {model} 第 {attempt+1}/3 次失败：{e}")
+                if attempt == 2:
+                    break
+                time.sleep(5 * (attempt + 1))
+    raise RuntimeError(f"DeepSeek 调用失败：{last_err}")
 
 
 def parse_json(text: str) -> dict:
@@ -272,8 +310,20 @@ def main() -> None:
     ap.add_argument("--dry-run", action="store_true", help="只拉素材和写 prompt，不调 API")
     args = ap.parse_args()
 
-    game_date = pick_game_date(args.date)
+    try:
+        game_date = pick_game_date(args.date)
+    except Exception as e:
+        print(f"跳过：{e}")
+        set_output("generated", "false")
+        return
     print(f"比赛日：{game_date}")
+
+    # 指定日期＝人工要重出，跳过幂等判断；不指定（云端每天跑）就严格一日一期。
+    if not args.date and done_for(game_date):
+        print(f"  比赛日 {game_date} 已经出过期，今天不重复出稿")
+        set_output("generated", "false")
+        return
+
     materials_list, materials = collect_material(game_date)
     print(f"  赛后稿素材 {len(materials_list)} 篇 / {len(materials)} 字符")
     words = past_words()
@@ -286,6 +336,7 @@ def main() -> None:
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(prompt, encoding="utf-8")
         print(f"  dry-run：prompt 写到 {out}")
+        set_output("generated", "false")
         return
 
     key = get_key()
@@ -304,6 +355,9 @@ def main() -> None:
     # 排版（跟本机 columns.py 调的是同一个脚本）
     eng = ROOT / "scripts" / "daily_english.py"
     subprocess.run([sys.executable, str(eng), str(dst)], cwd=ROOT, check=True)
+    set_output("generated", "true")
+    set_output("no", f"{no:03d}")
+    set_output("word", str(d.get("word", "")))
     print(f"[完成] 每日篮球英语 {no:03d} 期已生成")
 
 

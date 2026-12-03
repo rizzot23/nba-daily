@@ -48,7 +48,7 @@ COL = {
     "report":  {"name": "战报", "short": "战报", "full": "NBA 战报", "color": "#c2410c",
                 "desc": "每天一份 NBA 战报。焦点球星、评级、关键回合和走势图，只写场上发生的事。"},
     "english": {"name": "每日篮球英语", "short": "英语", "full": "每日篮球英语", "color": "#3f70ab",
-                "desc": "从当天的比赛里捡一个用得上的词句。一句英文原句，一段自己写的中文讲解。"},
+                "desc": "从当天的比赛里捡一个用得上的词句。"},
     "ncaa":    {"name": "中国球员留洋追踪", "short": "留洋", "full": "中国球员留洋追踪", "color": "#1f6b58",
                 "desc": "NCAA D1、美国高中、NJCAA。固定名单全员在列，按场次汇总。"},
     "digest":  {"name": "ESPN 文摘", "short": "文摘", "full": "ESPN 文摘", "color": "#5b4a8a",

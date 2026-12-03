@@ -1,0 +1,97 @@
+name: 一球不落 每日篮球英语（每天中午）
+
+# 2026-12-03 用户问「每日英语是否也能自动」，定：云端每天中午跑一次。
+# 稿子仍由 DeepSeek 写、两层硬校验（英文原句逐字命中当天素材 / 30 天不重复），
+# 校验不过就不出稿。同一比赛日只出一期，休赛日自动跳过。
+# 公众号仍要人工过一遍中文再群发（个人订阅号没有代发接口）。
+on:
+  schedule:
+    # UTC 比北京慢 8 小时：05:10 UTC = 北京 13:10。
+    # 定在中午是因为要等美国那边的比赛全终场、赛后稿发出来；
+    # 早上 8 点跑只能拿到前一天的比赛，会一直慢一天。
+    - cron: "10 5 * * *"
+  workflow_dispatch:            # 手动补跑；当天已出过会自动跳过
+
+concurrency:
+  group: daily-report
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      TZ: Asia/Shanghai
+      DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 配置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 检查 DeepSeek Key
+        id: key
+        run: |
+          if [ -z "$DEEPSEEK_API_KEY" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::仓库没有配 DEEPSEEK_API_KEY，本次跳过（不会出稿，也不会标红）"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 抓赛后稿 + 写稿 + 校验 + 排版
+        id: gen
+        if: steps.key.outputs.skip == 'false'
+        run: python scripts/english_auto.py
+
+      - name: 生成网站到 docs（GitHub Pages）
+        if: steps.gen.outputs.generated == 'true'
+        continue-on-error: true
+        run: python scripts/site_build.py --offline --out docs
+
+      - name: 回写仓库
+        if: steps.gen.outputs.generated == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "nba-report-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add samples/ docs/ scripts/
+          if git diff --staged --quiet; then
+            echo "无变化，跳过提交"
+            exit 0
+          fi
+          git commit -m "每日篮球英语：$(date '+%Y-%m-%d') 第 ${{ steps.gen.outputs.no }} 期自动生成"
+
+          for i in 1 2 3; do
+            if git push; then
+              echo "推送成功（第 $i 次尝试）"
+              # GITHUB_TOKEN 的 push 不触发 Pages 构建，显式请求一次。
+              curl -sS -X POST \
+                -H "Authorization: Bearer $GH_TOKEN" \
+                -H "Accept: application/vnd.github+json" \
+                "https://api.github.com/repos/$GITHUB_REPOSITORY/pages/builds" \
+                && echo "  → 已请求 Pages 重建" \
+                || echo "  → Pages 重建请求失败"
+              exit 0
+            fi
+            echo "第 $i 次推送被拒，拉取远端后重试"
+            if ! git pull --rebase --autostash origin "$GITHUB_REF_NAME"; then
+              echo "变基失败，放弃本次提交"
+              git rebase --abort 2>/dev/null || true
+              exit 1
+            fi
+            sleep 5
+          done
+          echo "连续三次推送失败"
+          exit 1
