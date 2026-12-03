@@ -1,0 +1,81 @@
+{
+  "no": 7,
+  "date": "2026-12-01",
+  "date_label": "2026 年 12 月 1 日比赛日",
+  "word": "for good",
+  "title": "领先到终场，为什么用 for good",
+  "summary": "for good 不是「为了好」，是「永久地」——球场上 took the lead for good，就是领先到终场再没被追上。",
+  "context_lead": "12 月 1 日公牛主场打尼克斯，一度落后 17 分，最后 123-117 翻盘，四连胜。分水岭在第四节还剩 6 分钟：公牛第一次反超，之后尼克斯再没领先过。英语稿子写这个瞬间，只用了一个介词短语。",
+  "context_bullets": [
+    "公牛最多落后 17 分，最终 123-117 击败尼克斯，拿到四连胜。",
+    "第四节还剩 6 分钟时公牛完成反超，此后一直领先到终场。",
+    "布泽利斯在终场前 1:06、进攻时限将到时命中三分，把比赛收掉。"
+  ],
+  "context_close": "「从这一刻起再没被追上」，英文三个词：`for good`。",
+  "quote": "The Bulls took the lead for good with six minutes to go and Buzelis hit a 3-pointer with 1:06 to play as the shot clock expired to put it away.",
+  "quote_source": "ESPN / AP，公牛 123-117 尼克斯赛后稿（2026-12-01）",
+  "other_quotes": [
+    {
+      "en": "to put it away",
+      "cn": "同一句尾巴上的 `put it away` 是「把比赛收掉」，和 `for good` 是一套动作的两半：先反超定住，再补一刀。"
+    },
+    {
+      "en": "Golden State led by as many as 21",
+      "cn": "同一天勇士最多领先 21 分，最后被爵士 114-110 翻盘——领先过，但没走到 `for good` 那一步。"
+    }
+  ],
+  "meaning": "**for good** = 永久地、一劳永逸。球场上 `take the lead for good` = 从那一刻领先到终场，再没被追上。",
+  "contrast_intro": "它跟「好」一点关系都没有，先把这个误会拆掉：",
+  "contrast": [
+    {
+      "usage": "for good",
+      "cn": "永久地、彻底，此后再没改变",
+      "example": "Golden State's nine-game home winning streak is gone for good. 勇士的主场九连胜就此终结。"
+    },
+    {
+      "usage": "for now",
+      "cn": "暂时，之后还可能变回来",
+      "example": "Haliburton is on a minutes limit for now. 哈利伯顿目前还在限时出场。"
+    }
+  ],
+  "extra": [
+    "常搭配：`take the lead for good`、`be gone for good`、`leave for good`、`change for good`。它前面不加冠词，也不说 `for a good`。",
+    "`for good` 也能写成 `for good and all`，意思一样，语气更重，口语里常见。"
+  ],
+  "why_title": "为什么不用 forever",
+  "why": [
+    "`forever` 说的是「永远」，偏书面、偏抒情；`for good` 落在某个转折点上——从那一下开始，再没回头。",
+    "`for good` 常接 `take the lead`、`be gone` 这类一瞬间完成的动作，`forever` 接不上这种「定格」感。",
+    "赛后稿里 `for good` 是固定说法，换成 `forever` 会像机翻，也不符合新闻的克制语气。"
+  ],
+  "examples": [
+    {
+      "tag": "赛场",
+      "en": "Maxey's steal and layup gave the Sixers the lead for good.",
+      "cn": "马克西的抢断上篮让 76 人领先到终场。"
+    },
+    {
+      "tag": "日常",
+      "en": "I uninstalled that game for good after the loss.",
+      "cn": "那场输了之后，我把那个游戏彻底卸了。"
+    },
+    {
+      "tag": "易混",
+      "en": "He's out for now, not for good.",
+      "cn": "他只是暂时缺阵，不是彻底报销。"
+    }
+  ],
+  "takeaway": "**`for good` = 一劳永逸；`took the lead for good` = 领先到终场。**",
+  "closing": "明天见。",
+  "source_note": "原句引自 2026-12-01 ESPN / AP 赛后报道，仅作语言讲解引用，出处已标明；中文讲解、译文与例句均为原创。",
+  "disclaimer": "本文内容基于公开赛事资料独立撰写，与 NBA 及任何转播平台无关联。",
+  "_words_history": [
+    "001 hold off（2026-11-07）",
+    "002 snap（2026-11-11）",
+    "003 shy of（2026-11-13）",
+    "004 seal（2026-11-18）",
+    "005 squander（2026-11-22）",
+    "006 clinch（2026-11-24）",
+    "007 for good（2026-12-01）"
+  ]
+}

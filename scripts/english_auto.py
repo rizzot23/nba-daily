@@ -238,32 +238,46 @@ def build_prompt(game_date: str, material: str, words: list[str], no: int) -> st
 
 
 def call_deepseek(prompt: str, key: str) -> str:
-    """按 MODELS 顺序试；某个模型名不认（400/404）就换下一个。"""
+    """按 MODELS 顺序试；某个模型名不认（400/404）就换下一个。
+
+    输出上限分档：一期 JSON 动辄 3000+ token，卡在 3500 会被拦腰截断，
+    解析报「Unterminated string」。所以给 8000，撞到 finish_reason=length
+    就翻倍重试，最多到 16000。
+    """
     last_err: Exception | None = None
     for model in MODELS:
-        body = json.dumps({
-            "model": model,
-            "messages": [{"role": "system", "content": SYSTEM_PROMPT},
-                         {"role": "user", "content": prompt}],
-            "temperature": 0.7,
-            "max_tokens": 3500,
-            "response_format": {"type": "json_object"},
-        }).encode("utf-8")
-        req = urllib.request.Request(API_URL, data=body, headers={
-            "Authorization": f"Bearer {key}", "Content-Type": "application/json",
-            "User-Agent": "english-auto/1.0"})
+        cap = 8000
         for attempt in range(3):
+            body = json.dumps({
+                "model": model,
+                "messages": [{"role": "system", "content": SYSTEM_PROMPT},
+                             {"role": "user", "content": prompt}],
+                "temperature": 0.5,
+                "max_tokens": cap,
+                "response_format": {"type": "json_object"},
+            }).encode("utf-8")
+            req = urllib.request.Request(API_URL, data=body, headers={
+                "Authorization": f"Bearer {key}", "Content-Type": "application/json",
+                "User-Agent": "english-auto/1.0"})
             try:
-                with urllib.request.urlopen(req, timeout=180) as f:
+                with urllib.request.urlopen(req, timeout=240) as f:
                     d = json.load(f)
-                print(f"  模型：{model}")
-                return d["choices"][0]["message"]["content"]
+                ch = d["choices"][0]
+                txt = (ch.get("message") or {}).get("content") or ""
+                used = (d.get("usage") or {}).get("completion_tokens")
+                if ch.get("finish_reason") == "length":
+                    raise RuntimeError(f"输出被截断（max_tokens={cap}，已用 {used}）")
+                if not txt.strip():
+                    raise RuntimeError("模型返回空内容")
+                print(f"  模型：{model}｜输出 {used} tokens")
+                return txt
             except Exception as e:
                 last_err = e
                 print(f"  {model} 第 {attempt+1}/3 次失败：{e}")
                 if attempt == 2:
                     break
-                time.sleep(5 * (attempt + 1))
+                cap = min(cap * 2, 16000)
+                time.sleep(4 * (attempt + 1))
     raise RuntimeError(f"DeepSeek 调用失败：{last_err}")
 
 
@@ -271,6 +285,11 @@ def parse_json(text: str) -> dict:
     text = text.strip()
     text = re.sub(r"^```(?:json)?\s*", "", text)
     text = re.sub(r"\s*```$", "", text)
+    # 模型偶尔在 JSON 前后多写一句客套话，取第一个 { 到最后一个 } 之间
+    i, j = text.find("{"), text.rfind("}")
+    if i > 0 or (j >= 0 and j < len(text) - 1):
+        if 0 <= i < j:
+            text = text[i:j + 1]
     return json.loads(text)
 
 
