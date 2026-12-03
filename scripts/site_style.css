@@ -690,9 +690,24 @@ img { max-width: 100%; }
   margin-right: auto !important;
 }
 .article-body .rb-roster {
-  max-width: 580px;
+  max-width: 660px;
   margin-left: auto !important;
   margin-right: auto !important;
+}
+
+/* 球员数据行：原来靠「·」当分隔，桌面端换行时那个点吊在行尾、手机端
+   会掉到下一行行首（「· 邓肯·罗宾逊」），怎么排都像排版事故。
+   站点这份把点藏掉、改成「每个球员一个不可拆的 inline-block + 右外边距」：
+   点只属于公众号版，站点上换行永远发生在两名球员之间。
+   注意不能把 td 改成 flex —— tc 一旦不是表格单元格，整张表的列宽就散了。 */
+.article-body .rb-roster td:last-child > span[style*="white-space:nowrap"],
+.article-body .rb-roster .rb-chip {
+  display: inline-block;
+  margin-right: 16px;
+}
+.article-body .rb-roster .rb-sep,
+.article-body .rb-roster td:last-child > span[style*="color:#d0d0d0"] {
+  display: none !important;
 }
 
 /* 居中的「回到首页」和下面右对齐的上下期导航不在一条轴上。
@@ -912,8 +927,24 @@ img { max-width: 100%; }
   .article-body .rb-score td:nth-child(4) { font-size: 22px !important; }
   .article-body .rb-score td:nth-child(3) { color: #b3b3b3 !important; }
 
-  /* 球员数据行：姓名与得分之间只有 2px，队名与数据列之间只有 9px */
-  .article-body .rb-roster td:first-child { padding-right: 12px !important; }
+  /* 球员数据行：窄屏上队名占掉 19% 的宽度，剩下的地方只放得下一名球员，
+     一队三行、整页被拉长。改成队名独占一行、球员行吃满整宽度，
+     一行能放两三个人。 */
+  .article-body .rb-roster,
+  .article-body .rb-roster tbody,
+  .article-body .rb-roster tr,
+  .article-body .rb-roster td {
+    display: block;
+    width: auto !important;
+  }
+  .article-body .rb-roster tr + tr { margin-top: 9px; }
+  .article-body .rb-roster td:first-child {
+    padding: 0 0 1px !important;
+    text-align: left !important;   /* 内联样式是 right，不加 !important 不生效 */
+    letter-spacing: .04em;
+  }
+  .article-body .rb-roster td:last-child > span[style*="white-space:nowrap"],
+  .article-body .rb-roster .rb-chip { margin-right: 12px; }
   .article-body .rb-roster td:last-child span[style*="font-size:16px"] {
     padding-left: 6px !important;
   }

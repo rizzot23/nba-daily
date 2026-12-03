@@ -4,7 +4,7 @@
 
 2026-12-02 曾是「只在本机手动跑」，2026-12-03 用户改口要求自动化：
 现在两条路都能走 —— 本机 `english.bat`，或云端 `.github/workflows/english-auto.yml`
-（北京每天早上跑一次，需在仓库配 Secret `DEEPSEEK_API_KEY`）。
+（北京时间下午 15:40 跑一次，需在仓库配 Secret `DEEPSEEK_API_KEY`）。
 云端跑时靠「同一比赛日只出一期」的幂等判断，不会重复出稿。
 
 流程：
@@ -79,8 +79,8 @@ def is_final(e: dict) -> bool:
 def pick_game_date(given: str | None, wait: bool = False) -> str:
     """指定日用指定的；否则从北京今天往前找最近一个全终场比赛日。
 
-    wait=True（云端中午跑）时，如果今天已有比赛、但还没全终场，就先等一会儿：
-    中午 12 点前后最后一场常常刚打完，赛后稿要过十几分钟才挂出来。
+    wait=True（云端跑）时，如果今天已有比赛、但还没全终场，就先等一会儿：
+    最后一场刚打完的十几分钟里，赛后稿还没挂出来。
     最多等 25 分钟，等不到就用已终场的那部分出稿。
     """
     if given:
@@ -124,10 +124,13 @@ def collect_material(game_date: str) -> tuple[list[dict], str]:
         if e.get("status", {}).get("type", {}).get("name") != "STATUS_FINAL":
             continue
         comp = (e.get("competitions") or [{}])[0]
-        teams = []
+        teams, names = [], []
         for side in comp.get("competitors") or []:
-            teams.append(f"{side.get('team', {}).get('displayName', '')} "
-                         f"{side.get('score', '')}")
+            tm = side.get("team", {}) or {}
+            teams.append(f"{tm.get('displayName', '')} {side.get('score', '')}")
+            # 昵称（Nuggets / Lakers）用来和文摘标题对撞，城市名不用：
+            # "Los Angeles" 会把湖人和快船一起误伤
+            names.extend(x for x in (tm.get("name"), tm.get("shortDisplayName")) if x)
         try:
             su = http_json(f"{ESPN}/summary?event={e['id']}", 25)
         except Exception:
@@ -153,13 +156,42 @@ def collect_material(game_date: str) -> tuple[list[dict], str]:
             "description": (art.get("description") or "").strip()[:300],
             "story": story[:1200],
             "source": source,
+            "teams": list(dict.fromkeys(names)),
         })
     if not out:
         raise RuntimeError(f"{game_date} 没拉到任何赛后稿素材")
-    return out, "\n\n".join(
+    return out, join_material(out)
+
+
+def join_material(items: list[dict]) -> str:
+    return "\n\n".join(
         f"【比赛{i+1}：{m['game']}｜来源 {m['source']}】\n"
         f"标题：{m['headline']}\n导语：{m['description']}\n正文节选：{m['story']}"
-        for i, m in enumerate(out))
+        for i, m in enumerate(items))
+
+
+def latest_digest() -> dict:
+    """最近一期 ESPN 文摘的稿件（按文件名序号取最后一期）。"""
+    files = sorted(SAMPLES.glob("ESPN文摘-*.json"))
+    if not files:
+        return {}
+    try:
+        return json.loads(files[-1].read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def digest_hit(teams: list[str], blob: str) -> str:
+    """这场球文摘是不是已经写过了。
+
+    文摘 07:30 就出，英语 15:40 才出；两个栏目撞同一场比赛，读者一天
+    会看到两遍同样的比分和人物。只避让**同一场比赛**，不避让球队本身
+    （2026-12-04 用户明确：不用避开战报的焦点球星）。
+    """
+    for t in teams:
+        if t and re.search(rf"\b{re.escape(t)}\b", blob):
+            return t
+    return ""
 
 
 def past_words() -> list[str]:
@@ -219,13 +251,15 @@ SYSTEM_PROMPT = """你是 NBA 赛后报道的英语讲解编辑，为中文读�
    不要写「三分打」；efficiency、pace 这类词按中文篮球的说法写。"""
 
 
-def build_prompt(game_date: str, material: str, words: list[str], no: int) -> str:
+def build_prompt(game_date: str, material: str, words: list[str], no: int,
+                 avoid: str = "") -> str:
     # Windows 的 strftime 不支持 %-m / %-d（GNU 扩展），手工拼中文日期
     dt = datetime.strptime(game_date, "%Y-%m-%d")
     label = f"{dt.year} 年 {dt.month} 月 {dt.day} 日"
+    avoid_line = f"\n=== 与今天其他栏目错开 ===\n{avoid}\n" if avoid else ""
     return f"""比赛日：{game_date}（{label}）
 本期期号：{no:03d}
-
+{avoid_line}
 === 当日 ESPN 赛后稿素材（英文原句只能从这里逐字摘）===
 {material}
 
@@ -372,11 +406,34 @@ def main() -> None:
 
     materials_list, materials = collect_material(game_date)
     print(f"  赛后稿素材 {len(materials_list)} 篇 / {len(materials)} 字符")
+
+    # 和当天早上的文摘错开：同一场球不写两遍
+    dg = latest_digest()
+    dg_title = str(dg.get("source_title") or "").strip()
+    dg_blob = " ".join(str(dg.get(k) or "") for k in ("source_title", "title", "summary"))
+    hits = [(m, digest_hit(m["teams"], dg_blob)) for m in materials_list]
+    hits = [(m, t) for m, t in hits if t]
+    avoid = ""
+    if hits and dg_title:
+        team = hits[0][1]
+        if len(hits) < len(materials_list):
+            drop = {id(m) for m, _ in hits}
+            materials_list = [m for m in materials_list if id(m) not in drop]
+            materials = join_material(materials_list)
+            avoid = (f"今天上午的 ESPN 文摘写的是 {team} 那场"
+                     f"（原标题：{dg_title}）。本期换一场写，不要再写这场比赛。")
+            print(f"  避开文摘：{team}（还剩 {len(materials_list)} 场可选）")
+        else:
+            avoid = (f"今天上午的 ESPN 文摘也写了 {team} 那场"
+                     f"（原标题：{dg_title}）。当天只剩这一场，可以写，"
+                     f"但要换个角度：别重复文摘讲过的情节和镜头，"
+                     f"另挑一句英文原句、讲另一个词。")
+            print(f"  只剩文摘写过的那场：{team}，改成换角度写")
     words = past_words()
     no = next_no()
     print(f"  本期期号 {no:03d} ｜ 已讲词 {len(words)} 个")
 
-    prompt = build_prompt(game_date, materials, words, no)
+    prompt = build_prompt(game_date, materials, words, no, avoid)
     if args.dry_run:
         out = ROOT / ".workbuddy" / "tmp" / "english_prompt.txt"
         out.parent.mkdir(parents=True, exist_ok=True)

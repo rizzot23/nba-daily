@@ -2300,7 +2300,7 @@ def _player_chip(p):
     return (
         # 整个「名字 分数 板助」包一层 nowrap：中文默认可以在任意字间断行，
         # 窄屏上出现过「字母哥」被拆成「字」和「母哥」两行，读起来像打错字。
-        f'<span style="white-space:nowrap;">'
+        f'<span class="rb-chip" style="white-space:nowrap;">'
         f'<span style="font-size:13px;line-height:2.0;color:#2b2b2b;font-weight:700;'
         f'font-family:{FONT};">{esc(name)}</span>'
         f'<span style="font-size:16px;line-height:2.0;color:{COLOR_ACCENT};font-weight:700;'
@@ -2318,7 +2318,10 @@ def render_scorers_table(away_label, away_scorers, home_label, home_scorers):
     for label, scorers in ((away_label, away_scorers), (home_label, home_scorers)):
         if not scorers:
             continue
-        sep = '<span style="font-size:11px;color:#d0d0d0;padding:0 6px;">·</span>'
+        # 这个点只是公众号版的分隔符。站点上由 style.css 隐藏它、改用 flex 列
+        # 间距分组：那个点常掉在行首（手机）或挂在行尾（桌面），怎么排都难看。
+        sep = ('<span class="rb-sep" '
+               'style="font-size:11px;color:#d0d0d0;padding:0 6px;">·</span>')
         body = sep.join(_player_chip(p) for p in scorers)
         rows.append(
             '<tr>'
