@@ -275,12 +275,9 @@ def page(title: str, active: str, content: str, prefix: str = "",
     back_home=False 时不在页脚上方输出底部按钮——正文页会自己把按钮
     放在正文正下方（在「更早一期」那行之前），免得被当成页脚的一部分。
     """
-    color = COL[active]["color"] if active in COL else "#d9925a"
     nav = nav_html(active, prefix)
-    # 内页末尾统一给一个回首页的入口（首页本身不用）
-    home_btn = (f'<div class="wrap back-home" style="--col-color:{color}">'
-                f'<a href="{prefix}index.html"><span aria-hidden="true">←</span>回到首页</a>'
-                f'</div>' if (active and back_home) else "")
+    # 底部「回到首页」12-05 全站撤掉：顶栏五项 + 面包屑已经足够回去，底部再来一次是重复。
+    # back_home 参数留着只为兼容调用方，不再输出任何东西。
     # 搜索引擎用：canonical 与 og:url 一律指线上绝对地址，
     # 本地 site/ 与 docs/ 生成同一份，不会因为相对路径被当成两个页面。
     site = SITE_BASE.rstrip("/")
@@ -320,7 +317,6 @@ def page(title: str, active: str, content: str, prefix: str = "",
   <nav class="site-nav" aria-label="主导航">{nav}</nav>
 </div></header>
 {content}
-{home_btn}
 <footer class="site-foot"><div class="wrap">
   <span><b>球不落</b> ｜ 每天一份 NBA 战报，只写场上发生的事 ｜ <a href="{prefix}subscribe.html">RSS 订阅</a></span>
   <span>基于公开赛事资料撰写，与 NBA、NCAA 及任何转播平台无关联。</span>
@@ -889,6 +885,14 @@ def retitle(p: Path, url: str = "", a: dict | None = None) -> None:
         new = new.replace(
             "只写场上发生的事</span>",
             f'只写场上发生的事 ｜ <a href="{prefix}subscribe.html">RSS 订阅</a></span>', 1)
+    # 底部「回到首页」全站撤掉（12-05 用户要求）：顶栏 + 面包屑已经能回去，底部再挂
+    # 一次是重复。旧正文页是单独一行 <div class="article-foot-nav">，整块删；新一点的
+    # 页面是 .article-foot 里的一个链接，只删链接，别把上下期导航一起带走。
+    new = re.sub(r'[ \t]*<div class="article-foot-nav">\s*<a class="back-home-link".*?</div>\s*\n',
+                 "", new, flags=re.S)
+    new = re.sub(r'<a class="back-home-link".*?</a>', "", new, flags=re.S)
+    new = re.sub(r'[ \t]*<div class="wrap back-home"[^>]*>\s*<a [^>]*>.*?</a>\s*</div>\s*\n',
+                 "", new, flags=re.S)
     # 历史页同样要能被搜索引擎读懂：补 canonical / og / Article 结构化数据
     if url and 'rel="canonical"' not in new and "</head>" in new:
         host = SITE_BASE.rstrip("/")
@@ -1047,8 +1051,6 @@ def write_article_page(out: Path, arts: list[dict], i: int) -> None:
     if prev_a:
         nav_html += (f'<a class="prev" href="{esc(prev_a["slug"])}.html">'
                      f'← 更新一期：{esc(prev_a["title"])}</a>')
-    else:
-        nav_html += '<span class="prev"></span>'
     if next_a:
         nav_html += (f'<a class="next" href="{esc(next_a["slug"])}.html">'
                      f'更早一期：{esc(next_a["title"])} →</a>')
@@ -1090,7 +1092,7 @@ def write_article_page(out: Path, arts: list[dict], i: int) -> None:
       <p class="meta"><i>{esc(meta_label)}</i> ｜ 球不落{updated_html}</p>
     </header>{read_bar}
     <article class="article-body">{a['body']}</article>
-    <div class="article-foot"><a class="back-home-link" href="../index.html"><span aria-hidden="true">←</span>回到首页</a>{nav_html}</div>
+    <div class="article-foot">{nav_html}</div>
   </div>
 </main>"""
     (out / a["kind"] / f"{a['slug']}.html").write_text(

@@ -837,19 +837,15 @@ img { max-width: 100%; }
   display: none !important;
 }
 
-/* 居中的「回到首页」和下面右对齐的上下期导航不在一条轴上。
-   新版把两者放进同一个 flex 行：左「回到首页」、右「更早一期」，
-   一条底栏交代两个去向。历史页仍是旧结构，.article-foot-nav 继续留着兜底。 */
+/* 底部只留上下期导航（「回到首页」12-05 全站撤掉：顶栏五项 + 面包屑已经够回去）。
+   一个容器两个去向：更新一期居左、更早一期居右，两端对齐。
+   历史页仍是旧结构 .article-foot-nav + 单独 .article-nav，样式在下面通用。 */
 .article-foot {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 24px;
+  display: block;
   padding: 26px 0 4px;
 }
 .article-foot .article-nav {
-  flex: 0 1 auto;
-  justify-content: flex-end;
+  justify-content: space-between;
   min-width: 0;
   padding: 0;
 }
@@ -862,6 +858,8 @@ img { max-width: 100%; }
 }
 /* 上下两期都有时才各占一半，单边就整条放得下 */
 .article-foot .article-nav.two a { max-width: 48%; }
+/* 旧结构里那一行容器已经空了，别再撑出 28px 留白 */
+.article-foot-nav:empty { display: none; }
 .article-foot-nav { padding: 28px 0 2px; text-align: left; }
 .article-nav {
   display: flex;
@@ -877,7 +875,10 @@ img { max-width: 100%; }
   transition: color .2s var(--ease);
 }
 .article-nav a:hover { color: var(--col-color); }
-.article-nav .next { text-align: right; }
+/* 只有「更早一期」时靠右（靠 auto margin，不再靠空 span 占位——竖排时空行很难看）；
+   老页面上那个空 span 直接隐掉。 */
+.article-nav .next { text-align: right; margin-left: auto; }
+.article-nav .prev:empty { display: none; }
 .empty { color: var(--ink-faint); }
 
 /* ---------- 回首页入口 ----------
@@ -1039,10 +1040,24 @@ img { max-width: 100%; }
   .article-head .meta { margin-top: 13px; padding-top: 11px; font-size: 12px; }
   .article-body { padding: 16px 14px 18px; font-size: 15px; }
   .article-foot-nav { padding: 24px 0 2px; }
-  .article-foot { flex-wrap: wrap; gap: 12px; padding-top: 22px; }
-  .article-foot .article-nav { flex-basis: 100%; }
-  .article-nav { font-size: 12.5px; gap: 12px; }
-  .article-nav a { max-width: 48%; }
+  .article-foot { padding-top: 22px; }
+  /* 窄屏上左右并排两条长标题各自只剩半句，改成上下两行、都左对齐。
+     注意 .article-foot 那几条选择器特异性更高，必须在这里显式覆盖。 */
+  .article-nav {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    font-size: 12.5px;
+  }
+  .article-nav a,
+  .article-foot .article-nav a,
+  .article-foot .article-nav.two a {
+    max-width: 100%;
+    white-space: normal;
+  }
+  /* 竖排时 auto margin 会压过 align-items:stretch，让「更早一期」缩成内容宽，
+     变成左边留白、文字挤在右边一小截。这里去掉它，靠 text-align 靠右。 */
+  .article-nav .next { margin-left: 0; }
 
   .site-foot { padding: 24px 0 36px; font-size: 12px; }
   .site-foot .wrap { flex-direction: column; gap: 6px; }
