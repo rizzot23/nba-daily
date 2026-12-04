@@ -834,6 +834,11 @@ PAGE_SIZE = 20     # 归档每页条数，超过就自动分页（p2.html、p3.h
 PAGE_SIZE_BY_KIND = {"report": 20, "english": 10, "digest": 10, "ncaa": 10}
 REPORT_KEEP = 20   # 战报只保留最近 20 期，更早的不再进归档列表
 
+# 正文朗读从哪一期开始（2026-12-05 用户定：先只给最近两期，历史不补）。
+# 用「期号下限」而不是「最近两期」：按后者判断的话，每出一期新稿，上一期的
+# 按钮就会跟着消失，读者刚用过的功能莫名没了。
+READ_FROM = {"english": "008", "digest": "001"}
+
 
 def page_size(kind: str) -> int:
     return PAGE_SIZE_BY_KIND.get(kind, PAGE_SIZE)
@@ -1064,7 +1069,9 @@ def write_article_page(out: Path, arts: list[dict], i: int) -> None:
     # 别全站铺——按钮多了烦人，而且老页面是复制过来的，结构不保证一致。
     # 哪天要换成预生成音频，只换 read.js 里的音源，这一层不用动。
     read_bar, read_script = "", ""
-    if a["kind"] in ("english", "digest") and i < 2:
+    read_from = READ_FROM.get(a["kind"], "")
+    no_txt = re.sub(r"\D", "", str(a["slug"]))
+    if read_from and no_txt and no_txt.zfill(len(read_from)) >= read_from:
         read_bar = """
       <div class="read-bar" data-read-bar>
         <button class="read-btn" type="button" data-read-main>朗读全文</button>
