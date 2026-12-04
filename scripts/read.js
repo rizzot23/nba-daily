@@ -18,8 +18,24 @@
 
   var synth = window.speechSynthesis;
   var bar = document.querySelector('[data-read-bar]');
+  var note = document.querySelector('[data-read-note]');
   var body = document.querySelector('.article-body');
-  if (!synth || !bar || !body || !window.SpeechSynthesisUtterance) return;
+  if (!bar || !body) return;
+
+  /* 按钮默认是 hidden 的，能力确认之后才显示（12-05 用户实测微信里只有
+     「朗读全文」、点了没反应）：微信内置浏览器（安卓 X5 / iOS WKWebView）
+     多半没有 speechSynthesis，脚本原来在这里直接 return，可 HTML 里的按钮
+     还在——一个永远点不动的死按钮比没有更糟。 */
+  if (!synth || !window.SpeechSynthesisUtterance) {
+    if (note && /MicroMessenger/i.test(navigator.userAgent)) {
+      note.textContent = '微信内置浏览器不能朗读。点右上角「…」，选「在浏览器打开」就能听。';
+      note.classList.add('warn');
+      note.hidden = false;
+    }
+    return;
+  }
+  bar.hidden = false;
+  if (note) note.hidden = false;
 
   var mainBtn = bar.querySelector('[data-read-main]');
   var enBtn = bar.querySelector('[data-read-en]');
@@ -41,6 +57,7 @@
   var ZH_SHORT = '中文语音不可用：这台设备没装中文语音数据，只能读英文。';
   var ZH_STEPS = ' 安卓：设置 → 系统 → 语言和输入法 → 文字转语音输出 → ' +
                  '安装「中文（简体）」语音数据；iPhone：设置 → 辅助功能 → 朗读内容 → 语音。';
+  var SILENT_HINT = '这个浏览器读不出声音。换 Safari 或 Chrome 打开这一页试试。';
 
   /* ---------------------------------------------------------------- 取文 */
 
@@ -190,6 +207,7 @@
   var notice = '';      // 停下来的原因（读不成时留给读者看，别静默）
   var guard = null;     // 单段「出声/报错」看门狗
   var zhFail = 0;       // 中文段连续失败次数
+  var silent = 0;       // 完全没出声（无 onstart 也无报错）的连续段数
 
   function light(el) {
     if (lit === el) return;
@@ -263,6 +281,7 @@
     utt.onstart = function () {
       started = true;
       clearTimeout(guard);
+      silent = 0;                        // 真出声了，整体不可用的怀疑解除
       if (u.lang === 'zh') zhFail = 0;   // 能出声就算这颗音色可用
       paused = false;
       light(u.el);
@@ -284,12 +303,14 @@
       say(i + 1);
     };
     // 安卓部分机型语言不支持时「不出声也不报错」，整条链会卡在第一段。
-    // 12 秒连 onstart 都没有，按没读成处理。
+    // 8 秒连 onstart 都没有，按没读成处理；连着两段完全静默就不是「没有中文音色」
+    // 而是这个浏览器根本发不出声（微信内核常见），直接说清楚别再往下耗。
     guard = setTimeout(function () {
       if (stopped || started || cursor !== i) return;
+      if (++silent >= 2) { fail(SILENT_HINT); return; }
       if (u.lang === 'zh' && ++zhFail >= 3) { fail(ZH_SHORT); return; }
       say(i + 1);
-    }, 12000);
+    }, 8000);
     keepAlive = utt;
     synth.speak(utt);
     label();
@@ -331,7 +352,6 @@
 
   // 音色列表里一个中文都没有时，先在小字里提醒一句（安卓 Chrome 的
   // getVoices() 可能晚到，所以延迟再查一次）。不拦着用户点，只是别让人白等。
-  var note = document.querySelector('.read-note');
   function warnMissing() {
     if (!note || !zhMissing() || note.classList.contains('warn')) return;
     note.textContent = ZH_SHORT + ZH_STEPS;

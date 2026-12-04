@@ -766,6 +766,10 @@ img { max-width: 100%; }
 .read-btn.ghost { background: transparent; color: var(--col-color); }
 .read-btn:hover { filter: brightness(1.08); }
 .read-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* 朗读条默认 hidden，脚本确认这台设备能合成语音后才显示。
+   [hidden] 的 UA 样式是 display:none，但下面 .read-bar 的 display:flex
+   是作者样式、优先级更高，必须显式写回来（12-05 微信里点不动的死按钮就是这么来的）。 */
+.read-bar[hidden], .read-note[hidden] { display: none !important; }
 .read-status {
   font-size: 12.5px;
   line-height: 1.55;

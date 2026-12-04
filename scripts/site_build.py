@@ -1075,13 +1075,13 @@ def write_article_page(out: Path, arts: list[dict], i: int) -> None:
     no_txt = re.sub(r"\D", "", str(a["slug"]))
     if read_from and no_txt and no_txt.zfill(len(read_from)) >= read_from:
         read_bar = """
-      <div class="read-bar" data-read-bar>
+      <div class="read-bar" data-read-bar hidden>
         <button class="read-btn" type="button" data-read-main>朗读全文</button>
         <button class="read-btn ghost" type="button" data-read-en hidden>只读英文</button>
         <button class="read-btn ghost" type="button" data-read-stop hidden>停止</button>
         <span class="read-status" data-read-status aria-live="polite"></span>
       </div>
-      <p class="read-note">用设备自带语音朗读，锁屏或切到后台会停。</p>"""
+      <p class="read-note" data-read-note hidden>用设备自带语音朗读，锁屏或切到后台会停。</p>"""
         read_script = '<script src="../assets/read.js" defer></script>'
     body = f"""<main class="article wrap" id="main" style="--col-color:{c['color']}">
   <div class="article-inner">
