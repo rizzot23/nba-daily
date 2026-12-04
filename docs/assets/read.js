@@ -34,6 +34,14 @@
 
   var CJK = /[\u4e00-\u9fff]/;
 
+  /* 手机上最常见的失败：安卓 Chrome 的 Web Speech 用的是**系统** TTS 引擎，
+     中文语音包不是默认装的（英文是）。引擎没有 zh 音色时，utt.lang='zh-CN'
+     要么直接报错、要么一声不出，结果就是「点了朗读只有英文」。
+     网页没法替用户装语音包，只能把原因说清楚、别静默跳过。 */
+  var ZH_SHORT = '中文语音不可用：这台设备没装中文语音数据，只能读英文。';
+  var ZH_STEPS = ' 安卓：设置 → 系统 → 语言和输入法 → 文字转语音输出 → ' +
+                 '安装「中文（简体）」语音数据；iPhone：设置 → 辅助功能 → 朗读内容 → 语音。';
+
   /* ---------------------------------------------------------------- 取文 */
 
   // 块元素自己直接挂着的文字（不含块级子元素里的）
@@ -145,6 +153,18 @@
   if (typeof synth.onvoiceschanged !== 'undefined') {
     synth.onvoiceschanged = loadVoices;
   }
+  // 安卓 Chrome 上 getVoices() 第一次经常返回空数组，voiceschanged 又未必触发；
+  // 不多补几次的话，pickVoice 一直拿 null，只能任引擎自己挑音色。
+  [120, 400, 1200, 3000].forEach(function (ms) { setTimeout(loadVoices, ms); });
+
+  function voiceHas(re) {
+    for (var i = 0; i < voices.length; i++) {
+      if (re.test(voices[i].lang || '')) return true;
+    }
+    return false;
+  }
+  // 列表拿到了才能下结论；空数组只能等运行时失败再说
+  function zhMissing() { return voices.length > 0 && !voiceHas(/^zh/i); }
 
   function pickVoice(lang) {
     var prefs = lang === 'en'
@@ -167,6 +187,9 @@
   var stopped = false;
   var keepAlive = null; // 当前 utterance 要留引用，否则 Chrome 会把还没念的 GC 掉
   var lit = null;       // 正在高亮的块
+  var notice = '';      // 停下来的原因（读不成时留给读者看，别静默）
+  var guard = null;     // 单段「出声/报错」看门狗
+  var zhFail = 0;       // 中文段连续失败次数
 
   function light(el) {
     if (lit === el) return;
@@ -188,7 +211,7 @@
   function label() {
     if (!speaking && !paused) {
       mainBtn.textContent = mainBtn.getAttribute('data-idle') || '朗读全文';
-      status.textContent = '';
+      status.textContent = notice;
       stopBtn.hidden = true;
       return;
     }
@@ -205,7 +228,23 @@
     cursor = 0;
     queue = [];
     keepAlive = null;
+    clearTimeout(guard);
     light(null);
+    label();
+  }
+
+  // 读不下去就停下来说清楚：静默跳段会让人以为「这篇本来就没写中文」
+  function fail(msg) {
+    stopped = true;
+    synth.cancel();
+    speaking = false;
+    paused = false;
+    queue = [];
+    cursor = 0;
+    keepAlive = null;
+    clearTimeout(guard);
+    light(null);
+    notice = msg;
     label();
   }
 
@@ -220,21 +259,37 @@
     if (v) utt.voice = v;
     utt.rate = u.lang === 'en' ? 0.95 : 1;
     utt.pitch = 1;
+    var started = false;
     utt.onstart = function () {
+      started = true;
+      clearTimeout(guard);
+      if (u.lang === 'zh') zhFail = 0;   // 能出声就算这颗音色可用
       paused = false;
       light(u.el);
       label();
     };
     utt.onend = function () {
+      clearTimeout(guard);
       if (stopped) return;
       say(i + 1);
     };
     // 用户点暂停/停止会抛 interrupted，别当成错误去跳段
     utt.onerror = function (e) {
+      clearTimeout(guard);
       var why = (e && e.error) || '';
-      if (why === 'interrupted' || why === 'canceled' || stopped) return;
+      if (stopped || why === 'interrupted' || why === 'canceled') return;
+      // 中文连挂 3 段就别再往下试了——后面每段都会以同样方式失败，
+      // 表现成「静音跑完全篇、只有英文出声」，读者只会以为是内容没中文。
+      if (u.lang === 'zh' && ++zhFail >= 3) { fail(ZH_SHORT); return; }
       say(i + 1);
     };
+    // 安卓部分机型语言不支持时「不出声也不报错」，整条链会卡在第一段。
+    // 12 秒连 onstart 都没有，按没读成处理。
+    guard = setTimeout(function () {
+      if (stopped || started || cursor !== i) return;
+      if (u.lang === 'zh' && ++zhFail >= 3) { fail(ZH_SHORT); return; }
+      say(i + 1);
+    }, 12000);
     keepAlive = utt;
     synth.speak(utt);
     label();
@@ -245,6 +300,8 @@
     synth.cancel();
     stopped = false;
     paused = false;
+    notice = '';
+    zhFail = 0;
     queue = [];
     for (var i = 0; i < units.length; i++) {
       if (enOnly && units[i].lang !== 'en') continue;
@@ -271,6 +328,17 @@
   mainBtn.setAttribute('data-idle', '朗读全文');
   enBtn.hidden = !hasEn;
   stopBtn.hidden = true;
+
+  // 音色列表里一个中文都没有时，先在小字里提醒一句（安卓 Chrome 的
+  // getVoices() 可能晚到，所以延迟再查一次）。不拦着用户点，只是别让人白等。
+  var note = document.querySelector('.read-note');
+  function warnMissing() {
+    if (!note || !zhMissing() || note.classList.contains('warn')) return;
+    note.textContent = ZH_SHORT + ZH_STEPS;
+    note.classList.add('warn');
+  }
+  warnMissing();
+  setTimeout(warnMissing, 1500);
 
   mainBtn.addEventListener('click', function () {
     if (!speaking && !paused) { start(false); return; }

@@ -768,8 +768,10 @@ img { max-width: 100%; }
 .read-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .read-status {
   font-size: 12.5px;
+  line-height: 1.55;
   color: var(--ink-faint);
   font-variant-numeric: tabular-nums;
+  min-width: 0;
 }
 .read-note {
   margin: 0 0 20px;
@@ -777,6 +779,8 @@ img { max-width: 100%; }
   line-height: 1.6;
   color: var(--ink-faint);
 }
+/* 设备缺中文语音时把说明换成提醒色（--brand-ink 5.2:1，达 AA） */
+.read-note.warn { color: var(--brand-ink); }
 /* 正在读的那一段。用 outline 不用背景：正文块自带内联 background，
    类选择器的背景色压不过它（12-05 试过）。 */
 .article-body .reading {
