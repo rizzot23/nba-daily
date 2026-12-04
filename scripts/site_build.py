@@ -268,7 +268,8 @@ def ld_article(a: dict, base: str) -> str:
 
 def page(title: str, active: str, content: str, prefix: str = "",
          description: str = "", back_home: bool = True,
-         url: str = "", ld: str = "", og_type: str = "website") -> str:
+         url: str = "", ld: str = "", og_type: str = "website",
+         script: str = "") -> str:
     """统一外壳：品牌头 + 导航 + 内容 + 页脚。
 
     back_home=False 时不在页脚上方输出底部按钮——正文页会自己把按钮
@@ -324,6 +325,7 @@ def page(title: str, active: str, content: str, prefix: str = "",
   <span><b>球不落</b> ｜ 每天一份 NBA 战报，只写场上发生的事 ｜ <a href="{prefix}subscribe.html">RSS 订阅</a></span>
   <span>基于公开赛事资料撰写，与 NBA、NCAA 及任何转播平台无关联。</span>
 </div></footer>
+{script}
 </body>
 </html>
 """
@@ -1058,6 +1060,20 @@ def write_article_page(out: Path, arts: list[dict], i: int) -> None:
                             beijing_label(a["date_label"], a["date"]))
     else:
         meta_label = a["date_label"]
+    # 朗读（2026-12-05）：先用浏览器自带语音，只在英语、文摘的**最新两期**上挂，
+    # 别全站铺——按钮多了烦人，而且老页面是复制过来的，结构不保证一致。
+    # 哪天要换成预生成音频，只换 read.js 里的音源，这一层不用动。
+    read_bar, read_script = "", ""
+    if a["kind"] in ("english", "digest") and i < 2:
+        read_bar = """
+      <div class="read-bar" data-read-bar>
+        <button class="read-btn" type="button" data-read-main>朗读全文</button>
+        <button class="read-btn ghost" type="button" data-read-en hidden>只读英文</button>
+        <button class="read-btn ghost" type="button" data-read-stop hidden>停止</button>
+        <span class="read-status" data-read-status aria-live="polite"></span>
+      </div>
+      <p class="read-note">用设备自带语音朗读，锁屏或切到后台会停。</p>"""
+        read_script = '<script src="../assets/read.js" defer></script>'
     body = f"""<main class="article wrap" id="main" style="--col-color:{c['color']}">
   <div class="article-inner">
     <div class="breadcrumb"><a href="../index.html">首页</a> / <a href="./">{esc(c['name'])}</a> / {esc(a['date'])}</div>
@@ -1065,14 +1081,15 @@ def write_article_page(out: Path, arts: list[dict], i: int) -> None:
       <p class="entry-kicker">{esc(c['full'])}</p>
       <h1>{esc(a['title'])}</h1>
       <p class="meta"><i>{esc(meta_label)}</i> ｜ 球不落{updated_html}</p>
-    </header>
+    </header>{read_bar}
     <article class="article-body">{a['body']}</article>
     <div class="article-foot"><a class="back-home-link" href="../index.html"><span aria-hidden="true">←</span>回到首页</a>{nav_html}</div>
   </div>
 </main>"""
     (out / a["kind"] / f"{a['slug']}.html").write_text(
         page(a["title"], a["kind"], body, "../", a["desc"], back_home=False,
-             url=a["path"], ld=ld_article(a, SITE_BASE), og_type="article"),
+             url=a["path"], ld=ld_article(a, SITE_BASE), og_type="article",
+             script=read_script),
         encoding="utf-8")
 
 
@@ -1282,7 +1299,10 @@ def main() -> int:
                      (BRAND / "avatar-square.png", assets / "avatar.png"),
                      (BRAND / "avatar-square.png", assets / "favicon.png"),
                      (BRAND / "avatar-square.png", assets / "apple-touch-icon.png"),
-                     (SCRIPTS / "site_style.css", assets / "style.css")]:
+                     (SCRIPTS / "site_style.css", assets / "style.css"),
+                     # 正文朗读脚本：只被英语/文摘最新两期引用，但文件要一直在，
+                     # 否则云端重建后老页面 404（12-05 加）
+                     (SCRIPTS / "read.js", assets / "read.js")]:
         if src.exists():
             shutil.copy2(src, dst)
         else:

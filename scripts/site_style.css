@@ -741,6 +741,49 @@ img { max-width: 100%; }
   letter-spacing: .01em;
 }
 .article-head .meta i { font-style: normal; color: var(--col-color); font-weight: 600; }
+
+/* 正文朗读：只有英语 / 文摘最新两期带这排按钮（见 site_build.py）。
+   语音是设备自带的，样式只需要不抢正文的注意力。 */
+.read-bar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin: -4px 0 12px;
+}
+.read-btn {
+  appearance: none;
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 1;
+  padding: 9px 15px;
+  border: 1px solid var(--col-color);
+  border-radius: 2px;
+  background: var(--col-color);
+  color: #fff;
+  cursor: pointer;
+}
+.read-btn.ghost { background: transparent; color: var(--col-color); }
+.read-btn:hover { filter: brightness(1.08); }
+.read-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.read-status {
+  font-size: 12.5px;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+.read-note {
+  margin: 0 0 20px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ink-faint);
+}
+/* 正在读的那一段。用 outline 不用背景：正文块自带内联 background，
+   类选择器的背景色压不过它（12-05 试过）。 */
+.article-body .reading {
+  outline: 2px solid var(--col-color);
+  outline-offset: 5px;
+  border-radius: 2px;
+}
 .article-body {
   background: var(--sheet);
   border: 1px solid var(--line);
