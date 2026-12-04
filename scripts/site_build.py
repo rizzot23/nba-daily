@@ -227,7 +227,8 @@ def list_label(a: dict) -> tuple[str, str]:
             return m.group(1), f"— {m.group(2)[5:]}"
         return lab, ""
     if kind == "english":
-        return beijing_date(a.get("date") or ""), "比赛日"
+        # 「比赛日」三个字去掉：四个栏目日期栏只放日期，看着才齐（12-04 用户要求）
+        return beijing_date(a.get("date") or ""), ""
     # 战报：列表按北京时间（正文页仍写美国时间）
     return beijing_date(a.get("date") or ""), ""
 
@@ -1035,7 +1036,8 @@ def write_article_page(out: Path, arts: list[dict], i: int) -> None:
     if a["kind"] == "report":
         meta_label = a["date_label"]
     elif a["kind"] == "english":
-        meta_label = beijing_label(a["date_label"], a["date"])
+        meta_label = re.sub(r"\s*比赛日\s*$", "",
+                            beijing_label(a["date_label"], a["date"]))
     else:
         meta_label = a["date_label"]
     body = f"""<main class="article wrap" id="main" style="--col-color:{c['color']}">
@@ -1073,8 +1075,8 @@ def write_home(out: Path, groups: dict[str, list[dict]], base: str = "") -> None
         # 一个带时区（12-04 用户指出「时间表述不统一，看起来很怪」）。
         if latest:
             d_main, d_aside = list_label(latest)
-            lab = (f'<span>{esc(" ".join(x for x in (d_main, d_aside) if x))}</span>'
-                   f'{esc(home_title(latest))}')
+            lab = (f'<span class="col-date">{esc(" ".join(x for x in (d_main, d_aside) if x))}</span>'
+                   f'<span class="col-ttl">{esc(home_title(latest))}</span>')
         else:
             lab = "<span>暂无稿件</span>"
         cards.append(f"""<a class="col" style="--col-color:{c['color']}" href="{kind}/index.html">

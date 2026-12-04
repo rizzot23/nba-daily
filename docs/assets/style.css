@@ -288,8 +288,12 @@ img { max-width: 100%; }
   color: var(--col-color);
   font-weight: 600;
   line-height: 1.55;
+  /* 四个栏目的标题长短不一（英语/文摘常占两行，战报/留洋一行），区块高度
+     不齐就会让日期错位（12-04 用户截图）。固定成「日期 + 两行标题」的高度，
+     标题最多两行、超出省略，四张卡的日期就落在同一条线上。 */
+  min-height: 68px;
 }
-.col-latest span {
+.col-latest .col-date {
   display: block;
   color: var(--ink-faint);
   font-family: var(--serif-num);
@@ -297,6 +301,12 @@ img { max-width: 100%; }
   font-weight: 400;
   letter-spacing: .08em;
   margin-bottom: 2px;
+}
+.col-latest .col-ttl {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .recent {
@@ -904,7 +914,7 @@ img { max-width: 100%; }
   .col-no { font-size: 22px; right: 16px; top: 15px; }
   .col h3 { font-size: 19px; margin-bottom: 7px; }
   .col p { font-size: 12.5px; }
-  .col-latest { margin-top: 14px; padding: 11px 0 0 10px; font-size: 12.5px; }
+  .col-latest { margin-top: 14px; padding: 11px 0 0 10px; font-size: 12.5px; min-height: 0; }
 
   .recent { padding-top: 34px; padding-bottom: 52px; }
 
