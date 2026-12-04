@@ -45,6 +45,29 @@ def set_output(key: str, value: str) -> None:
             f.write(f"{key}={value}\n")
 
 
+def complete_day() -> str:
+    """最近一个「全部终场」的比赛日。
+
+    不能直接用 english_auto.pick_game_date：它的门槛是「至少 2 场终场」，
+    白天大多数比赛还在打的时候就会把今天认成目标日 —— 战报会缺一半场次。
+    战报必须整日打完才能出，所以这里按「有比赛且全部 STATUS_FINAL」判。
+    """
+    from datetime import date as _date
+    today = ea.bj_today()
+    for back in range(0, 9):
+        day = (today - timedelta(days=back)).isoformat()
+        try:
+            d = ea.http_json(f"{ea.ESPN}/scoreboard?dates={day.replace('-', '')}", 20)
+        except Exception:
+            continue
+        evs = d.get("events") or []
+        if not evs:
+            continue
+        if all(ea.is_final(e) for e in evs):
+            return day
+    raise RuntimeError("近 9 天没有整日打完的比赛")
+
+
 def published_report_date() -> str:
     try:
         return str(json.loads((ROOT / "docs" / "latest.json").read_text(encoding="utf-8"))
@@ -78,7 +101,7 @@ def main() -> int:
     print(f"看门狗运行：{now:%Y-%m-%d %H:%M}（北京时间）")
 
     try:
-        target = ea.pick_game_date(None)
+        target = complete_day()
     except Exception as e:
         print(f"  扫不到比赛日，跳过：{e}")
         set_output("changed", "false")
