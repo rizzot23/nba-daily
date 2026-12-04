@@ -7,7 +7,12 @@ on:
   schedule:
     # UTC 比北京慢 8 小时：23:30 UTC = 北京次日 07:30。
     # GitHub 的 schedule 是「尽力而为」，实际会晚几分钟到半小时，落在 08:00 前后。
-    - cron: "30 23 * * *"
+    # 12-04 这一天整档迟到 12 小时（19:38 才跑），所以 12-05 加两档兜底：
+    # 判重是「北京日期已有稿就跳过」（espn_digest.py main() 里比对 JSON 的 date），
+    # 多跑几次出过就秒退，不会重复出稿，也不会多调一次模型。
+    - cron: "30 23 * * *"     # 北京 07:30（主档）
+    - cron: "30 0 * * *"      # 北京 08:30（兜底）
+    - cron: "40 1 * * *"      # 北京 09:40（兜底）
   workflow_dispatch:            # 手动补跑；今天已出过会自动跳过，要重出用 espn_digest.py --force
 
 # 和战报、留洋共用同一个 concurrency group：三个 workflow 不会同时改 docs/ 撞 push。
