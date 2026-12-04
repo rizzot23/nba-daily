@@ -2794,12 +2794,7 @@ def render_tomorrow(info):
     if info.get("status") == "play":
         n = int(info.get("total") or 0)
         listed = len(picks) + len(info.get("watch") or [])
-        if info.get("postseason"):
-            team = f"{n} 场季后赛"
-            prefix = ""
-        else:
-            team = f"全联盟 {n} 场"
-            prefix = ""
+        team = f"{n} 场季后赛" if info.get("postseason") else f"全联盟 {n} 场"
         # 只有一场/两场时，「上述是值得关注场次」会显得端着一副挑过的样子；
         # 全部场次都列出来了就直说。
         tail = (f"{team}，全在上面了" if n and listed >= n
