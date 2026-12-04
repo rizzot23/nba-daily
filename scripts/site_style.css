@@ -424,6 +424,70 @@ img { max-width: 100%; }
   padding-bottom: 1px;
 }
 
+/* ---------- 战报栏目页顶上：下一个比赛日重点比赛 ----------
+   内容取自当期战报末尾的「明日焦点」，只是措辞换成了「当天」。
+   一张浅卡片，左侧一道栏目色，压在列表上方，不抢列表的注意力。 */
+.next-up {
+  margin: 24px 0 4px;
+  padding: 17px 20px 15px;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--col-color);
+  border-radius: 2px;
+}
+.next-kicker {
+  margin: 0 0 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  color: var(--col-color);
+}
+.next-main {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+}
+.next-main .at,
+.next-pair .at {
+  color: var(--ink-faint);
+  font-weight: 400;
+  padding: 0 5px;
+}
+.next-time {
+  font-family: var(--serif-num);
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--ink-faint);
+  margin-left: 9px;
+  letter-spacing: .02em;
+}
+.next-facts {
+  margin: 5px 0 0;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  line-height: 1.7;
+}
+.next-more {
+  margin: 10px 0 0;
+  padding-top: 9px;
+  border-top: 1px dashed var(--line);
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.next-more b {
+  font-weight: 600;
+  color: var(--ink-faint);
+  margin-right: 12px;
+}
+.next-pair { display: inline-block; margin-right: 18px; white-space: nowrap; }
+.next-foot {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+
 /* ---------- 词库（英语栏目索引页） ---------- */
 .words-tools { padding-top: 22px; }
 .words-label {
@@ -870,6 +934,10 @@ img { max-width: 100%; }
   .archive-head { padding-bottom: 18px; }
   .archive-head h1 { font-size: 27px; margin-bottom: 8px; }
   .archive-head p { font-size: 13px; }
+
+  .next-up { padding: 14px 15px 13px; }
+  .next-main { font-size: 17px; }
+  .next-pair { margin-right: 14px; }
 
   .pager { padding-top: 20px; }
   .back-home { padding-top: 30px; padding-bottom: 4px; }

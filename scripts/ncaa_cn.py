@@ -761,7 +761,7 @@ def render(games: list[dict], start: date, end: date, ap_label: str,
            roster: list[dict], missing: list[dict], cfg: dict) -> str:
     sm = build_summary(games, roster, missing)
     out = [
-        f"# 中国球员留洋 · {start.year} 年 {start.month} 月 {start.day} 日 — {end.month} 月 {end.day} 日",
+        f"# 中国球员留洋周报 · {start.year} 年 {start.month} 月 {start.day} 日 — {end.month} 月 {end.day} 日",
         "",
         "> 球不落 ｜ 加粗的一方是球员所在球队，格式为「客队 比分 : 比分 主队」。",
         "",
@@ -1104,7 +1104,7 @@ def render_html(games: list[dict], start: date, end: date, ap_label: str,
     body = "\n".join(parts)
     return ("<!DOCTYPE html>\n<html lang=\"zh-CN\"><head><meta charset=\"utf-8\">"
             "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
-            "<title>中国球员留洋</title></head>"
+            "<title>中国球员留洋周报</title></head>"
             "<body style=\"margin:0;padding:0;background:#ffffff;\">\n" + body + "\n</body></html>\n")
 
 

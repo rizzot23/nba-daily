@@ -180,10 +180,15 @@ def beijing_date(us_date: str) -> str:
 
 
 def beijing_label(label: str, us_date: str) -> str:
-    """卡片上那行日期：中文「11 月 30 日比赛日」/ 区间都要换成北京时间。"""
+    """把「美国比赛日」的日期标签换成北京时间。
+
+    全站只用北京时间，标不标时区都是北京时间，所以不再追加「（北京时间）」
+    —— 四个栏目各写各的，读者看到「12 月 4 日」就够了。唯一保留美国时间的
+    地方是战报正文页（那里比分和比赛日一一对应，换算反而对不上）。
+    """
     s = str(label or "")
     if "—" in s:
-        # 留洋区间：2026-11-23 — 2026-11-29 → 两端各 +1 天
+        # 区间：2026-11-23 — 2026-11-29 → 两端各 +1 天
         s = re.sub(r"(\d{4})-(\d{2})-(\d{2})",
                    lambda m: beijing_date(m.group(0)), s)
     else:
@@ -197,30 +202,34 @@ def beijing_label(label: str, us_date: str) -> str:
                 s = s[:m.start()] + f"{y2} 年 {int(mo2)} 月 {int(dy2)} 日" + s[m.end():]
         elif re.match(r"^\d{4}-\d{2}-\d{2}", s):
             s = beijing_date(s[:10]) + s[10:]
-    s = s.replace("美国时间", "北京时间")
-    if "北京时间" not in s:
-        s += "（北京时间）"
-    return s
+    # 历史页/旧稿里可能还挂着时区说明，全站都不写这四个字，直接抹掉
+    s = re.sub(r"（(?:北京时间|美国时间)）", "", s)
+    return s.strip()
 
 
-def split_label(label: str) -> tuple[str, str]:
-    """把日期标签拆成「主行 + 小字副行」。
+def list_label(a: dict) -> tuple[str, str]:
+    """列表页左侧的日期：全站统一北京时间、统一 YYYY-MM-DD（副行只放补充说明）。
 
-    列表左侧只有 132px 一列，整串塞一行会在奇怪的地方断开：
-    「2026-12-01（美国时间）」断成「美国时 / 间」，
-    「2026 年 12 月 1 日比赛日」断成「比 / 赛日」。
+    之前四个栏目各写各的——战报「2026-12-03（美国时间）」、英语「2026 年 12 月
+    3 日比赛日」、留洋「2026-11-23 — 11-29」，一行里三种写法，看着很乱。
+    日期列只有 132px，中文全写会断行，所以主行一律用数字日期。
     """
-    s = str(label or "").strip()
-    m = re.match(r"^(.*?)（(.+?)）$", s)
-    if m:
-        return m.group(1).strip(), f"（{m.group(2).strip()}）"
-    m = re.match(r"^(.*?\d\s*日)\s*(比赛日)$", s)
-    if m:
-        return m.group(1).strip(), m.group(2)
-    m = re.match(r"^(\d{4}-\d\d-\d\d)\s*[—–-]\s*(\d{4}-\d\d-\d\d)$", s)
-    if m:
-        return m.group(1), f"— {m.group(2)}"
-    return s, ""
+    kind = a.get("kind")
+    if kind == "digest":
+        # 文摘的 date 本来就是北京出稿日，不再 +1
+        return str(a.get("date") or ""), ""
+    if kind == "ncaa":
+        lab = str(a.get("date_label") or "")
+        m = re.match(r"(\d{4}-\d{2}-\d{2})\s*[—–-]\s*(\d{4}-\d{2}-\d{2})", lab)
+        if m:
+            # 比赛周本身是美国当地周一—周日，换算成北京时间会跨成周二—周一，
+            # 和正文里「11 月 23 日 · 周一」对不上，所以区间原样保留，只去时区字样
+            return m.group(1), f"— {m.group(2)[5:]}"
+        return lab, ""
+    if kind == "english":
+        return beijing_date(a.get("date") or ""), "比赛日"
+    # 战报：列表按北京时间（正文页仍写美国时间）
+    return beijing_date(a.get("date") or ""), ""
 
 
 def ld_website(base: str) -> str:
@@ -355,6 +364,24 @@ def list_title(a: dict) -> str:
     return esc(a["title"]) + tail
 
 
+def home_title(a: dict) -> str:
+    """首页卡片 / 最近更新里的标题。
+
+    留洋的标题自带「· 2026 年 11 月 23 日 — 11 月 29 日」，左边日期栏已经写了
+    区间，再重复一遍会把卡片撑到四行，所以首页只留「中国球员留洋周报」。
+    """
+    t = str(a.get("title") or "")
+    if a.get("kind") == "ncaa":
+        return re.sub(r"\s*·\s*\d{4}\s*年.*$", "", t).strip() or t
+    return t
+
+
+def home_list_title(a: dict) -> str:
+    if a.get("kind") == "ncaa":
+        return esc(home_title(a))
+    return list_title(a)
+
+
 def scan_report_history() -> list[dict]:
     """扫描 docs/report/ 里已生成的战报页，作为历史归档。
 
@@ -428,13 +455,13 @@ def collect_report(offline: bool) -> list[dict]:
     if not data or not doc:
         print("  ! 战报未取到（latest.json / report.html 都不在），只用历史页")
         history.sort(key=lambda a: a["date"], reverse=True)
-        return history
+        return history[:REPORT_KEEP]
     try:
         d = json.loads(data)
     except Exception:
         print("  ! latest.json 解析失败，只用历史页")
         history.sort(key=lambda a: a["date"], reverse=True)
-        return history
+        return history[:REPORT_KEEP]
     date = str(d.get("game_date") or "")
     title = d.get("headline") or (f"{date} NBA 战报" if date else "NBA 战报")
     desc = d.get("lead") or ""
@@ -455,10 +482,15 @@ def collect_report(offline: bool) -> list[dict]:
     latest = article("report", date or "latest", title, date, f"{date}（美国时间）",
                      desc, body_of(doc), charts, updated=updated,
                      games=int(d.get("total_games") or 0) or report_games(doc))
+    # 战报栏目页顶上要放「下一个比赛日重点比赛」，数据直接用当期战报的明日焦点，
+    # 措辞在渲染时从「明天」改成「当天」。挂在最新一期上，归档页取得到。
+    latest["tomorrow"] = d.get("tomorrow")
     # 同日期以最新一期为准（覆盖历史页里那份的标题/摘要），其余历史页保留
     merged = {a["date"]: a for a in history}
     merged[latest["date"]] = latest
-    return sorted(merged.values(), key=lambda a: a["date"], reverse=True)
+    # 战报只留最近 20 期：更早的比分价值不大，有价值的在另外三个栏目。
+    # 注意只影响列表与 RSS，磁盘上/线上旧页不删（公众号旧链接还能打开）。
+    return sorted(merged.values(), key=lambda a: a["date"], reverse=True)[:REPORT_KEEP]
 
 
 def collect_english() -> list[dict]:
@@ -780,7 +812,10 @@ def collect_ncaa() -> list[dict]:
         seen.add(slug)
         md = hf.with_suffix(".md")
         md_text = md.read_text(encoding="utf-8") if md.exists() else ""
-        title = first_line_md(md_text) or "中国球员留洋"
+        title = first_line_md(md_text) or "中国球员留洋周报"
+        # 「周报」两个字时有时无：11-23 那期是手改的标题，脚本生成的是不带
+        # 周报的。统一成「中国球员留洋周报 · …」，列表、标题、正文保持一致。
+        title = re.sub(r"^中国球员留洋(?:周报)?", "中国球员留洋周报", title)
         # 标题里的年份用全角中文，列表里 shortened，正文页仍用原标题
         dm = re.search(r"\*\*中国球员合计\s*(.+?)\*\*", md_text)
         desc = dm.group(1).strip() if dm else ""
@@ -791,6 +826,15 @@ def collect_ncaa() -> list[dict]:
 
 
 PAGE_SIZE = 20     # 归档每页条数，超过就自动分页（p2.html、p3.html…）
+# 各栏目每页条数：战报只留最近 20 期，正好一页放完；另三个栏目要长期留着，
+# 10 期一页更好翻（12-04：之前全站都是 20，英语到 9 期还看不出分页）。
+PAGE_SIZE_BY_KIND = {"report": 20, "english": 10, "digest": 10, "ncaa": 10}
+REPORT_KEEP = 20   # 战报只保留最近 20 期，更早的不再进归档列表
+
+
+def page_size(kind: str) -> int:
+    return PAGE_SIZE_BY_KIND.get(kind, PAGE_SIZE)
+
 
 
 def retitle(p: Path, url: str = "", a: dict | None = None) -> None:
@@ -880,28 +924,70 @@ def pager_html(page_no: int, total: int) -> str:
     return f'<nav class="pager">{"".join(parts)}</nav>'
 
 
+def tomorrow_block(info: dict | None) -> str:
+    """战报栏目页顶上的「下一个比赛日重点比赛」。
+
+    内容就是当期战报末尾的「明日焦点」，只是这份列表是给第二天的人看的，
+    所以措辞从「明天」改成「当天」。目的：点进战报栏目时，除了翻旧稿，
+    还能顺手知道今天有什么球。
+    """
+    if not info:
+        return ""
+    pick = info.get("pick") or {}
+    if not pick:
+        return ""
+    day = re.sub(r"(\d+)\s*月\s*(\d+)\s*日", r"\1 月 \2 日",
+                 str(pick.get("bj_date") or "").strip())
+    head = f"{day}重点比赛" if day else "重点比赛"
+    facts = "；".join(str(x) for x in (pick.get("facts") or []))
+    time_txt = str(pick.get("bj_time") or "").strip()
+    watch = info.get("watch") or []
+    more = ""
+    if watch:
+        rows = "".join(
+            f'<span class="next-pair">{esc(str(w.get("away") or ""))} '
+            f'<span class="at">@</span> {esc(str(w.get("home") or ""))}'
+            f'<span class="next-time">{esc(str(w.get("bj_time") or ""))}</span></span>'
+            for w in watch)
+        more = f'<p class="next-more"><b>另外这几场</b>{rows}</p>'
+    if info.get("status") == "idle":
+        foot = "当天全联盟休战，上述是下一个比赛日"
+    else:
+        foot = f'当天全联盟 {int(info.get("total") or 0)} 场，上述是值得关注场次'
+    return f"""<section class="next-up" aria-label="下一比赛日重点比赛">
+  <p class="next-kicker">{esc(head)}</p>
+  <p class="next-main">{esc(str(pick.get("away") or ""))} <span class="at">@</span> {esc(str(pick.get("home") or ""))}<span class="next-time">{esc(time_txt)}</span></p>
+  {f'<p class="next-facts">{esc(facts)}</p>' if facts else ''}
+  {more}
+  <p class="next-foot">{esc(foot)}</p>
+</section>"""
+
+
 def write_archive(out: Path, kind: str, arts: list[dict]) -> None:
     c = COL[kind]
     extra = {
-        "report": "按比赛日倒序，每期单独存档。",
+        "report": f"按比赛日倒序，每期单独存档，只留最近 {REPORT_KEEP} 期。",
         "english": "按比赛日倒序，期号越大越新。",
-        "digest": "北京时间每天上午更新，只摘原文，不做全文翻译。",
-        "ncaa": "北京时间每周三、周六更新。",
+        "digest": "每天上午更新，只摘原文，不做全文翻译。",
+        "ncaa": "每周三、周六更新。",
     }[kind]
-    total = max(1, (len(arts) + PAGE_SIZE - 1) // PAGE_SIZE)
+    size = page_size(kind)
+    total = max(1, (len(arts) + size - 1) // size)
+    next_info = next((a.get("tomorrow") for a in arts if a.get("tomorrow")), None)
     for page_no in range(1, total + 1):
-        chunk = arts[(page_no - 1) * PAGE_SIZE: page_no * PAGE_SIZE]
+        chunk = arts[(page_no - 1) * size: page_no * size]
         rows = []
         for a in chunk:
             d_sub = list_desc(a)
             sub = f'<span class="sub">{esc(d_sub)}</span>' if d_sub else ""
-            d_main, d_aside = split_label(a["date_label"])
+            d_main, d_aside = list_label(a)
             d_html = esc(d_main) + (f"<i>{esc(d_aside)}</i>" if d_aside else "")
             rows.append(
                 f'<li><a href="{esc(a["slug"])}.html">'
                 f'<span class="date">{d_html}</span>'
                 f'<span class="ttl">{list_title(a)}{sub}</span>'
                 f'<span class="arrow" aria-hidden="true">→</span></a></li>')
+        lead = tomorrow_block(next_info) if (kind == "report" and page_no == 1) else ""
         body = f"""<main class="archive wrap" id="main" style="--col-color:{c['color']}">
   <div class="archive-head">
     <p class="archive-kicker">COLUMN / {kind.upper()}</p>
@@ -909,6 +995,7 @@ def write_archive(out: Path, kind: str, arts: list[dict]) -> None:
     <p>{esc(c['desc'])} {esc(extra)}</p>
     {'<a class="archive-link" href="words.html">全部词条索引 →</a>' if kind == 'english' else ''}
   </div>
+  {lead}
   <ul class="entry-list">{''.join(rows) if rows else '<li class="empty">暂无稿件。</li>'}</ul>
   {pager_html(page_no, total)}
 </main>"""
@@ -940,15 +1027,24 @@ def write_article_page(out: Path, arts: list[dict], i: int) -> None:
         nav_html += (f'<a class="next" href="{esc(next_a["slug"])}.html">'
                      f'更早一期：{esc(next_a["title"])} →</a>')
     nav_html += "</nav>"
-    updated_html = (f" ｜ 本文更新北京时间 {esc(a['updated'])}"
+    updated_html = (f" ｜ 本文更新 {esc(a['updated'])}"
                     if a.get("updated") else "")
+    # 正文页日期：战报照旧写「（美国时间）」——比分和比赛日一一对应，换算了反而
+    # 和正文里的「今日」对不上；英语是按美国比赛日出的稿，换算成北京时间；
+    # 文摘的 date 本来就是北京出稿日、留洋是比赛周区间，两者都原样用。
+    if a["kind"] == "report":
+        meta_label = a["date_label"]
+    elif a["kind"] == "english":
+        meta_label = beijing_label(a["date_label"], a["date"])
+    else:
+        meta_label = a["date_label"]
     body = f"""<main class="article wrap" id="main" style="--col-color:{c['color']}">
   <div class="article-inner">
     <div class="breadcrumb"><a href="../index.html">首页</a> / <a href="./">{esc(c['name'])}</a> / {esc(a['date'])}</div>
     <header class="article-head">
       <p class="entry-kicker">{esc(c['full'])}</p>
       <h1>{esc(a['title'])}</h1>
-      <p class="meta"><i>{esc(a['date_label'])}</i> ｜ 球不落{updated_html}</p>
+      <p class="meta"><i>{esc(meta_label)}</i> ｜ 球不落{updated_html}</p>
     </header>
     <article class="article-body">{a['body']}</article>
     <div class="article-foot"><a class="back-home-link" href="../index.html"><span aria-hidden="true">←</span>回到首页</a>{nav_html}</div>
@@ -973,13 +1069,12 @@ def write_home(out: Path, groups: dict[str, list[dict]], base: str = "") -> None
         c = COL[kind]
         arts = groups[kind]
         latest = arts[0] if arts else None
-        # 文摘的 date 就是北京出稿日，不能再按「美国比赛日 → 次日」加一天；
-        # 战报/英语/留洋存的是美国当地日期，才需要换算。
-        if latest and kind == "digest":
-            lab = f'<span>{esc(latest["date_label"])}</span>{esc(latest["title"])}'
-        elif latest:
-            lab = (f'<span>{esc(beijing_label(latest["date_label"], latest["date"]))}</span>'
-                   f'{esc(latest["title"])}')
+        # 卡片上的日期：四个栏目都用北京时间、都写成 YYYY-MM-DD，别一个中文
+        # 一个带时区（12-04 用户指出「时间表述不统一，看起来很怪」）。
+        if latest:
+            d_main, d_aside = list_label(latest)
+            lab = (f'<span>{esc(" ".join(x for x in (d_main, d_aside) if x))}</span>'
+                   f'{esc(home_title(latest))}')
         else:
             lab = "<span>暂无稿件</span>"
         cards.append(f"""<a class="col" style="--col-color:{c['color']}" href="{kind}/index.html">
@@ -1002,10 +1097,10 @@ def write_home(out: Path, groups: dict[str, list[dict]], base: str = "") -> None
         recent.append(
             f'<li><a href="{a["url"]}">'
             f'<span class="meta">'
-            f'<span class="date">{esc(a["date"] if kind == "digest" else beijing_date(a["date"]))}</span>'
+            f'<span class="date">{esc(list_label(a)[0])}</span>'
             f'<span class="tag" style="color:{c["color"]}">{esc(c["short"])}</span>'
             f'</span>'
-            f'<span class="ttl">{list_title(a)}</span>'
+            f'<span class="ttl">{home_list_title(a)}</span>'
             f'<span class="arrow" aria-hidden="true">→</span></a></li>')
     body = f"""<main id="main">
   <section class="hero wrap">
@@ -1020,7 +1115,7 @@ def write_home(out: Path, groups: dict[str, list[dict]], base: str = "") -> None
     <div class="columns">{''.join(cards)}</div>
   </section>
   <section class="recent wrap">
-    <div class="section-head"><h2>最近更新</h2><span>LATEST · 北京时间</span></div>
+    <div class="section-head"><h2>最近更新</h2><span>LATEST</span></div>
     <ul class="entry-list">{''.join(recent) if recent else '<li class="empty">暂无稿件。</li>'}</ul>
   </section>
 </main>"""
