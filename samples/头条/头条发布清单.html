@@ -1,0 +1,94 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>头条号发布清单 · 一球不落</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f8;color:#1f2329;
+font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:24px;margin:0 0 8px}.sub{color:#6b7280;font-size:14px;margin:0 0 22px}
+.warn{background:#fffbeb;border:1px solid #fcd34d;color:#92400e;padding:14px 16px;
+border-radius:8px;font-size:14px;line-height:1.8;margin:0 0 22px}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:18px 20px;margin:0 0 16px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.num{width:26px;height:26px;border-radius:50%;background:#c2410c;color:#fff;
+display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+h2{font-size:17px;margin:0;flex:1}.pill{font-size:12px;padding:3px 9px;border-radius:20px}
+.rec{background:#fef3c7;color:#92400e}.opt{background:#f3f4f6;color:#6b7280}
+.titles-text{font-size:15px;line-height:1.9}.titles-text ul{margin:0;padding-left:22px}
+.btn{border:1px solid #c2410c;background:#fff;color:#c2410c;border-radius:6px;
+padding:5px 12px;font-size:13px;cursor:pointer}dl{display:grid;grid-template-columns:56px 1fr;
+gap:6px 10px;font-size:13px;margin:10px 0}dt{color:#6b7280}dd{margin:0;line-height:1.7}
+code{background:#f3f4f6;padding:1px 5px;border-radius:4px}a{color:#1d4ed8}
+.hint{font-size:13px;color:#6b7280;margin:10px 0 0;line-height:1.7}
+.foot{font-size:13px;color:#6b7280;line-height:1.9;margin-top:24px}
+</style></head><body><div class="wrap">
+<h1>头条号发布清单 · 一球不落</h1>
+<p class="sub">素材生成于 2026-11-25 23:50 ｜ 战报比赛日 2026-11-24 ｜ 全部文件在 <code>samples/头条/</code></p>
+<div class="warn"><b>先看这三条：</b><br>
+1. 既定定位是<b>只发今日主打那一场深读</b>；同一套战报搬过去会被头条判「批量同质化 / 模板化」降权，其余三篇发不发自己拿主意。<br>
+2. 头条不给个人号发文接口，<b>只能打开 <code>mp.toutiao.com</code> 手动粘贴发布</b>；脚本不碰你的账号。<br>
+3. 每篇都要勾<b>「含有 AI 生成内容」</b>；图片必须后台上传，头条不认外链。<br>
+4. 今日主打是<b>写作卡不是成品</b>，正文得你自己写；原样粘骨架会踩模板化红线。</div>
+
+        <section class="card">
+          <div class="row"><span class="num">1</span><h2>今日主打 · 2026-11-24</h2>
+            <span class="pill rec">推荐 · 按既定定位</span></div>
+          <div class="titles-text"><li>活塞 104-86 魔术，活塞赢 18 分</li><li>活塞 18 分击败魔术</li><li>赢 18 分，这场值得单开一篇</li></div>
+          <p><button class="btn" onclick="copyIt(this)">复制标题</button></p>
+          <dl>
+            <dt>标签</dt><dd>#NBA #篮球 #活塞 #魔术</dd>
+            <dt>封面</dt><dd><code>samples\头条\封面-2026-11-24.png</code>（本地文件，后台手动上传）</dd>
+            <dt>正文</dt><dd><a href="今日主打-2026-11-24.html" target="_blank">今日主打-2026-11-24.html</a>
+              · <a href="今日主打-2026-11-24.md" target="_blank">.md 复核</a></dd>
+            <dt>摘要</dt><dd>活塞 104-86 魔术 · 单场深读</dd>
+          </dl>
+          <p class="hint">feature.md 是写作卡：开场可改改就用，四段骨架自己写满 800–1200 字。</p>
+        </section>
+        <section class="card">
+          <div class="row"><span class="num">2</span><h2>完整战报 · 2026-11-24</h2>
+            <span class="pill opt">可选 · 自己拿主意</span></div>
+          <div class="titles-text"><li>活塞 104-86 魔术：赢 18 分</li><li>活塞 104-86 魔术，赢下 18 分靠的是这一节</li></div>
+          <p><button class="btn" onclick="copyIt(this)">复制标题</button></p>
+          <dl>
+            <dt>标签</dt><dd>#NBA #NBA战报 #篮球 #活塞 #魔术</dd>
+            <dt>封面</dt><dd><code>samples\头条\封面-2026-11-24.png</code>（本地文件，后台手动上传）</dd>
+            <dt>正文</dt><dd><a href="战报-2026-11-24.html" target="_blank">战报-2026-11-24.html</a>
+              · <a href="战报-2026-11-24.md" target="_blank">.md 复核</a></dd>
+            <dt>摘要</dt><dd>今天 3 场，最胶着的是活塞 104-86 魔术：交替领先 6 次。</dd>
+          </dl>
+          <p class="hint">正文已换成网页版排版；走势图是外链，头条可能不收，需在编辑器里手动上传本地图。按既定定位仍不建议整篇搬。</p>
+        </section>
+        <section class="card">
+          <div class="row"><span class="num">3</span><h2>每日篮球英语 · 第 006 期（头条首次发布）</h2>
+            <span class="pill opt">可选 · 自己拿主意</span></div>
+          <div class="titles-text"><li>每日篮球英语开栏：今天比赛里捡个 clinch</li><li>提前锁定晋级，赛后稿用 clinch</li><li>clinch 什么意思？11 月 24 日那场球讲透了</li></div>
+          <p><button class="btn" onclick="copyIt(this)">复制标题</button></p>
+          <dl>
+            <dt>标签</dt><dd>#NBA #英语学习 #体育英语 #clinch</dd>
+            <dt>封面</dt><dd><code>brand/covers/02-每日英语-800x800.png</code>（本地文件，后台手动上传）</dd>
+            <dt>正文</dt><dd><a href="每日英语-006.html" target="_blank">每日英语-006.html</a>
+              · <a href="每日英语-006.md" target="_blank">.md 复核</a></dd>
+            <dt>摘要</dt><dd>课本里是「攥紧、敲定」，球场上是「还没打完就已经稳了」。</dd>
+          </dl>
+          <p class="hint">头条首次发布：标题已换开篇口吻，正文开头有栏目说明（自写中文）。</p>
+        </section>
+        <section class="card">
+          <div class="row"><span class="num">4</span><h2>中国球员留洋追踪 · 2026-11-16</h2>
+            <span class="pill opt">可选 · 自己拿主意</span></div>
+          <div class="titles-text"><li>中国球员留洋周报：19 人 · 23 场比赛</li><li>本周 23 场比赛，中国球员谁最亮眼</li></div>
+          <p><button class="btn" onclick="copyIt(this)">复制标题</button></p>
+          <dl>
+            <dt>标签</dt><dd>#中国篮球 #留洋 #NCAA</dd>
+            <dt>封面</dt><dd><code>brand/covers/03-中国球员留洋-800x800.png</code>（本地文件，后台手动上传）</dd>
+            <dt>正文</dt><dd><a href="中国球员留洋-2026-11-16.html" target="_blank">中国球员留洋-2026-11-16.html</a>
+              · <a href="中国球员留洋-2026-11-16.md" target="_blank">.md 复核</a><br><a href="中国球员留洋-2026-11-16-纯文本版.html" target="_blank">纯文本版（最保守）</a><br><a href="中国球员留洋-2026-11-16-纯文本版.txt" target="_blank">纯文本 .txt</a></dd>
+            <dt>摘要</dt><dd>按固定名单全员列出，按场次汇总。</dd>
+          </dl>
+          <p class="hint">区间取美国上周一—上周日，别写成赛季场均；页面不放内部口径。主版用 ▍◆【】｜ 做层次，颜色 / 边框被头条洗掉属正常；更保守可用纯文本版。</p>
+        </section>
+<p class="foot">发布顺序建议：每天只发第 1 篇。②③ 是本地栏目稿，头条规定「垂直度」，
+三类混一个号算法不知道推给谁，真要发也建议分日、改写法。<br>
+操作：点「复制标题」→ 打开对应 .html 全选复制 → 粘进头条编辑器 → 上传封面 → 勾 AI 声明 → 填标签 → 发布。<br>
+修改标题候选或封面路径，直接编辑同目录的 <code>.md</code> 发布卡。</p>
+</div><script>function copyIt(btn){var t=btn.parentNode.querySelector('.titles-text').innerText.trim();
+if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(function(){btn.textContent='已复制';setTimeout(function(){btn.textContent='复制'},1200)});}
+else{var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');document.body.removeChild(a);btn.textContent='已复制';setTimeout(function(){btn.textContent='复制'},1200);}}</script></body></html>

@@ -23,5 +23,5 @@ brand/fonts/*.otf
 /产品方案.html
 /公众号运营方案.html
 
-# 静态站产物：由 Cloudflare 构建，不进仓库
-site/
+# 改版备份：本机留底用，和 docs/ 内容重复，不往仓库里塞
+backup/

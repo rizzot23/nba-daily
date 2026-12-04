@@ -454,8 +454,36 @@ python scripts/check_names.py --all      # 连替补一起查
 3. 扫描 `samples/中国球员留洋-样例.html` 与 `samples/archive/` 的历史期，按期生成 `site/ncaa/<区间>.html`；
 4. 生成首页、三个栏目归档页、统一样式 `assets/style.css` 和 RSS `feed.xml`；
 5. 按战报正文**实际引用**去拉走势图到 `site/charts/`（本地 `docs/charts/` 常是几周前的旧图，不能直接复制整个目录）。
+6. 扫描 `samples/每日英语-*.json` 生成词库索引 `english/words.html`（下面单说）。
 
 首页三张栏目卡各自通向归档页；正文页沿用稿件原本的全内联排版，只在外层加面包屑和上 / 下期导航。颜色口径：皮棕 + 墨色 + 暖白，栏目色只做标签和细线，写在项目根 `.impeccable.md`。
+
+**词库页 `english/words.html`（2026-12-02 加）**：导航第五项「词库」。数据只读每期 `每日英语-NNN.json` 的 `word` / `meaning` / `title` / `date`，不解析正文，所以改稿不会让索引错位。按期号倒序列出全部词条，附一个原生 JS 的搜索框和首字母筛选（有词的字母才出按钮），点词条回原期。这张表同时是**「30 天不重复」的查重表**。新增一期英语稿后重建就会自动多一行，不用手工维护；页数上限只受词条数影响。
+
+**ESPN 文摘 `/digest/`（2026-12-03 加，第四个栏目）**：每天上午自动出一期，从 ESPN 的 NBA 报道里选一篇，摘 1–3 段英文原文，配自写的中文解读。**形态是「摘段 + 评论」，不是全文翻译**——这是能不能算「适当引用」的分界线，也是这个栏目唯一必须守住的线。
+
+- 抓取：`site.api.espn.com/.../nba/news` 取列表（跳过 `premium` 付费文和赛程预告），`now.core.api.espn.com/v1/sports/news/{id}` 取全文；榜单类（mock draft / trade tracker / trade grades / buzz / 盘口）直接否掉，摘一段接不上前后文。
+- 生成：`scripts/espn_digest.py` 调 DeepSeek 选段 + 写解读，`scripts/digest_layout.py` 排版成 md / html（紫色，第四套栏目色）。
+- **硬校验（不过就整期不发）**：英文逐字命中原文（归一化引号与空白后比对）、每段 ≥25 词、累计不超过 `min(180 词, 原文 18%)`、中文标题不许照抄原文标题、关键表达必须在该段英文里。
+- 词数预算按原文长度算：全文 1000 词可摘 180 词，400 词的赛后短稿只能摘 75 词（一段），低于 70 词直接跳过这篇。
+- 出稿节奏：`.github/workflows/espn-digest.yml`，`cron: "30 23 * * *"` = **北京 07:30**（GitHub 定时会晚几分钟到半小时）；与战报、留洋共用 `concurrency: daily-report`。同一天已出过稿会自动跳过，重出用 `--force`。
+- **需要一个 DeepSeek Key**：仓库 Secret `DEEPSEEK_API_KEY`（或用本机 `.workbuddy/deepseek.key`）。没有 Key 时脚本只跑得到 `--dry-run`。
+- 导航因此从「首页/战报/英语/词库/留洋」改成「首页/战报/英语/文摘/留洋」：**手机端五行已经排满，不再加第 6 项**；词库仍在英语归档页顶部的「全部词条索引 →」进入。
+- 首页 hero 与栏目区同步改为「四个栏目」，`.columns` 宽屏一行四个、平板两列、手机一列。
+
+**订阅说明页 `subscribe.html`（2026-12-02 加）**：`feed.xml` 一直存在但页面上没有入口，而主做网站、没有推送渠道时 RSS 就是唯一的「订阅按钮」。做法是**单独一页**写清地址、阅读器清单、添加方法、会收到什么 / 不会有什么，页脚 `RSS 订阅` 指过去；首页不再放订阅卡片（塞在列表下面又挤又丑，观感不协调）。地址框带「复制地址」按钮（`navigator.clipboard`，失败回退到选中文本 + `execCommand`），复制结果用 `aria-live` 反馈。
+
+**导航与外壳只有一处来源**：`NAV` + `nav_html()` 是全站唯一渲染导航的地方，任何页面都从它取。历史页（只复制不重写）由 `retitle()` 在**外壳层**做幂等补齐：整段 `<nav>` 重写成同一份五项（保留原 `class="on"` 对应的栏目）、补 `skip` 跳转、给 `<main>` 补 `id="main"`、页脚补订阅入口、样式表补版本号。正文一个字不动。这样不会出现「这页 4 项、那页 5 项」。**首页那一项固定输出 `index.html` / `../index.html`，不能拼出空 `href=""`**——空值在浏览器里等于「当前地址」，在 `subscribe.html` 这类根目录页上点了只是刷新自己，看起来像没反应（12-03 用户反馈）。
+
+**链接体检 `scripts/link_check.py`（2026-12-03 加）**：`python scripts/link_check.py` 从首页爬完全部站内页面，把 `<a href>` / `<img src>` / `<link>` / `<script src>` 去重后逐个请求，几秒出结果；`--local` 改为按本地 `docs/` 的文件是否存在判断（不联网，改完先自测用）。首跑抓出 2026-11-07 那期 14 张走势图线上 404——`site_push.py` 当年不推 `charts/`，那期图从来没上去过。补推用 `site_push.py --charts-missing`：**只上传云端不存在的图，已有的一律不覆盖**（本机 `docs/charts` 可能是旧图，无条件推会把线上新战报的图换回旧版本）。
+
+**样式表带指纹**：`assets/style.css?v=<sha1 前 8 位>`，哈希取自 `scripts/site_style.css` 内容（`CSS_VER`）。GitHub Pages 的 CSS 带 10 分钟缓存，不加版本号时改完样式自己回站上看到的还是旧的（12-02 踩过：词库页在读者那儿是一串无样式列表）。
+
+**无障碍口径（2026-12-02 定）**：`--ink-faint: #6f6a74`（纸色上 5.0:1）、`--brand-ink: #8e5f36`（5.2:1，按钮底也用这个，白字才够）——原来的 `#8f8891`（3.27:1）和 `#a8a1aa`（2.39:1）都不达 AA，已删。全站 `:focus-visible` 有 2px 焦点框；搜索框因为 `outline:none` 改成 `box-shadow` 焦点环；`.skip` 跳转链接 Tab 第一下出现；导航 `aria-label="主导航"` + 当前项 `aria-current="page"`；筛选按钮 `aria-pressed`；装饰箭头 `aria-hidden="true"`。
+
+**归档会越攒越多，所以分页**：每页 20 条（`sort 后切片`，见 `PAGE_SIZE`）。第 1 页是 `report/index.html`，第 k 页是 `report/pk.html`，页底有「上一页 / 页码 / 下一页」分页条；条目少于 20 条时不显示分页条。篇数变少时自动清掉多余的 `pk.html`，不留孤页。所有内页（归档页、正文页）末尾统一有一个「← 回到首页」按钮，首页自己不加。
+
+**战报历史不会被覆盖**：战报每期是独立文件 `docs/report/<比赛日>.html`，生成器只写当天那份。归档列表由 `scan_report_history()` 扫描 `docs/report/` 下所有 `YYYY-MM-DD.html` 得到，历史页只**复制不重写**（正文没载入内存，重写会变空页）。新一期只新增文件、不改旧文件，历史永久保留。
 
 ### 全自动发布：GitHub Pages 直接托管 main /docs（2026-12-02 定案，替代 Cloudflare 方案）
 
@@ -466,7 +494,7 @@ python scripts/check_names.py --all      # 连替补一起查
 - `scripts/site_build.py` 支持 `--out docs`，按 `site.config.json` 的 `base_url` 自动写 `docs/CNAME`；
 - `daily-report.yml` 在战报生成后加一步 `python scripts/site_build.py --offline --out docs`，把站点随战报一起 push；
 - 关键点：GitHub 限制「用 `GITHUB_TOKEN` 推送的提交不触发 Pages 构建」，所以 workflow 末尾显式调 `POST /repos/{owner}/{repo}/pages/builds` 请求一次构建（已加 `pages: write` 权限）；
-- Pages 自定义域在 GitHub 侧已设为 `20120122.xyz`（状态 building；证书签发后 `https://` 才生效）。
+- Pages 自定义域在 GitHub 侧已设为 `20120122.xyz`，HTTPS 证书 2026-12-02 已签发并开启强制跳转（见本节末「证书不签发时怎么救」）。
 
 **你要在 Spaceship 做一次 DNS 配置**（顶点域 + www）：
 1. 删掉 Spaceship 自带的默认 DNS 记录（若有）；
@@ -476,6 +504,19 @@ python scripts/check_names.py --all      # 连替补一起查
 4. 可选 AAAA（IPv6）：`2606:50c0:8000::153` 等四条，不加也能访问。
 
 DNS 生效通常几分钟到几小时。验证：命令行 `nslookup 20120122.xyz` 应返回上面 4 个 IP 之一。GitHub 检测到 DNS 指向正确后会自动签发 HTTPS 证书。
+
+**证书不签发时怎么救（2026-12-02 实战）**：如果 `https://20120122.xyz` 打不开、或浏览器报的是 `*.github.io` 的证书，说明证书卡住了。按 GitHub 官方排障口径「删掉自定义域再存回去」，本机跑两条命令即可（凭据走 git 登录，不落盘）：
+
+```bat
+python scripts/pages_https.py --drop      :: 删自定义域（cname 置空）
+python scripts/pages_https.py --restore   :: 存回来，触发重新验证与签发
+python scripts/pages_https.py             :: 只看状态（cname / 证书 / 是否强制 https）
+```
+
+- 不带参只读；`--drop` 后域名短暂失效，站点仍可用 `rizzot23.github.io/nba-daily` 访问，几分钟内不会影响已发内容；
+- API 的 body 只带 `build_type` + `source` + `cname`。**别在同一次调用里塞 `https_enforced`**，会返回 404（踩过）；
+- 域名存回后 1 分钟内证书通常变 `approved`，边缘节点随即换成 `CN=20120122.xyz`；要 http 全跳 https，再单独 `PUT` 一次 `https_enforced: true`。
+- DNS 记录保持不动（A 记录 + www CNAME 本来就对），不要删仓库里的 `docs/CNAME`。
 
 **两条更新路径**：
 - 战报：Actions 生成 → 自动重建站点到 `docs/` → push → 显式请求 Pages 构建（全自动，本机不用管）；
