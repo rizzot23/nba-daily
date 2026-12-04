@@ -10,6 +10,31 @@
   "source_byline": "Ben Golliver",
   "source_date": "2026-12-04",
   "source_id": "50678964",
+  "title_note": {
+    "read": "克莱超越雷·阿伦升到历史第三；标题没明说超的是三分命中数，靠冒号后的副题补出人物与排名，前半句是事实、后半句是故事。",
+    "points": [
+      {
+        "text": "passes",
+        "kind": "词义",
+        "note": "字面「超过」，体育标题惯用现在时动词，短促有力，比 surpass 更口语、更有画面感。"
+      },
+      {
+        "text": "The sharpshooter's journey",
+        "kind": "词义",
+        "note": "sharpshooter 指精准射手，比 shooter 更强调准度；journey 把数据里程碑包装成成长叙事。"
+      },
+      {
+        "text": "No. 3 all time",
+        "kind": "搭配",
+        "note": "all time 后置修饰，省去 in history；No. 3 用缩写压缩字数，是榜单类标题的固定写法。"
+      },
+      {
+        "text": "passes Ray Allen",
+        "kind": "语法",
+        "note": "passes 后面直接跟人名，不加“the record of”；冒号一转，从事实进故事，标题就有了两层。"
+      }
+    ]
+  },
   "pairs": [
     {
       "en": "With his second 3-pointer against the Washington Wizards on Thursday, Miami Heat forward Klay Thompson moved past Ray Allen to claim the third spot on the NBA's all-time list. Golden State Warriors guard Stephen Curry and Cleveland Cavaliers guard James Harden are the only players with more 3-pointers than Thompson, who climbed the charts thanks to his elite efficiency, remarkable consistency and impressive perseverance after suffering back-to-back season-ending injuries in 2019 and 2020.",

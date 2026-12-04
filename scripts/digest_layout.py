@@ -94,6 +94,16 @@ def render_md(d: dict) -> str:
         f"> 摘要：{d['summary']}",
         f"> 原文：{d['source_title']}（{d['source_byline']}，{d['source_date']}）{d['source_url']}",
         "",
+    ]
+    tn = d.get("title_note") or {}
+    if tn.get("points"):
+        out += ["### 标题解析", ""]
+        if tn.get("read"):
+            out += [tn["read"], ""]
+        out += [f"- **{pt['text']}**（{pt.get('kind') or '词义'}）：{pt['note']}"
+                for pt in tn["points"]]
+        out += [""]
+    out += [
         "## 为什么挑这篇",
         "",
         d["why"],
@@ -142,6 +152,31 @@ def render_html(d: dict) -> str:
         f'<a href="{esc(d["source_url"])}" style="color:{MAIN};text-decoration:none;'
         f'border-bottom:1px solid {RULE};">{esc(d["source_url"])}</a></div>',
     ]
+
+    # 标题解析：紧贴原文链接下方。ESPN 的标题本身就有一堆可讲的写法（省略冠词和
+    # be 动词、用现在时讲过去、不定式表结果），专开一块讲比塞进摘要里清楚。
+    tn = d.get("title_note") or {}
+    if tn.get("points"):
+        # 每条两行：上行「短语 + 标签」，下行中文解释。挤成一行时短语和解释糊
+        # 在一起（尤其 The sharpshooter\'s journey 这种长词），读起来像流水账。
+        rows = "".join(
+            f'<div style="font-size:14px;line-height:1.75;margin:9px 0;">'
+            f'<span style="font-family:{SERIF};color:{DEEP};font-weight:bold;'
+            f'font-size:15px;">{esc(pt["text"])}</span>'
+            f'<span style="display:inline-block;background:{SOFT_2};color:{MAIN};'
+            f'font-size:11px;line-height:1.65;padding:0 6px;border-radius:3px;'
+            f'margin-left:8px;vertical-align:1px;">{esc(pt.get("kind") or "词义")}</span>'
+            f'<div style="color:{MID};margin-top:1px;">{inline_cn(pt["note"])}</div></div>'
+            for pt in tn["points"])
+        read_html = (f'<div style="font-size:14.5px;line-height:1.85;color:{DEEP};'
+                     f'margin:2px 0 5px;">{inline_cn(tn["read"])}</div>'
+                     if tn.get("read") else "")
+        p.append(
+            f'<div style="background:#fbfaff;border:1px solid {LINE};border-radius:4px;'
+            f'padding:12px 14px;margin:12px 0 4px;">'
+            f'<div style="font-size:12px;color:{MAIN};letter-spacing:.1em;font-weight:bold;'
+            f'margin-bottom:6px;">标题解析 · TITLE DECODE</div>'
+            f'{read_html}{rows}</div>')
 
     p += [section("为什么挑这篇"),
           f'<div style="font-size:16px;line-height:1.9;margin:8px 0;">{inline_cn(d["why"])}</div>']

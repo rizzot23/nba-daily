@@ -201,7 +201,10 @@ SYSTEM_PROMPT = """你是篮球报道的双语编辑，为中文读者做「ESPN
 4. 中文里不要引入原文没有的数字、比分、人名、纪录。原文没写的事就不写。
 5. 标题用中文自拟，不要直译原文标题。
 6. 语气像跟球迷朋友讲一篇文章，不要媒体腔、不要 AI 腔、不要「本文将」。
-7. 只输出 JSON，字段照模板，不多不少，JSON 外面不要任何文字。"""
+7. 每期都要给「标题解析」title_note：拆 ESPN 标题怎么写出来的，1–4 个语言点。
+   只讲标题里**真实出现**的词或结构（每条的 text 必须能在标题里逐字找到），
+   讲的是写法——省略了什么、用的是什么时态、哪个词用得妙，不是把标题翻一遍。
+8. 只输出 JSON，字段照模板，不多不少，JSON 外面不要任何文字。"""
 
 
 def build_prompt(no: int, meta: dict, st: dict) -> str:
@@ -237,6 +240,16 @@ def build_prompt(no: int, meta: dict, st: dict) -> str:
   "source_byline": "{st['byline']}",
   "source_date": "{st['published']}",
   "source_id": "{meta.get('id','')}",
+  "title_note": {{
+    "read": "这个标题怎么读（≤80 字）：一句话交代「谁 + 做了什么 + 结果」，再说它省略了什么、时态为何用现在时",
+    "points": [
+      {{
+        "text": "标题里的一个词或短语（逐字，2-30 字符，必须出现在标题里）",
+        "kind": "词义",
+        "note": "中文说明，≤60 字：字面、语境、为什么这么用（kind 只能是 词义/搭配/语法/语气）"
+      }}
+    ]
+  }},
   "pairs": [
     {{
       "en": "从上面段落里逐字复制的英文（2-4 句，45-90 词）",
@@ -326,6 +339,31 @@ def validate(d: dict, st: dict) -> None:
           f"{len(pairs)} 段逐字命中、关键表达都在段内")
 
 
+def check_title_note(d: dict) -> None:
+    """「标题解析」的软校验：给了就查严，没给只警告。
+
+    每条语言点的 text 必须能在原文标题里逐字找到——这一条是防编造的命门，
+    模型很容易顺手讲一个「标题里其实没有」的说法。read 可以为空（只出词点）。
+    """
+    tn = d.get("title_note")
+    if not isinstance(tn, dict) or not (tn.get("points") or []):
+        print("  ! 本期没给 title_note，页面不渲染「标题解析」")
+        return
+    pts = tn.get("points")
+    if not isinstance(pts, list) or len(pts) > 4:
+        raise RuntimeError(f"标题解析最多 4 个语言点，现在是 {len(pts)}")
+    src = norm(d.get("source_title") or "").lower()
+    for i, p in enumerate(pts, 1):
+        t = norm(str(p.get("text") or "")).strip()
+        if not t:
+            raise RuntimeError(f"标题解析第 {i} 条没有 text")
+        if t.lower() not in src:
+            raise RuntimeError(f"标题解析第 {i} 条的「{t}」不在原文标题里")
+        if not str(p.get("note") or "").strip():
+            raise RuntimeError(f"标题解析第 {i} 条缺 note")
+    print(f"  标题解析：{len(pts)} 个语言点，全部命中标题原文")
+
+
 def next_no() -> int:
     nums = [int(m.group(1)) for p in SAMPLES.glob("ESPN文摘-*.json")
             if (m := re.search(r"(\d+)$", p.stem))]
@@ -376,6 +414,7 @@ def main() -> int:
     d["source_url"] = meta.get("url", "")
     d["_source_words"] = st["words"]
     validate(d, st)
+    check_title_note(d)
 
     dst = SAMPLES / f"ESPN文摘-{no:03d}.json"
     dst.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

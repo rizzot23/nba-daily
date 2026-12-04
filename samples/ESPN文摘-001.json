@@ -10,6 +10,31 @@
   "source_byline": "Kris Rhim",
   "source_date": "2026-12-03",
   "source_id": "50672256",
+  "title_note": {
+    "read": "马克西把和戈登的冲突当点火器，球队跟着打出大胜；标题不提赢的是谁、赢多少，用现在时把画面停在眼前，dustup 和 blowout 一头一尾押着音。",
+    "points": [
+      {
+        "text": "uses",
+        "kind": "词义",
+        "note": "字面「使用」，这里把冲突写成可被利用的工具，主语从受害者变成操盘手。"
+      },
+      {
+        "text": "dustup",
+        "kind": "词义",
+        "note": "口语里的小摩擦、推搡，比 fight 轻、比 scuffle 随意，暗示不是大打出手而是点火。"
+      },
+      {
+        "text": "jumpstart",
+        "kind": "词义",
+        "note": "原指给没电的车搭电启动，这里指一次冲突把整场攻势点着，比 start 更有画面。"
+      },
+      {
+        "text": "blowout win",
+        "kind": "搭配",
+        "note": "blowout 是大比分碾压，和前面的 dustup 形成小摩擦换大胜的落差。"
+      }
+    ]
+  },
   "pairs": [
     {
       "en": "PHILADELPHIA -- The ever-smiling Tyrese Maxey is widely considered one of the more affable players in the NBA, but in the first quarter of Wednesday night's game against the Denver Nuggets , the 76ers point guard welcomed confrontation.",

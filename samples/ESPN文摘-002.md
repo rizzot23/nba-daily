@@ -4,6 +4,15 @@
 > 摘要：克莱·汤普森三分命中数超越雷·阿伦，升至历史第三，回顾其高效射手之路。
 > 原文：Klay Thompson passes Ray Allen: The sharpshooter's journey to No. 3 all time（Ben Golliver，2026-12-04）https://www.espn.com/nba/story/_/id/50678964/klay-thompson-3-pointer-list-ray-allen
 
+### 标题解析
+
+克莱超越雷·阿伦升到历史第三；标题没明说超的是三分命中数，靠冒号后的副题补出人物与排名，前半句是事实、后半句是故事。
+
+- **passes**（词义）：字面「超过」，体育标题惯用现在时动词，短促有力，比 surpass 更口语、更有画面感。
+- **The sharpshooter's journey**（词义）：sharpshooter 指精准射手，比 shooter 更强调准度；journey 把数据里程碑包装成成长叙事。
+- **No. 3 all time**（搭配）：all time 后置修饰，省去 in history；No. 3 用缩写压缩字数，是榜单类标题的固定写法。
+- **passes Ray Allen**（语法）：passes 后面直接跟人名，不加“the record of”；冒号一转，从事实进故事，标题就有了两层。
+
 ## 为什么挑这篇
 
 克莱是“无球射手”的极致样本，这篇用数据讲清他为何能在不占球权的情况下爬到历史第三。
