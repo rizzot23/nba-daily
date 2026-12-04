@@ -473,6 +473,12 @@ img { max-width: 100%; }
   margin-left: 9px;
   letter-spacing: .02em;
 }
+/* 重点场次可能不止一场（全美直播 / 杯赛淘汰赛）：第二场起用虚线隔开 */
+.next-pick + .next-pick {
+  margin-top: 12px;
+  padding-top: 11px;
+  border-top: 1px dashed var(--line);
+}
 .next-facts {
   margin: 5px 0 0;
   font-size: 13.5px;

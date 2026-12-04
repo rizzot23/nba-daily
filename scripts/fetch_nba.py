@@ -2057,6 +2057,22 @@ def parse_preview(event):
         except ValueError:
             bj_dt = None
 
+    # 杯赛阶段只从 ESPN 的 notes 里读，别自己猜：小组赛是「NBA Cup - Group Play」，
+    # 淘汰赛是「NBA Cup - Quarterfinals / Semifinals / Championship」。
+    # 之前一律写「小组赛」，12-05 明明是 1/4 决赛，写错了（12-04 用户指出）。
+    notes_txt = " ".join((n.get("headline") or "") for n in (comp.get("notes") or [])).lower()
+    cup = "cup" in notes_txt
+    cup_stage = ""
+    if cup:
+        # 顺序不能换：quarterfinal / semifinal 里都含 final
+        for key, label in (("quarterfinal", "1/4 决赛"),
+                           ("semifinal", "半决赛"),
+                           ("championship", "决赛"),
+                           ("final", "决赛"),
+                           ("group", "小组赛")):
+            if key in notes_txt:
+                cup_stage = label
+                break
     return {
         "id": event.get("id"),
         "away": sides["away"],
@@ -2065,7 +2081,8 @@ def parse_preview(event):
         "bj_dt": bj_dt,
         "postseason": postseason,
         "series": series,
-        "cup": any("cup" in (n.get("headline") or "").lower() for n in (comp.get("notes") or [])),
+        "cup": cup,
+        "cup_stage": cup_stage,
     }
 
 
@@ -2107,15 +2124,16 @@ CORE_TEAMS = {
 }
 
 
-def watch_list(previews, pick, teams, limit=6):
-    """明天这几支流量队的比赛。主推那场之外，其余的也要露面。
+def watch_list(previews, picks, teams, limit=6):
+    """明天这几支流量队的比赛。主推那几场之外，其余的也要露面。
 
     只看队名不看人 —— 哪怕当家球星轮休，球队打了就值得提一句。
     五支点名队排前面，其他有焦点球员的队（比如开拓者）跟在后面。
     """
     out = []
+    skip = {id(pv) for pv in picks}
     for pv in previews:
-        if pv is pick:
+        if id(pv) in skip:
             continue
         if not any(pv[s]["name_en"] in teams for s in ("away", "home")):
             continue
@@ -2132,13 +2150,31 @@ def watch_list(previews, pick, teams, limit=6):
     return out[:limit]
 
 
+def pick_previews(previews, limit=2):
+    """重点场次，可以不止一场（12-04 用户要求）。
+
+    先按 `_score`（pick_preview 里算好的）取最高分那场，再把「联盟也挑了」
+    的场次补进来——判断标准必须是客观的：全美直播、或者杯赛淘汰赛。
+    只靠战绩补，一晚上能补出五六场，重点就不重点了。
+    """
+    ranked = sorted(previews, key=lambda p: p.get("_score", 0), reverse=True)
+    picks = ranked[:1]
+    for pv in ranked[1:]:
+        if len(picks) >= limit:
+            break
+        if pv.get("national") or pv.get("cup_stage") in ("1/4 决赛", "半决赛", "决赛"):
+            picks.append(pv)
+    return picks
+
+
 def preview_facts(pv):
     """推荐理由。每条都必须能从数据里复核，不吹。"""
     facts = []
     if pv["national"]:
         facts.append(f'{pv["national"][0]} 全美直播')
     if pv["cup"]:
-        facts.append("NBA 杯小组赛")
+        # 阶段取自 ESPN 的 notes；万一只有「NBA Cup」没写阶段，就只说杯赛
+        facts.append(f'NBA 杯 {pv["cup_stage"]}' if pv.get("cup_stage") else "NBA 杯")
 
     # 季后赛里常规赛战绩不是读者关心的东西，"6胜1负"这种推荐理由等于没说，
     # 换成系列赛大比分 —— 那才是决定这场有多要紧的数字。
@@ -2205,15 +2241,18 @@ def build_tomorrow(game_date):
         if not previews:
             continue
 
-        pick = pick_preview(previews, stars_by_team)
+        pick = pick_preview(previews, stars_by_team)   # 顺带把每场的 _score 算出来
+        picks = pick_previews(previews)
         info = {
             "date": str(day),
             "date_cn": date_cn(day, with_weekday=True),
             "days_ahead": i,
             "total": len(previews),
             "postseason": any(pv.get("postseason") for pv in previews),
-            "pick": _pick_payload(pick),
-            "watch": watch_list(previews, pick, set(stars_by_team)),
+            # pick 保留单场字段（通知、头条、封面都还在用），picks 是完整重点列表
+            "pick": _pick_payload(picks[0]),
+            "picks": [_pick_payload(p) for p in picks],
+            "watch": watch_list(previews, picks, set(stars_by_team)),
         }
         if i == 1:
             info["status"] = "play"
@@ -2662,7 +2701,7 @@ def render_best_action(g, a):
 
 
 def render_tomorrow(info):
-    """末尾的「明日看什么」。有球就推一场，没球就说清为什么、下回是哪天。"""
+    """末尾的「明日看什么」。有球就推一场或几场，没球就说清为什么、下回是哪天。"""
     if not info:
         return ""
 
@@ -2684,12 +2723,13 @@ def render_tomorrow(info):
             f'</div>' + wrap_close
         )
 
-    pick = info.get("pick") or {}
-    if not pick:
+    # 重点场次可能不止一场（12-04 用户要求）：全美直播、杯赛淘汰赛都值得单独拎出来
+    picks = info.get("picks") or ([info["pick"]] if info.get("pick") else [])
+    if not picks:
         return ""
 
     # 焦点场次（休战时的「下一个比赛日」也复用它）
-    def pick_block():
+    def pick_block(pick):
         rec_a, rec_h = record_cn(pick.get("away_record")), record_cn(pick.get("home_record"))
         # 季后赛的常规赛战绩没有参考价值，系列赛比分已经写进 facts 里了
         recs = "" if pick.get("postseason") else " / ".join(x for x in (rec_a, rec_h) if x)
@@ -2698,6 +2738,10 @@ def render_tomorrow(info):
             meta.append(f'北京时间 {pick["bj_date"]} {pick.get("bj_time", "")}'.strip())
         meta.append(f'{pick["home"]}主场')
         facts = "；".join(pick.get("facts") or [])
+        # 推荐理由里已经带了战绩（「两边都赢得多（18胜5负 / 13胜8负）」），
+        # 底下再单列一行「战绩 …」就是原样重复，去重（12-04 两场并排时特别明显）
+        if recs and any(recs in f for f in (pick.get("facts") or [])):
+            recs = ""
         return (
             f'<div style="font-size:16px;font-weight:bold;color:{COLOR_TEXT};line-height:1.5;'
             f'font-family:{FONT};">'
@@ -2713,7 +2757,13 @@ def render_tomorrow(info):
                f'战绩 {esc(recs)}</div>' if recs else "")
         )
 
-    # 流量队的其他场次：主推只有一场，但这几队的比赛读者可能都想看
+    def picks_block():
+        return "".join(
+            f'<div style="margin-top:{0 if i == 0 else 16}px;">{pick_block(p)}</div>'
+            for i, p in enumerate(picks)
+        )
+
+    # 流量队的其他场次：重点场次之外，这几队的比赛读者可能也想看
     def watch_block():
         watch = info.get("watch") or []
         if not watch:
@@ -2727,24 +2777,35 @@ def render_tomorrow(info):
             f'</div>'
             for w in watch
         )
+        # 只剩一场时写「另外这场」；写「另外这几场」会露馅（12-04 用户指出）
+        label = "另外一场" if len(watch) == 1 else "另外这几场"
         return (
             '<div style="margin-top:12px;padding-top:9px;border-top:1px dashed #ededed;">'
             f'<div style="font-size:11px;color:#b0b0b0;letter-spacing:1px;margin-bottom:1px;'
-            f'font-family:{FONT};">另外这几场</div>'
+            f'font-family:{FONT};">{label}</div>'
             f'{rows}</div>'
         )
 
+    def foot(text):
+        return (f'<div style="font-size:11px;color:#c4c4c4;margin-top:8px;'
+                f'font-family:{FONT};">{text}</div>')
+
     # 明天就打
     if info.get("status") == "play":
-        tail = (
-            f"{info['total']} 场季后赛，上述是值得关注场次"
-            if info.get("postseason")
-            else f"全联盟 {info['total']} 场，上述是值得关注场次"
-        )
+        n = int(info.get("total") or 0)
+        listed = len(picks) + len(info.get("watch") or [])
+        if info.get("postseason"):
+            team = f"{n} 场季后赛"
+            prefix = ""
+        else:
+            team = f"全联盟 {n} 场"
+            prefix = ""
+        # 只有一场/两场时，「上述是值得关注场次」会显得端着一副挑过的样子；
+        # 全部场次都列出来了就直说。
+        tail = (f"{team}，全在上面了" if n and listed >= n
+                else f"{team}，上述是值得关注场次")
         return (
-            wrap_open + head + pick_block() + watch_block() +
-            f'<div style="font-size:11px;color:#c4c4c4;margin-top:8px;font-family:{FONT};">'
-            f'明天{tail}</div>'
+            wrap_open + head + picks_block() + watch_block() + foot(f"明天{tail}")
             + wrap_close
         )
 
@@ -2764,11 +2825,10 @@ def render_tomorrow(info):
         f'{explain}</div>'
         f'<div style="font-size:12px;color:#8c8c8c;margin-top:12px;letter-spacing:1px;'
         f'font-family:{FONT};">下一个比赛日 · {esc(info["date_cn"])}</div>'
-        f'<div style="margin-top:6px;">{pick_block()}</div>'
+        f'<div style="margin-top:6px;">{picks_block()}</div>'
         f'{watch_block()}'
-        f'<div style="font-size:11px;color:#c4c4c4;margin-top:8px;font-family:{FONT};">'
-        f'那天{"全联盟 " if not info.get("postseason") else ""}{info["total"]} 场'
-        f'{"季后赛" if info.get("postseason") else ""}</div>'
+        + foot(f'那天{"全联盟 " if not info.get("postseason") else ""}{info["total"]} 场'
+               f'{"季后赛" if info.get("postseason") else ""}')
         + wrap_close
     )
 

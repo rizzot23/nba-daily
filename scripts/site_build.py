@@ -931,17 +931,31 @@ def tomorrow_block(info: dict | None) -> str:
     内容就是当期战报末尾的「明日焦点」，只是这份列表是给第二天的人看的，
     所以措辞从「明天」改成「当天」。目的：点进战报栏目时，除了翻旧稿，
     还能顺手知道今天有什么球。
+
+    重点场次可能不止一场（全美直播、杯赛淘汰赛），所以这里按 picks 列表渲染；
+    「另外这几场」也按实际场次数换词——只有一场时写「另外一场」，
+    一场都没有就整块不写（12-04 用户指出：总共两场还写「另外这几场」不合适）。
     """
     if not info:
         return ""
-    pick = info.get("pick") or {}
-    if not pick:
+    picks = info.get("picks") or ([info["pick"]] if info.get("pick") else [])
+    if not picks:
         return ""
     day = re.sub(r"(\d+)\s*月\s*(\d+)\s*日", r"\1 月 \2 日",
-                 str(pick.get("bj_date") or "").strip())
+                 str(picks[0].get("bj_date") or "").strip())
     head = f"{day}重点比赛" if day else "重点比赛"
-    facts = "；".join(str(x) for x in (pick.get("facts") or []))
-    time_txt = str(pick.get("bj_time") or "").strip()
+
+    def one(pick):
+        facts = "；".join(str(x) for x in (pick.get("facts") or []))
+        time_txt = str(pick.get("bj_time") or "").strip()
+        return (
+            f'<div class="next-pick">'
+            f'<p class="next-main">{esc(str(pick.get("away") or ""))} '
+            f'<span class="at">@</span> {esc(str(pick.get("home") or ""))}'
+            f'<span class="next-time">{esc(time_txt)}</span></p>'
+            + (f'<p class="next-facts">{esc(facts)}</p>' if facts else "")
+            + '</div>')
+
     watch = info.get("watch") or []
     more = ""
     if watch:
@@ -950,15 +964,19 @@ def tomorrow_block(info: dict | None) -> str:
             f'<span class="at">@</span> {esc(str(w.get("home") or ""))}'
             f'<span class="next-time">{esc(str(w.get("bj_time") or ""))}</span></span>'
             for w in watch)
-        more = f'<p class="next-more"><b>另外这几场</b>{rows}</p>'
+        label = "另外一场" if len(watch) == 1 else "另外这几场"
+        more = f'<p class="next-more"><b>{label}</b>{rows}</p>'
+
     if info.get("status") == "idle":
-        foot = "当天全联盟休战，上述是下一个比赛日"
+        foot = "休战那天全联盟没有比赛，上面是下一个比赛日"
     else:
-        foot = f'当天全联盟 {int(info.get("total") or 0)} 场，上述是值得关注场次'
+        n = int(info.get("total") or 0)
+        listed = len(picks) + len(watch)
+        foot = (f"当天全联盟 {n} 场，全在上面了" if n and listed >= n
+                else f"当天全联盟 {n} 场，上述是值得关注场次")
     return f"""<section class="next-up" aria-label="下一比赛日重点比赛">
   <p class="next-kicker">{esc(head)}</p>
-  <p class="next-main">{esc(str(pick.get("away") or ""))} <span class="at">@</span> {esc(str(pick.get("home") or ""))}<span class="next-time">{esc(time_txt)}</span></p>
-  {f'<p class="next-facts">{esc(facts)}</p>' if facts else ''}
+  {"".join(one(p) for p in picks)}
   {more}
   <p class="next-foot">{esc(foot)}</p>
 </section>"""
