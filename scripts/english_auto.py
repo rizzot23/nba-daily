@@ -46,6 +46,15 @@ API_URL = "https://api.deepseek.com/chat/completions"
 # 优先用新名 deepseek-v4-flash，失败再退回旧名，免得哪天旧名被彻底关掉就哑了。
 MODELS = ["deepseek-v4-flash", "deepseek-chat"]
 ESPN = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba"
+# 队名中英对照：文摘的中文标题/解读里常写「热火」「奇才」，只拿英文昵称对撞会漏
+try:
+    TEAMS_ZH = json.loads((ROOT / "scripts" / "teams_zh.json").read_text(encoding="utf-8"))
+except Exception:
+    TEAMS_ZH = {}
+try:
+    PLAYERS_ZH = json.loads((ROOT / "scripts" / "players_zh.json").read_text(encoding="utf-8"))
+except Exception:
+    PLAYERS_ZH = {}
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace", line_buffering=True)
@@ -124,13 +133,17 @@ def collect_material(game_date: str) -> tuple[list[dict], str]:
         if e.get("status", {}).get("type", {}).get("name") != "STATUS_FINAL":
             continue
         comp = (e.get("competitions") or [{}])[0]
-        teams, names = [], []
+        teams, sides = [], []
         for side in comp.get("competitors") or []:
             tm = side.get("team", {}) or {}
             teams.append(f"{tm.get('displayName', '')} {side.get('score', '')}")
-            # 昵称（Nuggets / Lakers）用来和文摘标题对撞，城市名不用：
-            # "Los Angeles" 会把湖人和快船一起误伤
-            names.extend(x for x in (tm.get("name"), tm.get("shortDisplayName")) if x)
+            # 每队留一组别名（英文昵称 + 中文短名），判断「文摘写的是不是这场」
+            # 要两队同时命中才算，单看某一队会把生涯回顾稿误判（里面常顺带提到别人）
+            alias = [x for x in (tm.get("name"), tm.get("shortDisplayName")) if x]
+            cn = TEAMS_ZH.get(tm.get("displayName", ""))
+            if cn:
+                alias.append(cn)
+            sides.append(list(dict.fromkeys(alias)))
         try:
             su = http_json(f"{ESPN}/summary?event={e['id']}", 25)
         except Exception:
@@ -156,7 +169,7 @@ def collect_material(game_date: str) -> tuple[list[dict], str]:
             "description": (art.get("description") or "").strip()[:300],
             "story": story[:1200],
             "source": source,
-            "teams": list(dict.fromkeys(names)),
+            "sides": sides,
         })
     if not out:
         raise RuntimeError(f"{game_date} 没拉到任何赛后稿素材")
@@ -181,16 +194,30 @@ def latest_digest() -> dict:
         return {}
 
 
-def digest_hit(teams: list[str], blob: str) -> str:
+def has_alias(alias: str, text: str) -> bool:
+    if not alias:
+        return False
+    if alias.isascii():
+        return bool(re.search(rf"\b{re.escape(alias)}\b", text))
+    return alias in text              # 热火 / 奇才 这类中文队名直接子串
+
+
+def digest_hit(sides: list[list[str]], blob: str, title: str) -> str:
     """这场球文摘是不是已经写过了。
 
-    文摘 07:30 就出，英语 15:40 才出；两个栏目撞同一场比赛，读者一天
-    会看到两遍同样的比分和人物。只避让**同一场比赛**，不避让球队本身
-    （2026-12-04 用户明确：不用避开战报的焦点球星）。
+    文摘 07:30 就出，英语 15:40 才出；撞同一场比赛，读者一天会看到两遍
+    同样的比分和人物。只避让**同一场比赛**，不避让球队本身。
+
+    判定要两队同时出现才算——生涯回顾稿里常顺带提一句别的队（克莱那篇就
+    提到了骑士、勇士），只看单队会误伤。只有一队出现时，必须出现在标题里。
     """
-    for t in teams:
-        if t and re.search(rf"\b{re.escape(t)}\b", blob):
-            return t
+    matched = [next((a for a in side if has_alias(a, blob)), "") for side in sides]
+    if len(sides) >= 2 and all(matched):
+        return matched[0]
+    for side in sides:
+        for a in side:
+            if has_alias(a, title):
+                return a
     return ""
 
 
@@ -359,6 +386,49 @@ def normalize_quote(s: str) -> str:
     return s.rstrip(".")
 
 
+# 这些字段是英文原文或出处，绝不能被替换（换了原句就校验不过、也不再逐字引用）
+KEEP_EN_KEYS = {"quote", "en", "example", "source_note", "disclaimer",
+                "quote_source", "word", "source_title", "source_url", "source_byline"}
+
+
+def _name_maps() -> tuple[dict, dict]:
+    full, surname = {}, {}
+    for en, zh in PLAYERS_ZH.items():
+        full[en] = zh
+        parts = en.split()
+        if len(parts) >= 2:
+            surname.setdefault(parts[-1], set()).add(zh.split("·")[-1])
+    # 姓氏只在唯一对应时才换（Brown → 布朗），有歧义的留着不动
+    return full, {k: v.pop() for k, v in surname.items() if len(v) == 1}
+
+
+def localize_names(obj):
+    """中文段落里出现的球员英文名换成中文名（Avdija → 阿夫迪亚）。
+
+    模型写中文时爱直接抄素材里的英文名，读者看着别扭；词表里已经有 460 条
+    译名，直接做一次确定性替换，比在 prompt 里叮嘱可靠。
+    """
+    full, surname = _name_maps()
+
+    def fix(text: str) -> str:
+        for en, zh in full.items():
+            text = re.sub(rf"\b{re.escape(en)}\b", zh, text, flags=re.I)
+        for sn, zh in surname.items():
+            text = re.sub(rf"\b{re.escape(sn)}\b", zh, text, flags=re.I)
+        return text
+
+    def walk(o):
+        if isinstance(o, dict):
+            return {k: (v if k in KEEP_EN_KEYS else walk(v)) for k, v in o.items()}
+        if isinstance(o, list):
+            return [walk(x) for x in o]
+        if isinstance(o, str) and re.search(r"[A-Za-z]", o) and re.search(r"[\u4e00-\u9fa5]", o):
+            return fix(o)
+        return o
+
+    return walk(obj)
+
+
 def validate(d: dict, materials: str, words: list[str]) -> None:
     required = ["no", "date", "date_label", "word", "title", "summary",
                 "context_lead", "context_bullets", "context_close", "quote",
@@ -410,8 +480,13 @@ def main() -> None:
     # 和当天早上的文摘错开：同一场球不写两遍
     dg = latest_digest()
     dg_title = str(dg.get("source_title") or "").strip()
-    dg_blob = " ".join(str(dg.get(k) or "") for k in ("source_title", "title", "summary"))
-    hits = [(m, digest_hit(m["teams"], dg_blob)) for m in materials_list]
+    # 标题里常常只有球员名（「Klay Thompson passes Ray Allen」），队名在正文里，
+    # 所以把英文原段和中文解读一起拼进来对撞。
+    dg_pairs = " ".join(f"{x.get('en', '')} {x.get('cn', '')}"
+                        for x in (dg.get("pairs") or []) if isinstance(x, dict))
+    dg_blob = " ".join([str(dg.get(k) or "") for k in ("source_title", "title", "summary")]
+                       + [dg_pairs])
+    hits = [(m, digest_hit(m["sides"], dg_blob, dg_title)) for m in materials_list]
     hits = [(m, t) for m, t in hits if t]
     avoid = ""
     if hits and dg_title:
@@ -446,6 +521,7 @@ def main() -> None:
     print("  调 DeepSeek 写稿…")
     raw = call_deepseek(prompt, key)
     d = parse_json(raw)
+    d = localize_names(d)
     d["no"] = no
     d["date"] = game_date
     d["_words_history"] = words + [f"{no:03d} {d['word']}（{game_date}）"]
