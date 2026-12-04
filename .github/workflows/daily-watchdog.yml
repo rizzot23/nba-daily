@@ -1,0 +1,91 @@
+name: 一球不落 看门狗（补漏）
+
+# 2026-12-04 加的兜底。当天 GitHub 的 schedule 整个丢了一轮：战报十档、英语
+# 一档一次都没触发，只有文摘延迟 12 小时跑了一次，网站一整天没更新战报。
+# schedule 是「尽力而为」，靠不住，所以加这条：每两小时看一眼当天该出的三样
+# 出没出，缺哪样补哪样，补完照常重建站点、回写仓库。
+# 内容全是幂等的（战报看 latest.json、英语/文摘按比赛日判重），跑多了不会重复出稿。
+
+on:
+  schedule:
+    # UTC 比北京慢 8 小时：06–17 点每两小时 = 北京 14:05 / 16:05 / 18:05 /
+    # 20:05 / 22:05 / 次日 00:05。正好覆盖战报、英语的所有档位。
+    - cron: "5 6-17/2 * * *"
+  workflow_dispatch:            # 手动点一次，立刻自检补漏
+
+# 和战报、英语、文摘、留洋共用同一个 concurrency group：
+# 几条 workflow 不会同时改 docs/ 撞 push。
+concurrency:
+  group: daily-report
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TZ: Asia/Shanghai
+      DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 配置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # 补战报时封面图要画中文，补漏才装；装不上也不影响正文（cover.py 会跳过）
+      - name: 装封面依赖
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-wqy-zenhei
+          python -m pip install --quiet --disable-pip-version-check pillow
+
+      - name: 自检并补漏
+        id: watch
+        run: python scripts/watchdog.py
+
+      - name: 回写仓库
+        if: steps.watch.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "nba-report-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add docs/ samples/
+          if git diff --staged --quiet; then
+            echo "无变化，跳过提交"
+            exit 0
+          fi
+          git commit -m "补漏：${{ steps.watch.outputs.summary }}（$(date '+%Y-%m-%d %H:%M')）"
+
+          for i in 1 2 3; do
+            if git push; then
+              echo "推送成功（第 $i 次尝试）"
+              curl -sS -X POST \
+                -H "Authorization: Bearer $GH_TOKEN" \
+                -H "Accept: application/vnd.github+json" \
+                "https://api.github.com/repos/$GITHUB_REPOSITORY/pages/builds" \
+                && echo "  → 已请求 Pages 重建" \
+                || echo "  → Pages 重建请求失败，请到 Pages 页手动 rebuild"
+              exit 0
+            fi
+            echo "第 $i 次推送被拒，拉取远端后重试"
+            if ! git pull --rebase --autostash origin "$GITHUB_REF_NAME"; then
+              echo "变基失败，放弃本次提交（下一档会重新补）"
+              git rebase --abort 2>/dev/null || true
+              exit 1
+            fi
+            sleep 5
+          done
+          echo "连续三次推送失败，请检查仓库权限或分支保护设置"
+          exit 1
