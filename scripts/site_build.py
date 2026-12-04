@@ -46,7 +46,7 @@ SITE_BASE = "https://20120122.xyz"
 
 COL = {
     "report":  {"name": "战报", "short": "战报", "full": "NBA 战报", "color": "#c2410c",
-                "desc": "每天一份 NBA 战报。焦点球星、评级、关键回合和走势图，只写场上发生的事。"},
+                "desc": "每天一份。焦点球星、评级、关键回合和走势图，只写场上发生的事。"},
     "english": {"name": "每日篮球英语", "short": "英语", "full": "每日篮球英语", "color": "#3f70ab",
                 "desc": "从当天的比赛里捡一个用得上的词句。"},
     "ncaa":    {"name": "中国球员留洋追踪", "short": "留洋", "full": "中国球员留洋追踪", "color": "#1f6b58",
@@ -1100,7 +1100,7 @@ def write_home(out: Path, groups: dict[str, list[dict]], base: str = "") -> None
         cards.append(f"""<a class="col" style="--col-color:{c['color']}" href="{kind}/index.html">
   <span class="col-no">0{i}</span>
   <p class="col-kicker" style="color:{c['color']}">COLUMN 0{i}</p>
-  <h3>{esc(c['name'])}</h3>
+  <h3>{esc(c['full'])}</h3>
   <p>{esc(c['desc'])}</p>
   <span class="col-latest">{lab}</span>
 </a>""")
@@ -1126,7 +1126,7 @@ def write_home(out: Path, groups: dict[str, list[dict]], base: str = "") -> None
   <section class="hero wrap">
     <p class="kicker">EVERY BALL COUNTS · 一球不落</p>
     <h1>比赛、英语，<br>以及海外球场上的<em>中国人</em></h1>
-    <p class="dek">四个栏目，各写各的：战报、英语词句、ESPN 原文摘录、中国球员留洋。</p>
+    <p class="dek">四个栏目，各写各的：NBA 战报、英语词句、ESPN 原文摘录、中国球员留洋。</p>
     {domain_html}
     <div class="rule"></div>
   </section>
