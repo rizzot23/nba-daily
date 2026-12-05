@@ -1,0 +1,84 @@
+{
+  "no": 10,
+  "date": "2026-12-04",
+  "date_label": "2026 年 12 月 4 日比赛日",
+  "word": "spoil",
+  "title": "spoil：把别人的好戏搅黄",
+  "summary": "spoil 不只“宠坏”，在球场上更多指“搅局、给别人的好夜晚添堵”。",
+  "context_lead": "12 月 4 日是 NBA Cup 八强战，两场比赛都打到最后时刻才分出胜负。老鹰靠第四节一波流翻盘 76 人，马刺则在客场扛住独行侠的反扑。两场比赛里都有人打出个人里程碑，可最终赢球的都不是他们。",
+  "context_bullets": [
+    "老鹰 107-98 击败 76 人：Wiggins 全场 18 分全部来自第四节，单节 7 投 11 中，还投进两记三分，老鹰在第三节一度落后 13 分后打出 30-8 攻击波。",
+    "詹姆斯 为 76 人拿下赛季新高的 28 分，三分 5 投 7 中，恩比德 24 分并送出上半场 8 次助攻（生涯半场新高），但 76 人缺阵的 杰伦·布朗 因腿筋伤只能在场边看着。",
+    "马刺 129-122 拿下独行侠，文班亚马 40 分、哈珀 31 分追平生涯最高；独行侠这边 弗拉格 38 分，成为历史第二位 20 岁前拿到 2000 分的球员，比肩 LeBron，却吞下三连败。"
+  ],
+  "context_close": "数据够漂亮，胜利却归了对面。这种“白忙一场”的滋味，英文报道里一个动词就够了。",
+  "quote": "Wiggins scores 18 in fourth quarter, spoils LeBron's 28 as Hawks beat 76ers 107-98 in NBA Cup",
+  "quote_source": "AP，Hawks vs 76ers 赛后稿（2026-12-04）",
+  "other_quotes": [
+    {
+      "en": "The 76ers never got closer than three again.",
+      "cn": "76 人此后再也没能把分差追到 3 分以内。老鹰这波势头把对手的反扑彻底搅没了。"
+    },
+    {
+      "en": "after the Mavs had closed to within one",
+      "cn": "独行侠刚追到只差 1 分，马刺随即连中两记三分，把对方的追分势头按了下去。"
+    }
+  ],
+  "meaning": "**spoil + 某人的夜晚、里程碑、比赛** = 搅黄、给别人的好事添堵、让漂亮数据变成白忙。",
+  "contrast_intro": "spoil 在体育报道里有两个常见搭配，都跟“扫兴”有关。",
+  "contrast": [
+    {
+      "usage": "spoil the night / spoil the party",
+      "cn": "搅了别人的夜晚、坏了庆祝气氛",
+      "example": "The young bench unit spoiled the night for the home crowd. 替补阵容把主场球迷的庆祝气氛彻底搅黄了。"
+    },
+    {
+      "usage": "spoil a comeback / spoil a milestone",
+      "cn": "掐灭逆转势头；让里程碑变成空砍",
+      "example": "Two quick 3-pointers spoiled Dallas's comeback. 两记三分直接掐灭了独行侠的逆转势头。"
+    }
+  ],
+  "extra": [
+    "spoil 原义是“宠坏、变质”，所以它带一点“本来挺好，被弄坏了”的味道，和单纯的 beat、defeat 不一样。",
+    "标题里 spoils LeBron's 28 是新闻标题式省略，完整意思是被搅黄的不只是 28 分那晚，还有 LeBron 赛季新高的好心情。"
+  ],
+  "why_title": "为什么不用 ruin 或 overshadow",
+  "why": [
+    "ruin 太重，意味着彻底毁掉；而 Wiggins 只是让那 28 分没能换来胜利，是“扫兴”，不是“毁掉”。",
+    "overshadow 偏“使黯然失色”，主语通常是一场表现压过另一场，这里强调的是“结果被翻盘”的搅局感。",
+    "spoil 在英文体育报道里几乎是固定用法，标题党最爱，一个词就把“空砍”的意思说完了。"
+  ],
+  "examples": [
+    {
+      "tag": "赛场",
+      "en": "Wiggins' fourth-quarter outburst spoiled LeBron's season-high 28-point night.",
+      "cn": "Wiggins 末节爆发，把 LeBron 赛季新高的 28 分之夜搅成了空砍。"
+    },
+    {
+      "tag": "日常",
+      "en": "Don't let one bad call spoil the whole weekend.",
+      "cn": "别因为一次误判就把整个周末的心情搞砸了。"
+    },
+    {
+      "tag": "易混",
+      "en": "The loss spoiled the mood, but it didn't ruin the season.",
+      "cn": "这场输球扫了兴致，但还不至于毁掉整个赛季。"
+    }
+  ],
+  "takeaway": "**spoil 就是“你打你的好数据，我把胜利拿走”**",
+  "closing": "明天见。",
+  "source_note": "原句引自 2026-12-04 ESPN / AP 赛后报道，仅作语言讲解引用，出处已标明；中文讲解、译文与例句均为原创。",
+  "disclaimer": "本文内容基于公开赛事资料独立撰写，与 NBA 及任何转播平台无关联。",
+  "_words_history": [
+    "每日英语-001 hold off（2026-11-07）",
+    "每日英语-002 snap（2026-11-11）",
+    "每日英语-003 shy of（2026-11-13）",
+    "每日英语-004 seal（2026-11-18）",
+    "每日英语-005 squander（2026-11-22）",
+    "每日英语-006 clinch（2026-11-24）",
+    "每日英语-007 for good（2026-12-01）",
+    "每日英语-008 coast to（2026-12-02）",
+    "每日英语-009 tune up（2026-12-03）",
+    "010 spoil（2026-12-04）"
+  ]
+}

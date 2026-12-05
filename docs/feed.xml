@@ -4,7 +4,7 @@
   <link>https://20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Sat, 05 Dec 2026 11:55:55 GMT</lastBuildDate>
+  <lastBuildDate>Sat, 05 Dec 2026 13:33:47 GMT</lastBuildDate>
   <atom:link href="https://20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>NBA 杯决赛地板致敬老球馆</title>
@@ -19,6 +19,13 @@
       <guid isPermaLink="true">https://20120122.xyz/report/2026-12-04.html</guid>
       <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
       <description>今天 2 场，最胶着的是马刺 129-122 独行侠：交替领先 6 次，打平 8 次，直到终场分差都没超过 5 分。</description>
+    </item>
+    <item>
+      <title>spoil：把别人的好戏搅黄</title>
+      <link>https://20120122.xyz/english/010.html</link>
+      <guid isPermaLink="true">https://20120122.xyz/english/010.html</guid>
+      <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
+      <description>spoil 不只“宠坏”，在球场上更多指“搅局、给别人的好夜晚添堵”。</description>
     </item>
     <item>
       <title>克莱三分超雷·阿伦，历史第三</title>
@@ -138,12 +145,5 @@
       <guid isPermaLink="true">https://20120122.xyz/english/003.html</guid>
       <pubDate>Fri, 13 Nov 2026 00:00:00 GMT</pubDate>
       <description>课本里是「害羞」，赛后稿里是「差一点就够到了」——同一个小词，两副面孔。</description>
-    </item>
-    <item>
-      <title>终结连胜不写 end，今天用的是 snap</title>
-      <link>https://20120122.xyz/english/002.html</link>
-      <guid isPermaLink="true">https://20120122.xyz/english/002.html</guid>
-      <pubDate>Wed, 11 Nov 2026 00:00:00 GMT</pubDate>
-      <description>同一场比赛，标题写 end，正文写 snapped——差的是一个画面。</description>
     </item>
 </channel></rss>
