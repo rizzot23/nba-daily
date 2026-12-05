@@ -78,47 +78,67 @@ def bullet(s: str) -> str:
             f'{inline(s)}</div>')
 
 
+def sec(d: dict) -> dict:
+    """各段标题。新闻期用默认；词库期（mode=lexicon）换一套。
+
+    12-05 加：词库期讲的是词本身的来历，没有「当天发生了什么」，也没有从
+    新闻里摘的原句，标题照搬会驴唇不对马嘴，所以让 JSON 自带标题。
+    """
+    if d.get("mode") == "lexicon":
+        return {"origin": d.get("sec_origin", "这个词从哪来"),
+                "quote": d.get("sec_quote", "例句"),
+                "meaning": d.get("sec_meaning", "它到底是什么意思"),
+                "why": d.get("why_title", "")}
+    return {"origin": d.get("sec_origin", "今天发生了什么"),
+            "quote": d.get("sec_quote", "原句"),
+            "meaning": d.get("sec_meaning", "这个词在这里是什么意思"),
+            "why": d.get("why_title", "为什么不用 won 或 beat")}
+
+
 # ---------------------------------------------------------------- Markdown
 
 def render_md(d: dict) -> str:
     no = f"{int(d['no']):03d}"
+    S = sec(d)
     out = [
         f"# 每日篮球英语 {no} · {d['title']}",
         "",
         f"> {d['date_label']} ｜ 一球不落 · 每日篮球英语",
         f"> 摘要：{d['summary']}",
         "",
-        "## 今天发生了什么",
+        "## " + S["origin"],
         "",
         d["context_lead"],
         "",
     ]
     out += [f"- {b}" for b in d["context_bullets"]] + ["", d["context_close"], ""]
     out += [
-        "## 原句",
+        "## " + S["quote"],
         "",
         f"> {d['quote']}",
         f"> —— {d['quote_source']}",
         "",
-        "另外两处是：",
-        "",
     ]
-    out += [f'- "{q["en"]}"（{q["cn"]}）' for q in d["other_quotes"]] + [""]
+    if d.get("other_quotes"):
+        out += ["另外两处是：", ""]
+        out += [f'- "{q["en"]}"（{q["cn"]}）' for q in d["other_quotes"]] + [""]
     out += [
-        "## 这个词在这里是什么意思",
+        "## " + S["meaning"],
         "",
         d["meaning"],
         "",
-        d["contrast_intro"],
-        "",
-        "| 用法 | 意思 | 例子 |",
-        "| --- | --- | --- |",
     ]
-    out += [f'| {c["usage"]} | **{c["cn"]}** | {c["example"]} |' for c in d["contrast"]]
-    out += [""] + [p for p in d["extra"]] + [""]
+    if d.get("contrast_intro"):
+        out += [d["contrast_intro"], ""]
+    if d.get("contrast"):
+        out += ["| 用法 | 意思 | 例子 |", "| --- | --- | --- |"]
+        out += [f'| {c["usage"]} | **{c["cn"]}** | {c["example"]} |' for c in d["contrast"]]
+        out += [""]
+    out += [p for p in d.get("extra") or []] + [""]
     # 001 期讲的是 hold off（替代 won / beat），标题写死了；之后每期换词，
     # 让 JSON 自带 why_title，缺省仍回落到原来的那句，旧稿重排不受影响。
-    out += ["## " + d.get("why_title", "为什么不用 won 或 beat"), ""] + [p for p in d["why"]] + [""]
+    if d.get("why"):
+        out += ["## " + S["why"], ""] + [p for p in d["why"]] + [""]
     out += ["## 配套例句", ""]
     for i, e in enumerate(d["examples"], 1):
         out += [f"{i}. **{e['tag']}**：{e['en']}", f"   {e['cn']}"]
@@ -142,6 +162,7 @@ def render_md(d: dict) -> str:
 
 def render_html(d: dict) -> str:
     no = f"{int(d['no']):03d}"
+    S = sec(d)
     p: list[str] = [
         f'<div style="max-width:680px;margin:0 auto;padding:16px 16px 30px;background:#ffffff;'
         f'font-family:{FONT};color:{INK};font-size:16px;line-height:1.75;">',
@@ -159,27 +180,30 @@ def render_html(d: dict) -> str:
         f'{esc(d["word"])}</span></div>',
     ]
 
-    p += [section("今天发生了什么"), para(d["context_lead"])]
+    p += [section(S["origin"]), para(d["context_lead"])]
     p += [bullet(b) for b in d["context_bullets"]]
     p += [para(d["context_close"])]
 
-    p += [section("原句"),
+    p += [section(S["quote"]),
           f'<div style="background:{SOFT};border-left:4px solid {MAIN};'
           f'padding:12px 16px;margin:10px 0;border-radius:3px;">'
           f'<div style="font-size:17px;line-height:1.9;color:{INK};">{inline(d["quote"])}</div>'
           f'<div style="font-size:12px;color:{DIM};margin-top:8px;">'
-          f'—— {esc(d["quote_source"])}</div></div>',
-          f'<div style="font-size:13px;color:{DIM};margin:12px 0 4px;">另外两处是：</div>']
-    for q in d["other_quotes"]:
-        p.append(
-            f'<div style="font-size:15px;line-height:1.9;margin:3px 0 3px 4px;">'
-            f'<span style="color:{ACCENT};font-weight:bold;margin-right:8px;">·</span>'
-            f'“{inline(q["en"])}”'
-            f'<span style="color:{DIM};font-size:13px;">（{esc(q["cn"])}）</span></div>'
-        )
+          f'—— {esc(d["quote_source"])}</div></div>']
+    if d.get("other_quotes"):
+        p.append(f'<div style="font-size:13px;color:{DIM};margin:12px 0 4px;">另外两处是：</div>')
+        for q in d["other_quotes"]:
+            p.append(
+                f'<div style="font-size:15px;line-height:1.9;margin:3px 0 3px 4px;">'
+                f'<span style="color:{ACCENT};font-weight:bold;margin-right:8px;">·</span>'
+                f'“{inline(q["en"])}”'
+                f'<span style="color:{DIM};font-size:13px;">（{esc(q["cn"])}）</span></div>'
+            )
 
-    p += [section("这个词在这里是什么意思"), para(d["meaning"]), para(d["contrast_intro"])]
-    for c in d["contrast"]:
+    p += [section(S["meaning"]), para(d["meaning"])]
+    if d.get("contrast_intro"):
+        p += [para(d["contrast_intro"])]
+    for c in d.get("contrast") or []:
         p.append(
             f'<div style="background:{SOFT_2};border-left:3px solid {RULE};'
             f'padding:9px 13px;margin:8px 0;border-radius:3px;">'
@@ -189,9 +213,10 @@ def render_html(d: dict) -> str:
             f'<div style="font-size:14px;color:{MID};margin-top:3px;">'
             f'{esc(c["example"])}</div></div>'
         )
-    p += [para(x) for x in d["extra"]]
+    p += [para(x) for x in d.get("extra") or []]
 
-    p += [section(d.get("why_title", "为什么不用 won 或 beat"))] + [para(x) for x in d["why"]]
+    if d.get("why"):
+        p += [section(S["why"])] + [para(x) for x in d["why"]]
 
     p += [section("配套例句")]
     for i, e in enumerate(d["examples"], 1):

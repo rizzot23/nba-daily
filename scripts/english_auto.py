@@ -40,6 +40,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLES = ROOT / "samples"
+LEXICON = ROOT / "scripts" / "lexicon.json"
 KEY_FILE = ROOT / ".workbuddy" / "deepseek.key"
 API_URL = "https://api.deepseek.com/chat/completions"
 # deepseek-chat / deepseek-reasoner 两个旧名 2026-07-24 起弃用（官方公告），
@@ -261,8 +262,111 @@ def done_for(game_date: str) -> bool:
     return False
 
 
-SYSTEM_PROMPT = """你是 NBA 赛后报道的英语讲解编辑，为中文读者写「每日篮球英语」。
-铁律：
+# ---------------------------------------------------------------- 词库（不依赖新闻）
+
+def past_word_set() -> set[str]:
+    """已经讲过的词条集合。词库选题靠它避开重复（和 past_words 同源，只是给集合）。"""
+    s: set[str] = set()
+    for p in sorted(SAMPLES.glob("每日英语-*.json")):
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        w = str(d.get("word") or "").strip().lower()
+        if w:
+            s.add(w)
+    return s
+
+
+def load_lexicon() -> list[dict]:
+    try:
+        return json.loads(LEXICON.read_text(encoding="utf-8")).get("items") or []
+    except Exception as e:
+        print(f"  词库读不出来：{e}")
+        return []
+
+
+def pick_lexicon(done: set[str], no: int = 0) -> dict | None:
+    """按词库顺序取第一条没讲过的。全讲完了就按 day_no 轮回去，
+    宁可重复一轮也绝不跳更（栏目一天一期不能断）。
+
+    12-05 用户定：当天素材不足 2 篇、或新闻稿校验没过时自动退到词库。
+    选题只认「这个词没讲过」，不看新闻，所以休赛日照样能出一期。
+    """
+    items = load_lexicon()
+    if not items:
+        return None
+    for it in items:
+        if str(it.get("word") or "").strip().lower() not in done:
+            return it
+    return items[no % len(items)]
+
+
+def lexicon_entry(no: int, game_date: str, item: dict, words: list[str]) -> dict:
+    """把一条词库条目填成 daily_english.py 认的 schema。
+
+    新闻期的「原句」在这里换成词库自写例句（不引赛事原文），
+    所以 other_quotes / contrast / extra 全空，渲染脚本会跳过这些块。
+    """
+    dt = datetime.strptime(game_date, "%Y-%m-%d")
+    label = f"{dt.year} 年 {dt.month} 月 {dt.day} 日"
+    origin = [str(x) for x in (item.get("origin") or []) if str(x).strip()]
+    ex = [e for e in (item.get("examples") or []) if isinstance(e, dict) and e.get("en")]
+    return {
+        "no": no,
+        "date": game_date,
+        "date_label": f"{label} · 词库",
+        "mode": "lexicon",
+        "word": item["word"],
+        "title": f'{item["word"]}：{item["cn"]}',
+        "summary": item.get("summary", ""),
+        "context_lead": origin[0] if origin else "",
+        "context_bullets": origin[1:],
+        "context_close": item.get("scene", ""),
+        "quote": ex[0]["en"] if ex else "",
+        "quote_source": "词库例句（一球不落自写，非赛事原文）",
+        "other_quotes": [],
+        "meaning": item.get("meaning", ""),
+        "contrast_intro": "",
+        "contrast": [],
+        "extra": [],
+        "why_title": item.get("why_title", ""),
+        "why": [str(item["note"])] if item.get("note") else [],
+        "examples": ex[1:] if len(ex) > 1 else ex,
+        "takeaway": item.get("takeaway", ""),
+        "closing": "下一期换一个词。",
+        "source_note": "词库条目、释义与例句均为原创讲解，不引用赛事原文。",
+        "disclaimer": "本文内容基于公开篮球资料独立撰写，与 NBA 及任何转播平台无关联。",
+        "generated_at": datetime.now(timezone.utc).astimezone(
+            timezone(timedelta(hours=8))).isoformat(timespec="seconds"),
+        "_words_history": words + [f"{no:03d} {item['word']}（{game_date}）"],
+    }
+
+
+def emit_lexicon(game_date: str, reason: str) -> None:
+    """出词库期：写 JSON + 排版，和新闻期走同一个排版脚本。"""
+    print(f"  {reason} → 改用词库")
+    no = next_no()
+    item = pick_lexicon(past_word_set(), no)
+    if not item:
+        print("  词库是空的，本期跳过")
+        set_output("generated", "false")
+        return
+    words = past_words()
+    print(f"  本期期号 {no:03d} ｜ 词库：{item['word']}（{item['cn']}）")
+    d = lexicon_entry(no, game_date, item, words)
+    dst = SAMPLES / f"每日英语-{no:03d}.json"
+    dst.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"[写入] {dst}")
+    subprocess.run([sys.executable, str(ROOT / "scripts" / "daily_english.py"), str(dst)],
+                   cwd=ROOT, check=True)
+    set_output("generated", "true")
+    set_output("no", f"{no:03d}")
+    set_output("word", str(d.get("word", "")))
+    print(f"[完成] 每日篮球英语 {no:03d} 期（词库）已生成")
+
+
+SYSTEM_PROMPT = """你是 NBA 赛后报道的英语讲解编辑，为中文读者写「每日篮球英语」。铁律：
 1. 英文原句（quote）必须逐字出自用户给的当日赛后稿素材，不许改写、不许编造；
    quote_source 写清来源（ESPN / AP + 比赛）。
 2. 中文讲解、译文、例句全部自己写，不许整段翻译英文原句。
@@ -458,6 +562,8 @@ def main() -> None:
     ap.add_argument("--dry-run", action="store_true", help="只拉素材和写 prompt，不调 API")
     ap.add_argument("--no-wait", action="store_true",
                     help="当天没全终场也不等（本机手动跑时用，省时间）")
+    ap.add_argument("--lexicon", action="store_true",
+                    help="强制出词库期（不调模型，跳过新闻素材）")
     args = ap.parse_args()
 
     try:
@@ -476,6 +582,19 @@ def main() -> None:
 
     materials_list, materials = collect_material(game_date)
     print(f"  赛后稿素材 {len(materials_list)} 篇 / {len(materials)} 字符")
+
+    # 12-05 用户定的节奏：新闻优先，素材不够才改讲词库。
+    # 少于 2 篇稿子说明这天没有像样的比赛可讲（休赛日、只有一场且稿子很薄），
+    # 硬写只会变成复述比分；这时候讲一个球场常备词更划算。
+    # 另外「比赛日是前天或更早」也算没新东西：休赛期 pick_game_date 会一直回退
+    # 到上一场，连着几天讲同一场、同一批赛后稿，读者一眼就看出来。
+    back = (bj_today() - datetime.strptime(game_date, "%Y-%m-%d").date()).days
+    if args.lexicon or len(materials_list) < 2 or back > 1:
+        why = ("手动指定词库" if args.lexicon
+               else f"当天赛后稿不足 2 篇" if len(materials_list) < 2
+               else f"最近一场是 {back} 天前，没有新比赛")
+        emit_lexicon(game_date, why)
+        return
 
     # 和当天早上的文摘错开：同一场球不写两遍
     dg = latest_digest()
@@ -529,7 +648,14 @@ def main() -> None:
     d["generated_at"] = datetime.now(timezone.utc).astimezone(
         timezone(timedelta(hours=8))).isoformat(timespec="seconds")
     d["_words_history"] = words + [f"{no:03d} {d['word']}（{game_date}）"]
-    validate(d, materials, words)
+    try:
+        validate(d, materials, words)
+    except RuntimeError as e:
+        # 模型写飞了（原句对不上素材 / 词条撞车）就别硬发，直接改讲词库。
+        # 这样栏目不会因为校验不过而断更，也不会把编造的原句发出去。
+        print(f"  新闻稿校验没过：{e}")
+        emit_lexicon(game_date, "新闻稿校验没过")
+        return
 
     dst = SAMPLES / f"每日英语-{no:03d}.json"
     dst.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
