@@ -69,6 +69,13 @@ try:
     LOGO_VER = hashlib.sha1((BRAND / "wordmark-a.png").read_bytes()).hexdigest()[:8]
 except Exception:
     LOGO_VER = "1"
+# 站点图标同理：12-05 从方形改圆，文件名仍是 favicon.png，
+# 浏览器对 favicon 的缓存特别顽固（有的版本不看 max-age，直接按 URL 记住），
+# 不加指纹读者标签页里会一直挂着旧方块。
+try:
+    ICON_VER = hashlib.sha1((BRAND / "icon-round.png").read_bytes()).hexdigest()[:8]
+except Exception:
+    ICON_VER = "1"
 
 
 def nav_html(active: str, prefix: str) -> str:
@@ -336,7 +343,8 @@ def page(title: str, active: str, content: str, prefix: str = "",
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#faf7f2">
 <link rel="alternate" type="application/rss+xml" title="一球不落" href="{site}/feed.xml">
-<link rel="icon" type="image/png" href="{prefix}assets/favicon.png">
+<link rel="icon" type="image/png" href="{prefix}assets/favicon.png?v={ICON_VER}">
+<link rel="alternate icon" href="{prefix}favicon.ico">
 <link rel="apple-touch-icon" href="{prefix}assets/apple-touch-icon.png">
 <link rel="stylesheet" href="{prefix}assets/style.css?v={CSS_VER}">
 {ld_html}
@@ -928,6 +936,12 @@ def retitle(p: Path, url: str = "", a: dict | None = None) -> None:
     new = re.sub(r'[ \t]*<div class="wrap back-home"[^>]*>\s*<a [^>]*>.*?</a>\s*</div>\s*\n',
                  "", new, flags=re.S)
     new = re.sub(r'assets/wordmark\.png(?!\?v=)', f'assets/wordmark.png?v={LOGO_VER}', new)
+    # 历史页的 favicon 也补上指纹（12-05 图标改圆），顺手补 favicon.ico 备用引用
+    new = re.sub(r'assets/favicon\.png(?!\?v=)', f'assets/favicon.png?v={ICON_VER}', new)
+    if 'rel="alternate icon"' not in new:
+        new = re.sub(r'(<link rel="icon"[^>]*>)',
+                     r'\1\n<link rel="alternate icon" href="' + prefix + 'favicon.ico">',
+                     new, count=1)
     # 顶栏保留「球不落（字标图）+ 一球不落（文字）+ 英文副标」三层，
     # 12-05 中途剥掉过一次，这里把历史页缺的补回来（幂等，只动 brand-mark 段）。
     mb = re.search(r'<a class="brand-mark".*?</a>', new, re.S)
@@ -1361,9 +1375,11 @@ def main() -> int:
     assets.mkdir(parents=True, exist_ok=True)
     # 顶栏字标 12-05 换版：黑字「球不落」+ 末尾悬球（透明底），
     # 旧 wordmark-qiubuluo.png 是三字描边款，留着不删，别再挂回去。
+    # 站点图标 12-05 改圆：标签页用圆形（四角透明），
+    # apple-touch-icon / og:image 仍是方图 —— iOS 自己切圆角，透明区会渲染成黑色。
     for src, dst in [(BRAND / "wordmark-a.png", assets / "wordmark.png"),
                      (BRAND / "avatar-square.png", assets / "avatar.png"),
-                     (BRAND / "avatar-square.png", assets / "favicon.png"),
+                     (BRAND / "icon-round.png", assets / "favicon.png"),
                      (BRAND / "avatar-square.png", assets / "apple-touch-icon.png"),
                      (SCRIPTS / "site_style.css", assets / "style.css"),
                      # 正文朗读脚本：只被英语/文摘最新两期引用，但文件要一直在，
@@ -1387,7 +1403,10 @@ def main() -> int:
             else:
                 print(f"  ! 走势图缺失：{name}")
     # 浏览器直接请求 /favicon.ico 时也要拿到自有图标，别落回域名商默认图标。
-    favicon_src = BRAND / "avatar-square.png"
+    # 12-05 起用真 ICO（16/32/48），之前是把一张 PNG 改名成 .ico 糊过去。
+    favicon_src = BRAND / "favicon.ico"
+    if not favicon_src.exists():
+        favicon_src = BRAND / "avatar-square.png"
     if favicon_src.exists():
         shutil.copy2(favicon_src, out / "favicon.ico")
     (out / ".nojekyll").write_text("", encoding="utf-8")
