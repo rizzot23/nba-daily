@@ -410,6 +410,10 @@ def main() -> int:
     raw = call_deepseek(prompt, get_key())
     d = parse_json(raw)
     d["no"] = no
+    # 12-05 用户定的：首页「最近更新」按真实出稿时间排（site_build.published_at
+    # 优先读这个字段）。补跑的稿子靠它跳回最前。
+    d["generated_at"] = datetime.now(timezone.utc).astimezone(
+        timezone(timedelta(hours=8))).isoformat(timespec="seconds")
     d["source_id"] = meta.get("id", "")
     d["source_url"] = meta.get("url", "")
     d["_source_words"] = st["words"]

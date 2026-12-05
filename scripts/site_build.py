@@ -208,7 +208,15 @@ def published_at(a: dict) -> str:
     不能只按 a["date"] 排——四个栏目的 date 口径不同：战报/英语存的是美国比赛日
     （落到北京要 +1 天），文摘存的是北京出稿日，留洋存的是比赛周区间。混在一起排，
     早上 07:30 出的文摘就会压住下午 14 点才出的战报，看起来像「刚发的排到了后面」。
+
+    12-05 用户定的第二条：**有真实出稿时间（at）就用真实的**。补跑的稿子（晚上
+    21:40 才补出英语 010）必须排在最前，不能还按 15:45 的档期排在 18:00 的留洋
+    后面。at 只有新稿才有（english/digest 的 generated_at、战报的 updated），
+    老稿和历史页照旧回落档期，顺序不会乱跳。
     """
+    at = str(a.get("at") or "").strip()
+    if re.match(r"\d{4}-\d\d-\d\d \d\d:\d\d$", at):
+        return at
     kind = a.get("kind") or ""
     d = str(a.get("date") or "")
     if kind == "ncaa":
@@ -374,12 +382,32 @@ def page(title: str, active: str, content: str, prefix: str = "",
 
 def article(kind: str, slug: str, title: str, date: str, date_label: str,
             desc: str, body: str, charts: set[str] | None = None,
-            updated: str = "", existing: bool = False, games: int = 0) -> dict:
+            updated: str = "", existing: bool = False, games: int = 0,
+            at: str = "") -> dict:
+    """at = 真实出稿时刻（北京 "YYYY-MM-DD HH:MM"）。
+
+    12-05 用户定的：首页「最近更新」按**真实出稿时间**排，不再按栏目的名义档期。
+    补跑的稿子（比如晚上 21:40 才补出来的英语）应该跳到最前，而不是按 15:45
+    的档期排在 18:00 的留洋后面。at 为空（老稿、历史页、留洋）时回落档期。
+    """
     return {"kind": kind, "slug": slug, "title": title, "date": date,
             "date_label": date_label, "desc": desc, "body": body,
             "charts": charts or set(), "updated": updated,
-            "existing": existing, "games": games,
+            "existing": existing, "games": games, "at": at,
             "path": f"{kind}/{slug}.html", "url": f"{kind}/{slug}.html"}
+
+
+def at_of(d: dict) -> str:
+    """把 JSON 里的 generated_at（带 +08:00 的 ISO 串）折成 "YYYY-MM-DD HH:MM"。"""
+    gen = str((d or {}).get("generated_at") or "")
+    if not gen:
+        return ""
+    try:
+        from datetime import datetime as _dt
+        return _dt.fromisoformat(gen).strftime("%Y-%m-%d %H:%M")
+    except Exception:
+        m = re.match(r"(\d{4}-\d\d-\d\d)[T ](\d\d:\d\d)", gen)
+        return f"{m.group(1)} {m.group(2)}" if m else ""
 
 
 def report_games(s: str) -> int:
@@ -525,7 +553,8 @@ def collect_report(offline: bool) -> list[dict]:
     charts = set(re.findall(r"""(?:src|href)=["']charts/([\w.-]+\.png)["']""", doc))
     latest = article("report", date or "latest", title, date, f"{date}（美国时间）",
                      desc, body_of(doc), charts, updated=updated,
-                     games=int(d.get("total_games") or 0) or report_games(doc))
+                     games=int(d.get("total_games") or 0) or report_games(doc),
+                     at=updated)
     # 战报栏目页顶上要放「下一个比赛日重点比赛」，数据直接用当期战报的明日焦点，
     # 措辞在渲染时从「明天」改成「当天」。挂在最新一期上，归档页取得到。
     latest["tomorrow"] = d.get("tomorrow")
@@ -560,7 +589,8 @@ def collect_english() -> list[dict]:
         date = str(d.get("date") or "")
         body = drop_dup_title(body_of(hf.read_text(encoding="utf-8")), title)
         out.append(article("english", no, title, date,
-                           d.get("date_label") or date, desc, body))
+                           d.get("date_label") or date, desc, body,
+                           at=at_of(d)))
     return out
 
 
@@ -588,7 +618,8 @@ def collect_digest() -> list[dict]:
         date = str(d.get("date") or "")
         body = drop_dup_title(body_of(hf.read_text(encoding="utf-8")), title)
         out.append(article("digest", no, title, date,
-                           d.get("date_label") or date, desc, body))
+                           d.get("date_label") or date, desc, body,
+                           at=at_of(d)))
     return out
 
 

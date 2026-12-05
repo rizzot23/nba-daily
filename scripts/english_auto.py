@@ -524,6 +524,10 @@ def main() -> None:
     d = localize_names(d)
     d["no"] = no
     d["date"] = game_date
+    # 12-05 用户定的：首页「最近更新」按真实出稿时间排（site_build.published_at
+    # 优先读这个字段）。云端补跑的稿子就是靠它跳回最前的，别删。
+    d["generated_at"] = datetime.now(timezone.utc).astimezone(
+        timezone(timedelta(hours=8))).isoformat(timespec="seconds")
     d["_words_history"] = words + [f"{no:03d} {d['word']}（{game_date}）"]
     validate(d, materials, words)
 
