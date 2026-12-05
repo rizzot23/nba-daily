@@ -13,6 +13,10 @@
   --line-soft: #f1ebe3;
   --brand: #d9925a;          /* 只用于装饰（细线、圆点），不当文字色 */
   --brand-ink: #8e5f36;      /* 皮棕压深到 5.2:1，正文/链接/按钮底都用它 */
+  /* 大标题用的橙：与 LOGO 皮棕 #d9925a 同色相（26.5°），只压深明度。
+     原色对纸色只有 2.39:1，连大字号 AA(3:1) 都不过；这个值 3.23:1，
+     一眼还是 logo 那个橙，不至于变成褐色。 */
+  --brand-accent: #cb742f;
   --report: #c2410c;
   --english: #3f70ab;
   --ncaa: #1f6b58;
@@ -166,7 +170,9 @@ img { max-width: 100%; }
 }
 .hero h1 em {
   font-style: normal;
-  color: var(--brand-ink);
+  /* 12-05 用户要求「中国人」跟 LOGO 的橙一致；用 --brand-accent 而非 --brand
+     （后者 2.39:1，做大字号也不达标）。 */
+  color: var(--brand-accent);
 }
 .hero .dek {
   /* 640 正好和 h1 第二行等宽：整句一行排完，不会留下「近况。」这种两三字的孤行 */

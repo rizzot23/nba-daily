@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""看门狗：每两小时看一眼「今天该出的三样」出没出，缺哪样补哪样。
+"""看门狗：每两小时看一眼「今天该出的几样」出没出，缺哪样补哪样。
 
 起因（2026-12-04）：GitHub 的 schedule 当天整个丢了 —— 战报十档、英语一档
 一次都没触发，只有文摘延迟 12 小时跑了一次。定时触发是「尽力而为」，靠不住，
@@ -11,6 +11,7 @@
   · 战报：docs/latest.json 的 game_date 是否等于该日
   · 英语：samples/每日英语-*.json 里有没有该日的稿子（北京 15:00 之后才要求）
   · 文摘：samples/ESPN文摘-*.json 里有没有今天的稿子（北京 08:00 之后才要求）
+  · 留洋：周三 / 周六按区间文件名判（周三 18:00、周六 14:00 之后才要求）
 
 用到时才会跑对应脚本，不缺就什么都不做（一次运行十几秒）。
 """
@@ -66,6 +67,19 @@ def complete_day() -> str:
         if all(ea.is_final(e) for e in evs):
             return day
     raise RuntimeError("近 9 天没有整日打完的比赛")
+
+
+def ncaa_range(today):
+    """留洋该出的区间：周三出上一周，周六出本周至今。
+    与 ncaa_auto.target_range 同口径 —— 那边按区间文件名判幂等，
+    文件名对不上就会重复出稿，所以这里必须一字不差地跟着算。"""
+    wd = today.weekday()          # 周一 = 0
+    monday = today - timedelta(days=wd)
+    if wd == 2:                   # 周三 → 上周一至上周日
+        return monday - timedelta(days=7), monday - timedelta(days=1)
+    if wd == 5:                   # 周六 → 本周一至昨天
+        return monday, today - timedelta(days=1)
+    return None
 
 
 def published_report_date() -> str:
@@ -132,8 +146,20 @@ def main() -> int:
         if run([sys.executable, "scripts/espn_digest.py"]):
             did.append("文摘")
 
+    # ④ 留洋：只在周三 / 周六出（12-05 加。12-05 那天周六 14:00 这一档
+    # 整档没投递，之前看门狗只盯战报/英语/文摘，留洋没人兜，白丢一周）
+    rng = ncaa_range(now.date())
+    if rng:
+        start, end = rng
+        arch = SAMPLES / "archive" / f"中国球员留洋-{start.isoformat()}_{end.isoformat()}.md"
+        gate = 18 if now.weekday() == 2 else 14   # 周三 18:00 出稿 / 周六 14:00
+        if now.hour >= gate and not arch.exists():
+            print(f"  → 补留洋 {start} — {end}")
+            if run([sys.executable, "scripts/ncaa_auto.py"]):
+                did.append("留洋")
+
     if not did:
-        print("  三样都在，什么都不用做")
+        print("  该出的都在，什么都不用做")
         set_output("changed", "false")
         return 0
 

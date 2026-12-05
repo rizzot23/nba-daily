@@ -1209,10 +1209,12 @@ def write_home(out: Path, groups: dict[str, list[dict]], base: str = "") -> None
     for a in picked:
         kind = a["kind"]
         c = COL[kind]
+        # 日期一律用「北京出稿日」= 排序键的日期部分。留洋的 list_label 是比赛周区间
+        # （11-30 — 12-04），排在最前却写着 11-30，看着比下面的 12-05 还旧，自相矛盾。
         recent.append(
             f'<li><a href="{a["url"]}">'
             f'<span class="meta">'
-            f'<span class="date">{esc(list_label(a)[0])}</span>'
+            f'<span class="date">{esc(published_at(a)[:10])}</span>'
             f'<span class="tag" style="color:{c["color"]}">{esc(c["short"])}</span>'
             f'</span>'
             f'<span class="ttl">{home_list_title(a)}</span>'
