@@ -940,10 +940,15 @@ img { max-width: 100%; }
   gap: 12px 18px;
   flex-wrap: wrap;
 }
-.site-foot .wrap > span { max-width: 520px; }
+/* 只给前两句限宽（左右各占一半）。foot-mail 必须排除：`.wrap > span` 是
+   0-2-1 优先级、`.foot-mail` 是 0-2-0，max-width 会把邮箱行压回 520px，
+   于是「居中」其实变成靠左、中心偏左半屏（12-05 实测 rightgap 474px）。 */
+.site-foot .wrap > span:not(.foot-mail) { max-width: 520px; }
 /* 12-05 用户要求页脚加回联系邮箱：独占一行，不跟左边那句抢宽度。
-   放在 flex 里用 flex-basis:100% 换行；窄屏 .wrap 已是 column，自然落在最后。 */
-.site-foot .foot-mail { flex: 0 0 100%; max-width: none; }
+   放在 flex 里用 flex-basis:100% 换行；窄屏 .wrap 已是 column，自然落在最后。
+   12-05 追加「邮箱居中」：整行 + text-align:center（桌面两端对齐的 flex 里
+   不加 text-align 会贴左）。 */
+.site-foot .foot-mail { flex: 0 0 100%; max-width: none; text-align: center; }
 .site-foot b { color: var(--brand-ink); font-weight: 600; letter-spacing: .04em; }
 .site-foot a { color: var(--brand-ink); text-decoration: none; }
 .site-foot a:hover { text-decoration: underline; }
