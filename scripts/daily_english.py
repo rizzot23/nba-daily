@@ -86,10 +86,12 @@ def sec(d: dict) -> dict:
     """
     if d.get("mode") == "lexicon":
         return {"origin": d.get("sec_origin", "这个词从哪来"),
+                "cn": d.get("sec_cn", "中文里怎么叫它"),
                 "quote": d.get("sec_quote", "例句"),
                 "meaning": d.get("sec_meaning", "它到底是什么意思"),
                 "why": d.get("why_title", "")}
     return {"origin": d.get("sec_origin", "今天发生了什么"),
+            "cn": d.get("sec_cn", "中文里怎么叫它"),
             "quote": d.get("sec_quote", "原句"),
             "meaning": d.get("sec_meaning", "这个词在这里是什么意思"),
             "why": d.get("why_title", "为什么不用 won 或 beat")}
@@ -112,6 +114,8 @@ def render_md(d: dict) -> str:
         "",
     ]
     out += [f"- {b}" for b in d["context_bullets"]] + ["", d["context_close"], ""]
+    if d.get("cn_link"):
+        out += ["## " + S["cn"], ""] + [p for p in d["cn_link"]] + [""]
     out += [
         "## " + S["quote"],
         "",
@@ -183,6 +187,11 @@ def render_html(d: dict) -> str:
     p += [section(S["origin"]), para(d["context_lead"])]
     p += [bullet(b) for b in d["context_bullets"]]
     p += [para(d["context_close"])]
+
+    # 12-05 用户要求：词库期加一段讲中文里怎么叫它（台湾读法、香港译名、
+    # 两岸译名分歧）。新闻期没有这个字段，整块自然跳过，旧稿不受影响。
+    if d.get("cn_link"):
+        p += [section(S["cn"])] + [para(x) for x in d["cn_link"]]
 
     p += [section(S["quote"]),
           f'<div style="background:{SOFT};border-left:4px solid {MAIN};'

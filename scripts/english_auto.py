@@ -286,19 +286,47 @@ def load_lexicon() -> list[dict]:
         return []
 
 
+def last_lexicon_theme() -> str:
+    """最近一期词库期讲的是哪一类，用来避免连着好几天都讲动作类。"""
+    for p in sorted(SAMPLES.glob("每日英语-*.json"), reverse=True):
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if d.get("mode") == "lexicon":
+            return str(d.get("theme") or "")
+    return ""
+
+
 def pick_lexicon(done: set[str], no: int = 0) -> dict | None:
-    """按词库顺序取第一条没讲过的。全讲完了就按 day_no 轮回去，
-    宁可重复一轮也绝不跳更（栏目一天一期不能断）。
+    """按词库顺序取一条没讲过的；有 50 条够用两个月，顺序上让主题穿插。
 
     12-05 用户定：当天素材不足 2 篇、或新闻稿校验没过时自动退到词库。
     选题只认「这个词没讲过」，不看新闻，所以休赛日照样能出一期。
+    第二轮起优先换主题（动作 / 战术 / 解说腔 / 判罚 / 数据），别连着讲同类。
     """
     items = load_lexicon()
     if not items:
         return None
-    for it in items:
-        if str(it.get("word") or "").strip().lower() not in done:
-            return it
+    fresh = [it for it in items
+             if str(it.get("word") or "").strip().lower() not in done]
+    if fresh:
+        # 主题轮转：上一期讲「动作」，这期就从下一类里挑，五类转一圈再回来。
+        # 数组是按主题分块排的，不轮转会连着十几天都在讲动作类。
+        # 固定顺序（动作→战术→解说腔→判罚→数据），别按数组首次出现排，
+        # 否则前 16 条混排会让顺序变成随机的。
+        taxo = ["动作", "战术", "解说腔", "失误与判罚", "数据"]
+        have = {str(it.get("theme") or "") for it in fresh}
+        order = [t for t in taxo if t in have] + sorted(have - set(taxo) - {""})
+        prev = last_lexicon_theme()
+        if prev in order:
+            start = (order.index(prev) + 1) % len(order)
+            order = order[start:] + order[:start]
+        for t in order:
+            for it in fresh:
+                if str(it.get("theme") or "") == t:
+                    return it
+        return fresh[0]
     return items[no % len(items)]
 
 
@@ -318,11 +346,17 @@ def lexicon_entry(no: int, game_date: str, item: dict, words: list[str]) -> dict
         "date_label": f"{label} · 词库",
         "mode": "lexicon",
         "word": item["word"],
+        # 记下主题，下一期好换类（动作 / 战术 / 解说腔 / 判罚 / 数据）
+        "theme": item.get("theme", ""),
         "title": f'{item["word"]}：{item["cn"]}',
         "summary": item.get("summary", ""),
         "context_lead": origin[0] if origin else "",
         "context_bullets": origin[1:],
         "context_close": item.get("scene", ""),
+        # 12-05 用户要求：词库期多讲一段「中文里怎么叫它」——台湾读音、
+        # 香港叫法、两岸译名分歧。新闻期没有这个字段，渲染整块跳过。
+        "cn_link": [str(x) for x in (item.get("cn_link") or []) if str(x).strip()],
+        "sec_cn": item.get("sec_cn", "中文里怎么叫它"),
         "quote": ex[0]["en"] if ex else "",
         "quote_source": "词库例句（一球不落自写，非赛事原文）",
         "other_quotes": [],

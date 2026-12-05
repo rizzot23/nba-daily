@@ -1,16 +1,20 @@
 {
-  "_readme": "篮球词库：不依赖当天新闻的常备词条。english_auto.py 在当天素材不足 2 篇、或新闻词挑不出来/校验不过时，从这里按顺序取一条（跳过 30 天内讲过的词）出「词库期」。字段：word 词条 / cn 中文 / theme 分类 / summary 一句话钩子 / meaning 白话释义 / origin 来历（第 1 段进正文开头，其余变要点）/ scene 解说场景 / examples 例句（第 1 条会当「例句」引用块）/ note 易混与延伸 / why_title 该块标题 / takeaway 一句话记住。加词条直接往数组末尾追加即可。",
+  "_readme": "篮球词库：不依赖当天新闻的常备词条。english_auto.py 在当天素材不足 2 篇、或新闻词挑不出来/校验不过时，从这里按顺序取一条（跳过 30 天内讲过的词）出「词库期」。字段：word 词条 / cn 中文 / theme 分类 / summary 一句话钩子 / meaning 白话释义 / origin 来历（第 1 段进正文开头，其余变要点）/ cn_link 中文里怎么叫它（台湾、香港、大陆译名与读音差异，可多段）/ scene 解说场景 / examples 例句（第 1 条会当「例句」引用块）/ note 易混与延伸 / why_title 该块标题 / takeaway 一句话记住。加词条直接往数组末尾追加即可。",
   "items": [
     {
       "word": "alley-oop",
       "cn": "空中接力",
       "theme": "动作",
       "summary": "一个从连环画里借来的词：先抛上去，再在空中接住扣进。",
-      "meaning": "alley-oop = 队友把球高高抛向篮筐，另一人跳起在空中接球直接扣进（或放进）。中文叫空中接力，也叫「空接」。",
+      "meaning": "alley-oop = 队友把球高高抛向篮筐，另一人跳起在空中接球直接扣进（或放进）。中文叫空中接力，也叫「空接」。它同时是名词（那次配合）和动词（alley-oop it）。",
       "origin": [
-        "这个词不是篮球发明的。1930 年代美国有一部连载漫画《Alley Oop》，主角是个被恐龙世界甩来甩去的穴居大力士，名字念起来就是「阿利-乌普」。球场上那种「一个人把另一个人抛上天」的画面，和漫画里太像，于是被借了过去。",
+        "这个词不是篮球发明的。1930 年代美国有一部连载漫画《Alley Oop》，主角是个被恐龙世界甩来甩去的穴居大力士，名字念起来就是「阿利-乌普」。球场上那种「一个人把另一个人抛上天」的画面和漫画里太像，于是被借了过去。",
         "另一种说法是它来自法语的吆喝 allez hop，跳之前喊的那一声「走你」。两种说法都有人认，但意思都指向同一件事：有人被扔到了半空。",
         "所以在英语里，alley-oop 既可以指那次配合，也可以当动词：「he alley-ooped it」——他直接空接把球砸进去了。"
+      ],
+      "cn_link": [
+        "台湾球评念这个词念得飞快，alley-oop 连起来像「阿溜噗」，久了干脆只喊两个字：「阿溜」。你在台湾转播里听到主播突然喊「来一个阿溜！」，喊的就是它，听起来完全不像英文，倒像在叫谁的外号。香港球迷走另一条路，把它谐音成「拆你屋」——那画面确实像把对手的禁区拆了。",
+        "大陆译「空中接力」是意译，把动作的物理过程说清楚了，却丢掉了漫画感；台湾的「阿溜」是音译，保住了声音，却丢掉了意思。一个词在两种语言里各留了一半，拼起来才是完整的 alley-oop。"
       ],
       "scene": "解说看到快攻二打一、或者边线发球时往篮筐上一抛，就会喊「Alley-oop!」。越是抛得高、接得险，喊得越响。",
       "examples": [
@@ -23,11 +27,16 @@
           "tag": "解说",
           "en": "That's a textbook alley-oop — the pass was already at the rim before the defender turned around.",
           "cn": "这就是标准的空接：防守人还没转过身，球已经到篮筐上面了。"
+        },
+        {
+          "tag": "口语",
+          "en": "Throw it up — he'll go get it.",
+          "cn": "往上抛就行，他能够到。（空接之前最常见的喊话）"
         }
       ],
       "note": "别和 lob 混：lob 是「高抛」这个动作本身，传给谁都行；alley-oop 必须是「抛 + 空中接 + 直接得分」这一整套。只抛不接，那只是个 lob。",
       "why_title": "lob 和 alley-oop 差在哪",
-      "takeaway": "**alley-oop 的画面感来自漫画：一个人被扔上天，另一个人在半空接住。**"
+      "takeaway": "**alley-oop 的画面感来自漫画：一个人被扔上天，另一个人在半空接住。台湾人喊它「阿溜」，喊的其实是同一件事。**"
     },
     {
       "word": "driving layup",
@@ -40,6 +49,10 @@
         "layup 来自动词词组 lay it up——把球轻轻「放」上去。它和 dunk（扣）正好是一对：一个靠手感，一个靠力量。所以中文把 layup 译成上篮，把 dunk 译成扣篮，分得很清楚。",
         "合起来 driving layup 就是「突进去再轻轻放进」，是后卫最日常的得分方式，也是最不好看却最实用的那种。"
       ],
+      "cn_link": [
+        "台湾不叫「突破上篮」，叫「切入上篮」——drive 在台湾球评嘴里是「切」，「他切进去」就是 he drives。大陆用「突」，台湾用「切」，一个字把两种球风都说出来了：突是硬顶，切是划过。",
+        "layup 两岸都叫上篮，但台湾还留着「挑篮」这个说法，专指那种手指一挑、几乎不碰篮板的放球。中文的「上」和「挑」把力道分成了两档，这一点比英文只有一个 layup 更细。"
+      ],
       "scene": "解说描述一次进攻时会说「he drives, draws the help, and lays it in」——突进去、把协防引过来、然后上篮。drive and kick 则是突进去再分球给外线。",
       "examples": [
         {
@@ -51,11 +64,16 @@
           "tag": "解说",
           "en": "Great drive — he got to the rim without ever picking up his dribble.",
           "cn": "这次突破很漂亮：一路运到篮下，全程没停球。"
+        },
+        {
+          "tag": "口语",
+          "en": "Just drive it — don't settle for the jumper.",
+          "cn": "直接突进去，别将就着投。"
         }
       ],
       "note": "「pick up the dribble」是收球，不是捡球。上篮前必须先收球，收早了防守就追上来了——解说夸一个突破，经常夸的就是「收球收得晚」。",
       "why_title": "为什么不是 drive a car 的那个 drive",
-      "takeaway": "**drive 是往里杀，layup 是轻轻放；两个字合起来，就是最朴素的两分。**"
+      "takeaway": "**drive 是往里杀，layup 是轻轻放；两个字合起来，就是最朴素的两分。大陆说「突」，台湾说「切」。**"
     },
     {
       "word": "turnover",
@@ -68,6 +86,10 @@
         "中文读者最容易误会的是把它当成「转身」——转身是 spin，和这个完全无关。真正的画面是：球还在你手里，但下一次进攻已经不属于你了。",
         "统计表上的 TO 就是 turnover 的缩写。解说常说「they turned it over on three straight possessions」，意思是连续三个回合把球送出去了。"
       ],
+      "cn_link": [
+        "中文译「失误」，是个笼统的词，把所有丢球方式都装进一个筐里。台湾球评更爱说「掉球」「被抄」——「掉球」偏自己手滑，「被抄」偏对手抢断，责任分得比「失误」清楚。",
+        "粤语里干脆直接借英文，说「turn 波」：「又 turn 波啦」。一个词被三种中文各切一刀，切出来的形状都不一样。"
+      ],
       "scene": "解说最常说的是「careless turnover」（低级失误）和「live-ball turnover」（活球失误，被断了直接被打反击，最伤）。",
       "examples": [
         {
@@ -79,6 +101,11 @@
           "tag": "解说",
           "en": "That's a live-ball turnover — the defense is going the other way with numbers.",
           "cn": "这是活球失误：防守方已经带球反击，前场人数还占优。"
+        },
+        {
+          "tag": "口语",
+          "en": "We can't keep giving them extra possessions.",
+          "cn": "不能再一直白送他们进攻回合了。"
         }
       ],
       "note": "dead-ball turnover 是死球失误（比如走步、出界），球停下来重新发；live-ball turnover 才是要命的那种，因为对手能直接跑起来。",
@@ -96,6 +123,10 @@
         "于是 posterize 有了这层意思：我不只是在你头上得分，我把你变成了海报背景。这词带着明显的羞辱感，所以解说喊出来时总带点起哄的味道。",
         "同义的还有「put him on a poster」，直译就是「把他挂到海报上」。"
       ],
+      "cn_link": [
+        "中文译「隔扣」，「隔」字用得很准——中间隔着一个人。台湾说「颜扣」（当面扣）、也说「在头上灌」，香港球迷说「照头劈」。三个说法都在强调同一件事：这不是扣篮，是当着你的面扣篮。",
+        "英文的羞辱感藏在「海报」这个具体东西里，中文的羞辱感藏在「隔」和「颜」这两个字里。八九十年代中国球迷看好莱坞电影里的海报文化隔了一层，所以意译时只好换个比喻。"
+      ],
       "scene": "快攻一对一、防守人起跳封盖却被躲过，然后球被砸进——解说会拖长音喊「He posterized him!」，主场观众跟着炸。",
       "examples": [
         {
@@ -107,6 +138,11 @@
           "tag": "解说",
           "en": "Put that one on a poster — he never had a chance.",
           "cn": "这张得印成海报——防守人从一开始就没机会。"
+        },
+        {
+          "tag": "口语",
+          "en": "He's not jumping with him anymore — he got posterized once already.",
+          "cn": "他不敢再跟着跳了，之前已经被隔扣过一次。"
         }
       ],
       "note": "和 dunk 的区别在「有没有人」：空位扣只是 dunk，有人在前面挡着还扣进去才叫 posterize。所以解说不会对无人防守的快攻扣篮用这个词。",
@@ -124,6 +160,10 @@
         "所以解说会在球刚出手时就开始喊「That's the dagger」，等球进网再补一句「and that's ballgame」。注意是「the dagger」，带定冠词，说的是那一球，不是泛指。",
         "如果分差本来就只有一两分、投进直接反超，那更狠，会说「a dagger to the heart」。"
       ],
+      "cn_link": [
+        "中文常说「一剑封喉」「杀死比赛的一球」，武侠腔对武侠腔，译得很贴。台湾球评更朴素：「这球定生死」或者「一刀毙命」。",
+        "有意思的是中文「封喉」比英文的「匕首」更狠一点：匕首只是捅进去，封喉是一击就没气了。中文译体育时总爱往武侠那边靠，这算一个典型。"
+      ],
       "scene": "第四节最后两分钟、分差五分左右、有人顶着防守投进三分——解说席往往先叹气再喊 dagger，因为这一球基本写完了结局。",
       "examples": [
         {
@@ -135,6 +175,11 @@
           "tag": "赛场",
           "en": "She buried a dagger from the top of the key with 12 seconds left.",
           "cn": "她在弧顶投进一记杀死比赛的三分，只剩十二秒。"
+        },
+        {
+          "tag": "口语",
+          "en": "That was the dagger, and everybody in the gym knew it.",
+          "cn": "那一球就是封喉刀，球馆里所有人都知道。"
         }
       ],
       "note": "bury 在这里是「投进、了结」，不是埋。形容关键球还有 clutch（关键、大心脏），但 clutch 是形容词式的评价，dagger 是具体的那一投。",
@@ -152,6 +197,10 @@
         "所以严格来说，压哨球分两种：球先离手、蜂鸣器再响，算进；蜂鸣器先响、球还在手里，算无效——这也是为什么回放要看「出手瞬间红灯亮没亮」。",
         "从半场扔进去的叫 half-court buzzer-beater，如果这一球还决定了胜负，就是最高级别的那种，解说会直接破音。"
       ],
+      "cn_link": [
+        "中文译「压哨」，因为中国篮球最早的计时器是裁判吹哨加鸣笛，「压着哨声」这个画面比「打败蜂鸣器」更好懂。台湾讲「枪响球」——压的是枪响那一刻，同一个意思，换了个声源。",
+        "两种译法都不约而同地把 buzzer（机器声）换成了哨子和枪（人来吹、来开）。中文对「人发出的声音」更敏感，这也是为什么直译「蜂鸣器杀手」听着别扭。"
+      ],
       "scene": "每节最后几秒，解说会提醒「no timeouts left, they have to go the length of the floor」，然后就是等那一声。",
       "examples": [
         {
@@ -163,6 +212,11 @@
           "tag": "赛场",
           "en": "The shot beat the buzzer and the building erupted.",
           "cn": "这一投压着哨声进网，整个球馆炸了。"
+        },
+        {
+          "tag": "口语",
+          "en": "We've got 1.2 seconds — just get a shot off.",
+          "cn": "还有 1.2 秒——把球扔出去就行。"
         }
       ],
       "note": "「beat the buzzer」是固定搭配，别写成 hit the buzzer（那是「碰到计时器」）。同类的还有 beat the clock，指赶在进攻时限前完成。",
@@ -180,6 +234,10 @@
         "这个词的妙处在于它同时是事实陈述和情绪表达。喊出来的时候，往往带着「你还敢碰我」的那点得意。",
         "中文习惯说 2+1，但英语解说更常说完整的 and-one，或者「he'll go to the line for the free throw」。"
       ],
+      "cn_link": [
+        "台湾球评有一个很老派的说法：「进算加罚」——球算进，另外加一次罚球。四个字把规则讲完了，比「二加一」更清楚，但没了那股火气。",
+        "大陆的「2+1」是数学写法，台湾的「进算加罚」是裁判写法，英文的 and-one 是球员喊出来的。三种说法分别对应看球的人、判球的人、打球的人。"
+      ],
       "scene": "突破被拉、身体歪着把球抛进，裁判同时吹哨——这一套动作的固定台词就是 and-one。",
       "examples": [
         {
@@ -191,6 +249,11 @@
           "tag": "解说",
           "en": "Count it, and he's going to the line — and-one.",
           "cn": "球算进，他还要罚一个——二加一。"
+        },
+        {
+          "tag": "口语",
+          "en": "He always finishes like somebody's trying to take his lunch.",
+          "cn": "他每次上篮都像有人要抢他午饭一样（所以总能造到加罚）。"
         }
       ],
       "note": "注意「count it」是裁判/解说的说法，意思是「进球有效」，常和 and-one 连在一起出现。别把它理解成「数一下」。",
@@ -208,6 +271,10 @@
         "teardrop（泪滴）说的是同一个动作的另一种观感：球落下来的轨迹像一滴眼泪。runner 则强调那一步「跑着抛」的节奏。",
         "它是小个子对付大中锋的标准答案——不能硬上，就把球从他够不着的地方越过去。"
       ],
+      "cn_link": [
+        "中文译「抛投」，「抛」字很准，但台湾还有一个更生动的说法：「小抛」。加个「小」字，说的是这球不需要力气，全靠手腕那一下轻挑。",
+        "英文用三个词（floater / runner / teardrop）分别描述弧线、脚步、形状，中文一个「抛」全兜住了。中文在动词上省，在形容词上补——「小抛」的「小」就是这个补。"
+      ],
       "scene": "挡拆之后大个子沉退、护筐人蹲在篮下，后卫不敢上篮，就会在罚球线内一步抛一个——解说通常说「he throws it over the big」。",
       "examples": [
         {
@@ -219,6 +286,11 @@
           "tag": "解说",
           "en": "That floater is his answer to drop coverage.",
           "cn": "对手一沉退，他就用抛投回应。"
+        },
+        {
+          "tag": "口语",
+          "en": "You can't block that — it's already over his hands.",
+          "cn": "那球盖不到，已经从他手上方过去了。"
         }
       ],
       "note": "seven-footer 是「七尺球员」，英语里常拿身高当人代称，比如「the big fella」「the seven-footer」。不是说他有七只脚。",
@@ -236,6 +308,10 @@
         "所以后撤步的关键不是撤，是前面那一下「顶」——没有前面的压迫，后面撤出来的空间也没人怕你投。",
         "它常被拿来和 side-step（侧撤步）对比：一个往后，一个往侧面，目的都是造空间，代价都是可能被吹走步。"
       ],
+      "cn_link": [
+        "两岸都叫「后撤步」，译得直白，反而比英文少了那层「先顶再撤」的巧劲。台湾球评有时会说「后仰撤步」，把上半身的动作也带进来。",
+        "中文的「撤」容易让人以为是一路往后退，其实这动作是「进半步、退一步」。看球时盯着脚，你会发现他第一步是往防守人身上踩的——这也是很多人学了半年还做不出来的原因。"
+      ],
       "scene": "单打最后三五秒，防守人贴得很紧，持球人连续运球后突然一撤出手——解说会说「he created separation with the step-back」。",
       "examples": [
         {
@@ -247,6 +323,11 @@
           "tag": "解说",
           "en": "The step-back gave him just enough separation.",
           "cn": "这一撤，刚好把距离拉开了一点。"
+        },
+        {
+          "tag": "口语",
+          "en": "Give him a step and he'll make you pay.",
+          "cn": "给他半步空间，他就让你付出代价。"
         }
       ],
       "note": "separate / separation 是这套动作的专业说法：拉开距离。解说夸人不一定说「投得准」，更多说「他能造出空间」——create separation。",
@@ -264,6 +345,10 @@
         "roll 也不是滚动，是「挡完转身往里走」这个动作，身体像滚筒一样翻过去，所以叫 roll。",
         "它还有一个兄弟叫 pick-and-pop：挡完不往里走，而是弹到外线接球投篮。pop 是「弹出去」。"
       ],
+      "cn_link": [
+        "这个词是两岸译名差异最典型的一个：大陆叫「挡拆」——挡住、拆开；台湾叫「挡切」——挡住、切入。同一个战术，一个盯着防守被拆散，一个盯着自己切进去。",
+        "「拆」和「切」的差别不只是用字：说「拆」的人在看防守怎么被拆开，说「切」的人在看进攻怎么切进去。看球的角度不一样，词就跟着不一样。"
+      ],
       "scene": "半场进攻最常见的起手式。解说会说「they're running pick-and-roll every possession」，意思是每个回合都靠挡拆发起。",
       "examples": [
         {
@@ -275,11 +360,16 @@
           "tag": "解说",
           "en": "Great roll — he sealed his man and got the lob.",
           "cn": "顺下很漂亮：他把防守人卡在身后，接到高抛球。"
+        },
+        {
+          "tag": "口语",
+          "en": "Set the screen, then roll hard — don't stand there.",
+          "cn": "把人挡住，然后狠狠顺下——别站着不动。"
         }
       ],
       "note": "mismatch 是「错位」，seal 是「把防守人卡在身后」。挡拆的成败常常就写在这两个词上：能不能逼出换防、顺下能不能把人卡住。",
       "why_title": "mismatch、seal 是怎么用的",
-      "takeaway": "**pick 是别住人，roll 是翻进去——挡拆两个字，一个挡一个走。**"
+      "takeaway": "**pick 是别住人，roll 是翻进去。大陆叫挡拆，台湾叫挡切——一个看防守被拆，一个看自己切进。**"
     },
     {
       "word": "box out",
@@ -292,6 +382,10 @@
         "它是一项完全不出现在数据表里的功夫：卡住了，篮板可能被队友捡走，功劳记在别人头上；卡不住，丢的是二次进攻的分。",
         "所以教练最常吼的一句就是「Box out!」——比任何战术口号都频繁。"
       ],
+      "cn_link": [
+        "两岸都叫「卡位」，这个词其实是从台球借来的——台球里把对手的球路挡住叫「卡位」。篮球借过来，指的是把人的路挡住。",
+        "英文的 box 是画一个盒子，中文的「卡」是卡住一个位置。一个强调空间，一个强调动作。教练吼「卡位」时，喊的是动作，不是空间，所以中文版更适合当口令。"
+      ],
       "scene": "对手投篮出手的一瞬间，解说会盯篮下：「good box out by the big」或者「they got killed on the offensive glass」（被对手抢爆前场篮板）。",
       "examples": [
         {
@@ -303,6 +397,11 @@
           "tag": "赛场",
           "en": "He boxed out two guys and let his guard grab the rebound.",
           "cn": "他一个人卡住两个人，让后卫把篮板捡走。"
+        },
+        {
+          "tag": "口语",
+          "en": "Find a body and hit somebody.",
+          "cn": "找个人，把人顶住。（教练吼卡位的原话）"
         }
       ],
       "note": "putback 是补篮，offensive glass 是前场篮板（glass 指篮板本身，不是玻璃）。「killed on the glass」就是篮板被打爆。",
@@ -320,6 +419,10 @@
         "规则逻辑很直白：那球本来就该进，你把它拍掉，等于改变了结果，所以直接算进，不给你占便宜。",
         "反过来，进攻方在球下落时碰球叫 offensive goaltending，球进也不算，还得把球权交出去。"
       ],
+      "cn_link": [
+        "这是两岸官方译名分歧最硬的一个：大陆叫「干扰球」，台湾叫「妨碍中篮」。台湾那四个字是照 FIBA 中文规则直译的，把「妨碍」和「中篮」分开说，法律感很重。",
+        "大陆的「干扰球」更像口头语，两个字就把动作说完了。有意思的是，球迷吵架时用的都是「干扰球」，因为短、好喊；裁判报告里写的是「妨碍中篮」，因为要严谨。"
+      ],
       "scene": "慢镜头回放最常出现的判罚之一。解说会说「That's goaltending — the ball was on its way down」，然后等裁判看回放。",
       "examples": [
         {
@@ -331,11 +434,16 @@
           "tag": "赛场",
           "en": "They challenged the call, but the replay confirmed goaltending.",
           "cn": "他们申请了挑战，但回放确认是干扰球。"
+        },
+        {
+          "tag": "口语",
+          "en": "Let it go — it's coming down.",
+          "cn": "别碰，球在往下掉了。"
         }
       ],
       "note": "challenge 是教练挑战（每场次数有限），和球员喊的「and-one」一样，是这些年才普及的赛场用语。",
       "why_title": "challenge 是挑战什么",
-      "takeaway": "**goaltending 的原义是「守门」，在篮球里守的是那颗正在落下的球。**"
+      "takeaway": "**goaltending 的原义是「守门」，在篮球里守的是那颗正在落下的球。大陆叫干扰球，台湾叫妨碍中篮。**"
     },
     {
       "word": "flop",
@@ -348,6 +456,10 @@
         "有意思的是联盟自己也在改词：这几年官方文件和解说更多说 embellishment（夸大）、exaggeration，甚至 non-basketball move（非篮球动作），因为「假摔」这个词太像在指控球员撒谎，改成「夸大接触」听起来中性一些。",
         "所以同一个动作，球迷说 flop，裁判报告写 embellishment，解说可能说「he sold it」——他「演」得像。"
       ],
+      "cn_link": [
+        "中文「假摔」两个字，直指「假」。台湾讲「假倒」——假裝倒下，动作感更强，也更刻薄。香港球迷说「插水」，这个词是从足球借的，原本指球员像跳水一样往地上扑。",
+        "一个动作，三种中文三种比喻：假摔说的是真假，假倒说的是动作，插水说的是姿势。英文从 flop 改到 embellishment，是从「骂人」退到「描述」，中文这边反而越说越损。"
+      ],
       "scene": "投三分时腿往前一伸、身体往后一仰，哨响了；回放一看几乎没碰到——解说会先沉默半秒，然后说「he sold that one」。",
       "examples": [
         {
@@ -359,11 +471,16 @@
           "tag": "赛场",
           "en": "The league has been cracking down on embellishment.",
           "cn": "联盟这两年一直在严打夸大接触。"
+        },
+        {
+          "tag": "口语",
+          "en": "Stay on your feet — he's trying to draw it.",
+          "cn": "别倒下，他就是在骗哨。"
         }
       ],
       "note": "sell a call 是「把哨子演出来」，不是「卖犯规」。buy it 是「信了」。这两个词常一起出现：he sold it, but they didn't buy it。",
       "why_title": "sell 和 buy 在这里是什么意思",
-      "takeaway": "**同一个动作，球迷叫 flop，联盟叫 embellishment，解说叫 he sold it。**"
+      "takeaway": "**同一个动作，球迷叫 flop，联盟叫 embellishment，解说叫 he sold it；中文叫假摔，台湾叫假倒，香港叫插水。**"
     },
     {
       "word": "heat check",
@@ -376,6 +493,10 @@
         "于是就有了这个半开玩笑的仪式：明明该打战术，偏偏在三分线外两步拔起来投一个。进了，解说会笑；不进，解说也会笑，因为大家都懂这是在「检验」。",
         "它其实带着一点球员的自信表演成分——不是战术选择，是情绪表达。"
       ],
+      "cn_link": [
+        "中文没有对应说法，一般直译「手感检验」，也有球评说「试手感」「测一下温度」。台湾球评更常说「投看看」，三个字，语气完全是看热闹的。",
+        "这个词难译，因为它描述的是一个「没有必要但还是做了」的动作——中文里没有哪个词专门负责这种「明知不该投还投」的任性。"
+      ],
       "scene": "某人连中三四球，下一回合不管防守多紧、距离多远都直接出手——解说会提前说「here comes the heat check」。",
       "examples": [
         {
@@ -387,6 +508,11 @@
           "tag": "赛场",
           "en": "After three straight threes, he pulled up for a heat check.",
           "cn": "连进三个三分之后，他拔起来投了一个「手感检验」。"
+        },
+        {
+          "tag": "口语",
+          "en": "He's got it rolling — next one's going up from deep.",
+          "cn": "他手感起来了，下一个肯定在很远的地方出手。"
         }
       ],
       "note": "thirty feet 大约是 9 米，NBA 三分线最远 7.24 米，所以说「三十英尺」就是在强调「这球根本不该投」。",
@@ -404,6 +530,10 @@
         "这个词在美国体育里通用，橄榄球、棒球都用。它也衍生出一个词 garbage-time points——垃圾时间刷出来的分，说一个球员数据虚，往往就是指这个。",
         "反过来，能在垃圾时间上场，对边缘球员却是天大的事：那是他们唯一能被看见的几分钟。"
       ],
+      "cn_link": [
+        "这是少数中文直接照搬英文的词，「垃圾时间」四个字已经进了日常语言，连不看球的人都会用来说「会议最后十分钟是垃圾时间」。",
+        "台湾也讲「垃圾时间」，但球评常说「消化试合」——这个词是从日语借来的，意思是「把剩下的比赛消化掉」。同一个意思，一个说时间是垃圾，一个说比赛在消化。"
+      ],
       "scene": "第四节还剩六分钟、分差二十分，镜头开始拍替补席——解说会说「we're into garbage time」，语气明显松下来。",
       "examples": [
         {
@@ -415,11 +545,16 @@
           "tag": "赛场",
           "en": "He scored 12 in garbage time, but the game was over by then.",
           "cn": "他在垃圾时间拿了十二分，可那时比赛早就结束了。"
+        },
+        {
+          "tag": "口语",
+          "en": "Put the bench in — this one's over.",
+          "cn": "把替补换上来吧，这场结束了。"
         }
       ],
       "note": "别把垃圾时间当成「打得烂的时间」——它说的是「结果已定的时间」，跟水平高低无关。",
       "why_title": "garbage time 不是打得烂",
-      "takeaway": "**垃圾时间不是打得垃圾，是胜负已定之后剩下的时间。**"
+      "takeaway": "**垃圾时间不是打得垃圾，是胜负已定之后剩下的时间。台湾叫「消化试合」。**"
     },
     {
       "word": "brick",
@@ -432,6 +567,10 @@
         "英语里还有一句更损的：「he's laying bricks」，意思是这人一整晚都在砌墙——投出去的球全变成了砖。",
         "和它相对的词是 swish：空心入网那声「唰」。一个硬，一个软，解说用哪个，评价就已经给出来了。"
       ],
+      "cn_link": [
+        "中文「打铁」这个译法几乎是完美的对位：英文拿砖头说事，中文拿铁匠说事，都是「硬邦邦地砸在金属上」。不同的是中文把投篮的人变成了铁匠——「他在打铁」，说的是这个人整晚在干活，只是干的是铁活。",
+        "台湾也讲「打铁」，香港球迷说「炒粉」（炒成一堆粉），说的是球在篮筐上乱弹的样子。一个词看材料（铁/砖），一个词看形状（粉），中文的比喻总比英文更爱吃东西。"
+      ],
       "scene": "三分出手，球砸在篮筐前沿弹得老高——解说往往不说话，让那一声响自己说明问题。",
       "examples": [
         {
@@ -443,11 +582,1274 @@
           "tag": "赛场",
           "en": "That one hit the side of the backboard — a total brick.",
           "cn": "那球砸在篮板侧面，铁得离谱。"
+        },
+        {
+          "tag": "口语",
+          "en": "He's not close right now — everything's short.",
+          "cn": "他现在完全没准，投的全都偏短。"
         }
       ],
       "note": "airball 是更惨的一种：连筐都没碰到。brick 至少还沾了筐，airball 是彻底的空气球。",
       "why_title": "brick 和 airball 谁更惨",
       "takeaway": "**brick 是球砸筐那一声硬响，swish 是进网那一声轻响。**"
+    },
+    {
+      "word": "crossover",
+      "cn": "变向过人（换手运球）",
+      "theme": "动作",
+      "summary": "把球从一只手拍到另一只手，同时把防守人的重心也拍到另一边。",
+      "meaning": "crossover = 变向运球：球在身前从一侧手交到另一侧手，靠方向和节奏的突然变化晃开防守人。不是单纯换手，是「换手 + 变向 + 加速」。",
+      "origin": [
+        "cross 是交叉，over 是越过。字面就是「交叉过去」——球从身体一侧越到另一侧，两条手臂在身前交叉成一个 X。",
+        "这个词在 1990 年代被 Tim Hardaway 的「UTEP two-step」带火：那不是花活，是把防守人的脚钉在原地的一记变向。后来 Iverson 把它变成了文化符号，一个 crossover 能把人晃倒，第二天上头条。",
+        "所以英语解说看到有人被晃倒，会说「he broke his ankles」——把脚踝晃断了。这是夸张，但画面感极强。"
+      ],
+      "cn_link": [
+        "大陆叫「变向过人」，台湾叫「换手运球」，香港球迷叫「插花」——球在两手之间来回插，像插花一样。三个说法各抓一个重点：变向抓目的，换手抓动作，插花抓画面。",
+        "最妙的是香港的「插花」：它不讲怎么过人，只讲球怎么走。你听香港球评说「插花插到人跌低」，会立刻明白这词有多准——花是插给观众看的，跌的是防守人。"
+      ],
+      "scene": "一对一拉开、防守人脚步开始碎，持球人突然一个 crossover 换手加速——解说会喊「he shook him!」或者「broke his ankles!」。",
+      "examples": [
+        {
+          "tag": "赛场",
+          "en": "He hit him with a crossover and got to the rim untouched.",
+          "cn": "一个变向把人晃开，一路无人干扰上篮。"
+        },
+        {
+          "tag": "解说",
+          "en": "That crossover broke his ankles — he's still looking for the ball.",
+          "cn": "这一下把人脚踝都晃断了，他还在找球在哪。"
+        },
+        {
+          "tag": "口语",
+          "en": "Don't reach — he'll cross you over.",
+          "cn": "别伸手，他会一个变向过掉你。"
+        }
+      ],
+      "note": "shake 是「晃开」，break someone's ankles 是「把人晃倒」，都是夸张说法，别理解成真的受伤。另外 double crossover 是连续两次变向。",
+      "why_title": "为什么说 broke his ankles",
+      "takeaway": "**crossover 的胜负不在手上，在防守人的重心上。**"
+    },
+    {
+      "word": "euro-step",
+      "cn": "欧洲步",
+      "theme": "动作",
+      "summary": "上篮之前多收一步，用两步半的节奏从人缝里钻过去。",
+      "meaning": "euro-step = 欧洲步：收球后先往一侧迈一步、再往另一侧迈一步上篮，靠横向变线躲开防守，不走直线硬上。",
+      "origin": [
+        "这动作是欧洲球员带进 NBA 的：1980 年代末南斯拉夫的 Marciulionis、后来的 Divac、Kukoc 都在用，美国解说看着新鲜，就按来路叫成了「欧洲步」。",
+        "严格说它的老家不止欧洲，南美球员也早就在用；但命名这件事从来不看谁最早，只看谁先被看见。",
+        "Ginobili、Wade、Harden 把它变成了常规武器。今天的规则对它其实很宽容——那两步在慢镜头里常常介于走步与不走步之间，所以裁判的尺度也是这词的一部分。"
+      ],
+      "cn_link": [
+        "两岸都直接译「欧洲步」，没有第二种叫法。这在篮球术语里很少见——大部分词都有「大陆一个、台湾一个」的分歧，唯独这个动作，中文世界意见统一。",
+        "有意思的是，中文的「欧洲」两个字让人以为这是欧洲人的专利，其实它更像「非美国」的意思：只要不是美式直线硬冲，就被归进这个词。和中文说「欧式」一样，是个笼统的他者标签。"
+      ],
+      "scene": "快攻一对一，防守人站好位置等着造进攻犯规，持球人突然往左一步、再往右一步，从人身侧滑过去——解说会说「that's the Euro!」。",
+      "examples": [
+        {
+          "tag": "赛场",
+          "en": "He used a Euro-step to slide past the charge and finish with his right.",
+          "cn": "他用欧洲步绕开造犯规的防守人，右手把球放进。"
+        },
+        {
+          "tag": "解说",
+          "en": "Textbook Euro — two long steps and the big never got a hand on it.",
+          "cn": "标准的欧洲步：两步都迈得长，大个子连球都没碰到。"
+        },
+        {
+          "tag": "口语",
+          "en": "Take one more step and you're under the rim.",
+          "cn": "再多迈一步，你就在篮下了。"
+        }
+      ],
+      "note": "「slide past the charge」是「绕开造犯规」，charge 在这里指防守人站定等你撞。欧洲步存在的意义一半是躲人，一半是躲哨。",
+      "why_title": "为什么叫欧洲步而不是南美步",
+      "takeaway": "**欧洲步不是欧洲人的专利，是「不走直线」这件事被看见时，正好发生在欧洲人身上。**"
+    },
+    {
+      "word": "fadeaway",
+      "cn": "后仰跳投",
+      "theme": "动作",
+      "summary": "人往后倒，球往前飞——用失衡换空间。",
+      "meaning": "fadeaway = 后仰跳投：起跳时身体向后倾、向后飘，靠这个后仰拉开和封盖手的距离再出手。",
+      "origin": [
+        "fade 是「渐渐消退、慢慢退去」，away 是「离开」。fadeaway 描述的其实是身体的运动轨迹：一边升空，一边往后飘走。",
+        "它是高个子的必修课，也是矮个子的救命招：防守人跳得再高，只要你后仰得够多，他的手就到不了球上。代价是落地时常常已经歪出界外，命中率全靠腰腹。",
+        "Jordan 的后仰是这门手艺的教科书，解说常用「he leans back and just fades away from the defense」来描述那一下。"
+      ],
+      "cn_link": [
+        "中文译「后仰跳投」，「仰」字点出了上身动作，「跳」保留了它是跳投。台湾也讲「后仰」，但更常说「仰投」——两个字，像给这个动作起了个小名。",
+        "fadeaway 在英文里带一点「淡出画面」的诗意，中文的「后仰」只有物理，没有情绪。这是中文译体育词的常态：把画面留下，把余味丢掉。"
+      ],
+      "scene": "背身单打转身、或者中距离急停，防守人手已经贴到脸上——他还是拔起来往后一仰，球从指尖上方飞出去。",
+      "examples": [
+        {
+          "tag": "赛场",
+          "en": "He rose up and hit a fadeaway over two defenders.",
+          "cn": "他拔起来，在两个人头上后仰命中。"
+        },
+        {
+          "tag": "解说",
+          "en": "The fadeaway is unguardable when he's on like this.",
+          "cn": "他手感这么烫的时候，后仰根本没法防。"
+        },
+        {
+          "tag": "口语",
+          "en": "He can get that off any time he wants.",
+          "cn": "他想什么时候投这个后仰都行。"
+        }
+      ],
+      "note": "unguardable 是「防不住」，是解说最爱的夸张词之一；相对的，guardable 几乎没人用。语言里骂人和夸人的词，从来不对称。",
+      "why_title": "为什么 unguardable 常出现、guardable 不出现",
+      "takeaway": "**后仰的代价是失衡，买回来的东西是空间。**"
+    },
+    {
+      "word": "hook shot",
+      "cn": "勾手",
+      "theme": "动作",
+      "summary": "侧身、单臂高举，把球从防守人够不到的那一侧「勾」进去。",
+      "meaning": "hook shot = 勾手：背身或侧身，用远离防守人的那只手（通常是右手）从体侧高高一勾，球走一道弧线进筐。",
+      "origin": [
+        "hook 是钩子。手臂举起来、手腕一勾，形状就是个钩，所以叫 hook shot。它是最古老的内线技术之一，比跳投还早。",
+        "勾手的好处是「不用正对篮筐」：身体侧着，用肩膀和手臂把防守人隔在另一侧，出手点又高，小个子根本够不着。",
+        "再往上一步就是 skyhook（天勾）：把勾手变成跳起来的勾手，贾巴尔用它拿到历史得分王。"
+      ],
+      "cn_link": [
+        "大陆叫「勾手」，台湾叫「钩射」。「勾」和「钩」是同一个动作的两种写法，但「射」字把它归进了投篮家族，台湾的译法更强调这是一次出手，而不是一个手部动作。",
+        "中文的「勾」在生活里带点偷偷摸摸的意思（勾一下就走），用在球场上反而很贴：勾手本来就是不正面交锋，从侧面把球捞进去。"
+      ],
+      "scene": "内线背身顶两下，转身到一半突然起手一勾——解说会说「soft hook with the left hand」，强调用的是哪只手。",
+      "examples": [
+        {
+          "tag": "赛场",
+          "en": "He backed him down and dropped in a soft hook with his left.",
+          "cn": "他背身顶进去，用左手轻轻一勾命中。"
+        },
+        {
+          "tag": "解说",
+          "en": "The hook shot is still the most unblockable thing in the paint.",
+          "cn": "勾手仍然是禁区里最难封盖的出手。"
+        },
+        {
+          "tag": "口语",
+          "en": "Post him up and go to the hook.",
+          "cn": "背身顶进去，然后勾手。"
+        }
+      ],
+      "note": "back someone down 是「背身往里顶」，不是「把他说服」。paint 是禁区（三秒区涂色），不是油漆。这两个都是球场黑话。",
+      "why_title": "back down 不是说服",
+      "takeaway": "**勾手是用身体隔开防守、用高度绕过防守——正面对抗的反面。**"
+    },
+    {
+      "word": "pump fake",
+      "cn": "投篮假动作",
+      "theme": "动作",
+      "summary": "把球举起来做出投篮的样子，等你飞起来，他再走一步。",
+      "meaning": "pump fake = 投篮假动作：把球向上举、身体微起，做出要投的样子骗防守人起跳，等人飞过去再突破或造犯规。",
+      "origin": [
+        "pump 是「打气、上下抽动」，fake 是假的。pump fake 字面就是「抽一下的假动作」——球像打气筒的把手一样上下动了一下，但没真投。",
+        "它骗的不是眼睛，是习惯：防守人练了十年「见球举起就起跳」，这个动作专门打那套本能。所以解说会说「he bit on the pump fake」——他上钩了。",
+        "bite 是「咬钩」，钓鱼的词。这一整套比喻（卖、买、咬钩）都来自交易和捕鱼，英语球场黑话有一半是这两行当贡献的。"
+      ],
+      "cn_link": [
+        "大陆叫「投篮假动作」，太长；球评口头更常说「点飞」——一个假投把防守人点起来。「点」和「飞」两个字，把因果说全了。",
+        "台湾讲「假投」，也说「骗起来」。中文在这件事上比英文更强调结果：英文说他做了个假动作，中文直接说他把人点飞了。"
+      ],
+      "scene": "弧顶持球，防守人贴得很近，他把球一举、膝盖一弯——防守人飞了，他侧身抹过去，或者迎上去造一个犯规。",
+      "examples": [
+        {
+          "tag": "解说",
+          "en": "He bit on the pump fake and now he's in the air.",
+          "cn": "他被假投点飞了，人已经在空中。"
+        },
+        {
+          "tag": "赛场",
+          "en": "One pump fake, and the whole defense shifted.",
+          "cn": "一个假投，整条防线都动了。"
+        },
+        {
+          "tag": "口语",
+          "en": "Don't leave your feet — make him shoot over you.",
+          "cn": "别跳，让他从你头顶投。"
+        }
+      ],
+      "note": "「bite on」是上钩，「sell」是演得像，「buy」是信了——这三个词构成一套完整的骗与被骗。学球场英语，这一组比背十个战术名有用。",
+      "why_title": "bite、sell、buy 是一套",
+      "takeaway": "**假动作骗的不是眼睛，是「见球就跳」的本能。**"
+    },
+    {
+      "word": "spin move",
+      "cn": "转身过人",
+      "theme": "动作",
+      "summary": "用后背当盾牌，把自己转过去，人留在原地。",
+      "meaning": "spin move = 转身：运球中以后背或肩膀顶住防守人，原地 180 度或 360 度转身，把防守人甩在身后。",
+      "origin": [
+        "spin 是旋转。这个动作的关键不是转，是「转的时候用身体把球和防守人隔开」——球在远离防守的那一侧，人转过去，防守人只能撞到你的背。",
+        "它和 crossover 是一对：变向是从人前横着过去，转身是从人背后绕过去。一个横向，一个纵向。",
+        "转身最容易出的问题是走步和翻腕——转的时候手掌容易托到球底下。所以解说夸一个转身，常顺带说「he kept his hand on top」：手一直压在球上面。"
+      ],
+      "cn_link": [
+        "两岸都叫「转身」，简洁到没有第二种说法。但大陆球评常说「背转身」，把「用背隔人」这层意思补上了——这是翻译时加进去的解释。",
+        "英文的 spin 是纯物理（旋转），中文的「转身」是纯动作（转动身体）。两边都没说「为什么转」，而原因恰恰是这个动作的全部：转，是为了让防守人撞到背。"
+      ],
+      "scene": "低位背身、或者中路突破被顶住，持球人往防守人身上一靠，然后整个人转过去，防守人还在原地看着他的背。",
+      "examples": [
+        {
+          "tag": "赛场",
+          "en": "He spun off his defender and finished with a reverse layup.",
+          "cn": "他转身甩开防守，反手上篮打进。"
+        },
+        {
+          "tag": "解说",
+          "en": "Great spin — he kept his hand on top of the ball the whole way.",
+          "cn": "转身很干净：整个过程手一直压在球上面。"
+        },
+        {
+          "tag": "口语",
+          "en": "Feel where he's leaning, then spin the other way.",
+          "cn": "感觉到他往哪边压，就往反方向转。"
+        }
+      ],
+      "note": "reverse layup 是「反手上篮」（从篮筐另一侧），不是「反向」。keep your hand on top 是转身不翻腕的关键，也是很多野球场争议的来源。",
+      "why_title": "反手和反向不是一回事",
+      "takeaway": "**转身不是为了转，是为了让防守人撞到你的背。**"
+    },
+    {
+      "word": "skyhook",
+      "cn": "天勾",
+      "theme": "动作",
+      "summary": "把勾手搬到半空中，出手点高到没有人能碰到。",
+      "meaning": "skyhook = 天勾：跳起之后在空中完成的勾手，身体侧对篮筐、手臂完全伸展，出手点在最高处。",
+      "origin": [
+        "sky 是天，hook 是钩子。合起来就是「在天上勾一下」——不是夸张，是真的：起跳之后手臂伸到最高点才出手，球从两三米高的地方划一道弧线落下。",
+        "贾巴尔（Kareem Abdul-Jabbar）把这招练成了无解武器，靠它拿到历史得分王。他自己说过一句话：这球不是投进去的，是「放进去」的——因为没人能封到那个高度。",
+        "今天几乎没人再用它：节奏太慢，需要背身要位、需要队友清空一侧。它属于那个「中锋背身单打一整节」的年代。"
+      ],
+      "cn_link": [
+        "大陆叫「天勾」，台湾叫「天钩」，一字之差。贾巴尔的名字两岸译法也不同：大陆「贾巴尔」，台湾「贾霸」——「霸」这个字比「巴尔」更像在说一个人的地位。",
+        "「天勾」这个译名是中文的加分项：它不只描述动作，还暗含「这球是从天上勾下来的」。英文 skyhook 是方位，中文的「天」是境界。"
+      ],
+      "scene": "老比赛录像里最常见：背身要位、转身到一半、单脚起跳、手臂伸到顶——解说会用一种怀旧的语气说「the skyhook」。",
+      "examples": [
+        {
+          "tag": "解说",
+          "en": "That's the skyhook — released above the square, nobody in the league could reach it.",
+          "cn": "这就是天勾：在篮板上方出手，当年联盟里没人够得到。"
+        },
+        {
+          "tag": "赛场",
+          "en": "He still pulls out the skyhook in warmups.",
+          "cn": "他热身的时候还会来两下天勾。"
+        },
+        {
+          "tag": "解说",
+          "en": "He goes up, releases over the top, and there is nothing to contest.",
+          "cn": "他起跳、从最高点出手，根本没人能干扰。"
+        }
+      ],
+      "note": "the square 指篮板上那个小方框，出手点「在方框之上」就是在说高得离谱。warmups 是赛前热身，不是「热身运动」这种泛称。",
+      "why_title": "为什么说 above the square",
+      "takeaway": "**天勾不是投得准，是出手点高到规则之外。**"
+    },
+    {
+      "word": "dream shake",
+      "cn": "梦幻脚步",
+      "theme": "动作",
+      "summary": "一个绰号变成了技术名称——奥拉朱旺的低位脚步。",
+      "meaning": "dream shake = 梦幻脚步：低位背身一连串假动作、转身、肩部晃动，把防守人晃到失去重心后再出手。",
+      "origin": [
+        "Hakeem Olajuwon 的绰号是「The Dream」（大梦），因为他大学时打球像在梦里——别人跟不上他的节奏。他的低位脚步后来被统称为 dream shake。",
+        "这个动作没有固定套路：肩一晃、球一抬、脚一转，每一步都可以是假的也可以是真的。所以它教的不是动作，是「让防守人先动」的原则。",
+        "每年夏天都有球星付钱去跟他学脚步，包括詹姆斯、科比、霍华德。一个技术以球员绰号命名，这在 NBA 里是极少数。"
+      ],
+      "cn_link": [
+        "大陆译「梦幻脚步」，台湾译「梦幻步」，都从「The Dream」的「梦」字来。奥拉朱旺两岸译名不同：大陆「奥拉朱旺」，台湾「欧拉朱旺」——一个「奥」一个「欧」，是两种音译习惯。",
+        "中文把 shake（晃动）译成「脚步」，其实是把整个动作归到了脚下。这个选择很聪明：晃肩骗不了人，晃脚才骗得了人，真正的功夫全在下半身。"
+      ],
+      "scene": "低位要球、背身顶两下，突然肩一沉、脚一转，防守人跟着动了，他再往反方向转回来——解说会说「that's the Dream shake」。",
+      "examples": [
+        {
+          "tag": "解说",
+          "en": "Shoulder fake, spin, counter-spin — that's the Dream shake in one move.",
+          "cn": "晃肩、转身、再转回来——一个动作里全是梦幻脚步。"
+        },
+        {
+          "tag": "赛场",
+          "en": "He spent the summer working on his footwork with Olajuwon.",
+          "cn": "他整个夏天都在跟奥拉朱旺练脚步。"
+        },
+        {
+          "tag": "口语",
+          "en": "Make him move first — then you've got him.",
+          "cn": "让他先动——动了你就赢了。"
+        }
+      ],
+      "note": "footwork 是「脚步功夫」，是评价内线球员最核心的词。夸一个人「his footwork is elite」，比夸他「得分多」更专业。",
+      "why_title": "为什么夸内线先夸 footwork",
+      "takeaway": "**梦幻脚步教的不是招式，是让防守人先动。**"
+    },
+    {
+      "word": "travel",
+      "cn": "走步",
+      "theme": "失误与判罚",
+      "summary": "travel 是旅行——裁判认为你抱着球走得太远了。",
+      "meaning": "travel = 走步违例：持球时移动脚步超出规则允许（无防守时两步、接球后两步），球权交给对方。",
+      "origin": [
+        "travel 本义是旅行。裁判用手势比出「走步」时，两臂在身前绕圈——像车轮在转，也像在说「你带着球去旅行了」。",
+        "这不是玩笑，英语球评真的会说「he took a trip」「that's a vacation」来调侃走步。一个规则名词，被用成了笑话。",
+        "NBA 的走步判罚尺度一直是争议中心：收球时机（gather）怎么算，直接决定一个欧洲步是漂亮还是违例。所以现在的解说会说「let's see when he gathered」。"
+      ],
+      "cn_link": [
+        "中文「走步」译得干净，但漏了一个层次：英文的 travel 是「去旅行」，带调侃；中文的「走步」只是「走路」，没有那层意思。所以中文球迷骂走步时只能靠语气，英文球迷一句「nice trip」就够了。",
+        "台湾也讲「走步」，官方叫「走步违例」。香港球迷说「行步」。三个中文说法都老实，把这个词的幽默感全丢了。"
+      ],
+      "scene": "持球人一个假动作晃开、连走三步上篮，裁判哨响，手势是两臂绕圈——解说会说「he traveled, and he knew it」。",
+      "examples": [
+        {
+          "tag": "解说",
+          "en": "That's a travel — he switched his pivot foot twice.",
+          "cn": "走步了：他轴心脚换了两次。"
+        },
+        {
+          "tag": "赛场",
+          "en": "The refs let a lot of travels go in this league.",
+          "cn": "这个联盟里很多走步裁判都放过了。"
+        },
+        {
+          "tag": "口语",
+          "en": "That's three steps — you can't do that.",
+          "cn": "那是三步了，不能这么走。"
+        }
+      ],
+      "note": "pivot foot 是轴心脚，走步的核心就是轴心脚移动。gather 是收球，判断走步先看「什么时候算收球」——这一步比数步数重要。",
+      "why_title": "走步为什么先看 gather",
+      "takeaway": "**走步的字面是「旅行」——你抱着球走得太远了。**"
+    },
+    {
+      "word": "carry",
+      "cn": "翻腕（翻球）",
+      "theme": "失误与判罚",
+      "summary": "手掌翻到球底下，等于把球「端」着走。",
+      "meaning": "carry = 翻腕违例：运球时手掌过度翻到球的下方、托住球，使运球变成持球。也叫 carrying the ball、palming。",
+      "origin": [
+        "carry 是「携带」。正常运球，手在球的上方拍；一旦手掌翻到球底下，球就被「端」住了——像端盘子一样带着走，所以判违例。",
+        "palming 是同一个动作的另一种叫法，palm 是手掌：整个手掌吸住球。街球里这是炫耀技术，正式比赛里这是违例。",
+        "这个判罚的尺度极不稳定：很多 crossover 在慢镜头里其实都翻腕了，裁判不吹，因为吹了就没人能变向。规则和观赏性在这里长期拉扯。"
+      ],
+      "cn_link": [
+        "这是两岸叫法分歧很清楚的一个：大陆叫「翻腕」，台湾叫「翻球」。一个说手腕翻了，一个说球翻了——其实翻的是手，球只是被托住。",
+        "「翻腕」这个译名很准，但也有点冤：很多人以为是手腕用力翻，其实关键是手掌朝上。英文 carry 说的是「带着走」，中文说的是「翻过来」，两边各描述了一半。"
+      ],
+      "scene": "变向时球在手上停了一瞬，裁判哨响，手势是手掌翻过来——解说会说「that's a carry, he palmed it」。",
+      "examples": [
+        {
+          "tag": "解说",
+          "en": "He palmed it — that's a carry, plain as day.",
+          "cn": "他把球吸在手上了，翻腕，一目了然。"
+        },
+        {
+          "tag": "赛场",
+          "en": "Refs rarely call carries in the fourth quarter.",
+          "cn": "第四节裁判很少吹翻腕。"
+        },
+        {
+          "tag": "口语",
+          "en": "Keep your hand on top — they'll call it.",
+          "cn": "手压在球上面，不然要吹的。"
+        }
+      ],
+      "note": "plain as day 是「明摆着」，比 clear 更口语。rarely call 是「很少吹」——call a foul 的 call 是「吹哨」，不是「打电话」。",
+      "why_title": "call 为什么是吹哨",
+      "takeaway": "**翻腕的本质不是手腕翻，是手掌朝上把球端住了。**"
+    },
+    {
+      "word": "charge",
+      "cn": "进攻犯规（撞人）",
+      "theme": "失误与判罚",
+      "summary": "防守人站定不动，你撞上去——哨子吹的是你。",
+      "meaning": "charge = 带球撞人：防守人已占好合法位置、双脚站定，持球人撞上去，判进攻犯规。相对的是 blocking foul（防守阻挡）。",
+      "origin": [
+        "charge 本义是「冲锋、冲撞」，也有「收费、指控」的意思。球场上取的是冲撞：你带着速度撞向一个已经站好的人。",
+        "这套判罚在英语里叫 block/charge，是篮球最难判的两难之一：防守人是先站好还是先移动？所以现在有「restricted area」（合理冲撞区）来减少争议。",
+        "解说常说「he drew a charge」——他「造」了一个进攻犯规。draw 是画，也是「引出」，这里是主动把对方引到自己身上。"
+      ],
+      "cn_link": [
+        "大陆叫「进攻犯规」，也说「撞人」；台湾叫「带球撞人」，四个字把主客体说全了。FIBA 中文规则里叫「撞人犯规」，两岸都从这套官方译名来。",
+        "英文里 charge 只是「冲撞」，中文加了「带球」两个字，把「持球人撞无球防守人」这个前提补上了。中文判罚词普遍比英文长，因为要写进规则书。"
+      ],
+      "scene": "防守人提前半步站到突破路线上，双臂护住裆部，持球人刹不住撞上去——哨响，指向进攻方。",
+      "examples": [
+        {
+          "tag": "解说",
+          "en": "He drew the charge — his feet were set before the contact.",
+          "cn": "他造了进攻犯规：接触之前脚已经站定了。"
+        },
+        {
+          "tag": "赛场",
+          "en": "They challenged it, but the call stood — blocking foul, not a charge.",
+          "cn": "他们申请了挑战，但判罚维持：是防守阻挡，不是撞人。"
+        },
+        {
+          "tag": "口语",
+          "en": "Get there early — if you're moving, it's a block.",
+          "cn": "提前站好，你要是还在动，就是防守犯规。"
+        }
+      ],
+      "note": "feet were set 是「脚已站定」，这是判断 charge 的第一标准。flop 常常发生在造 charge 的时候——两者只差「有没有真的被撞到」。",
+      "why_title": "charge 和 flop 是邻居",
+      "takeaway": "**charge 判的是「谁先占了位置」，不是「谁撞得更狠」。**"
+    },
+    {
+      "word": "double dribble",
+      "cn": "二次运球",
+      "theme": "失误与判罚",
+      "summary": "运球停了，又自己接着运——球权直接给对方。",
+      "meaning": "double dribble = 二次运球：双手同时触球使运球结束后，又重新运球；或者运球中用手托住球再继续拍。",
+      "origin": [
+        "double 是两次，dribble 是运球。字面就是「运了两次」——中间那段本该结束运球、传球或投篮，却又重新开始运。",
+        "规则的关键是「运球结束」这个节点：双手碰球、或者球停在手上，运球就结束了。之后再拍，就是二次运球。",
+        "它和 carry 是近亲：一个说「你停了又运」，一个说「你托着球走」。裁判很多时候要在两者之间挑一个来吹。"
+      ],
+      "cn_link": [
+        "两岸都叫「二次运球」，没有分歧，都从 FIBA 官方译名来。口语里大陆球评说「双运」，台湾说「二次运球」或直接说「double」。",
+        "「二次」这个译法其实有点歧义：不是运了两次球，是「结束运球之后又运」。中文用「二次」概括，英文用 double 也是同样偷懒——两个语言在这里犯了一样的错。"
+      ],
+      "scene": "突破被顶停，双手把球抱住，又下意识拍了一下继续走——哨响，手势是手掌上下拍两下。",
+      "examples": [
+        {
+          "tag": "解说",
+          "en": "He picked up his dribble, then put it down again — that's a double dribble.",
+          "cn": "他已经收球了，又把球放下去运——二次运球。"
+        },
+        {
+          "tag": "赛场",
+          "en": "Rookie mistake — he panicked and double dribbled.",
+          "cn": "新秀的错：一慌就二次运球了。"
+        },
+        {
+          "tag": "口语",
+          "en": "You picked it up — you can't put it down again.",
+          "cn": "你已经收球了，不能又放下去运。"
+        }
+      ],
+      "note": "pick up your dribble 是「收球」（结束运球），put it down 是「重新运球」。这两个短语是理解所有运球违例的钥匙。",
+      "why_title": "pick up 和 put down 是一对",
+      "takeaway": "**二次运球的关键不是次数，是「运球已经结束」这个瞬间。**"
+    },
+    {
+      "word": "shot clock violation",
+      "cn": "二十四秒违例",
+      "theme": "失误与判罚",
+      "summary": "二十四秒走完还没出手，进攻时间到，球权交出去。",
+      "meaning": "shot clock violation = 二十四秒违例：进攻方在 24 秒内没有完成一次触及篮筐的出手，计时归零，球权交给对方。",
+      "origin": [
+        "shot clock 是「出手计时器」。1954 年 NBA 引入它之前，领先的球队可以抱着球拖完整场比赛，比赛难看至极。二十四秒这个数字是统计出来的：当时两队一场平均出手约 120 次，一场 48 分钟除以 120，正好 24 秒。",
+        "所以这个规则不是随便定的，是拿比赛数据倒推出来的。英语解说常说「the shot clock was the best thing that ever happened to this league」，不算夸张。",
+        "违例时记一次 team turnover，不计在个人头上——这也是为什么技术统计里「失误」有时对不上个人数据。"
+      ],
+      "cn_link": [
+        "大陆叫「二十四秒违例」，台湾叫「24 秒进攻时限违例」，官方全称更长。台湾球评口头常说「进攻秒数到了」「24 秒没出手」。",
+        "中文的「违例」和「犯规」是两个词，英文里 violation 和 foul 也分得很清楚：违例是规则问题（走步、24 秒），犯规是身体接触。这一点两岸译法一致，反而比很多术语更严谨。"
+      ],
+      "scene": "进攻方在外线倒球，计时器一路往下跳，最后三秒有人仓促出手砸筐——蜂鸣器响，裁判指向后场。",
+      "examples": [
+        {
+          "tag": "解说",
+          "en": "They never got a shot off — shot clock violation.",
+          "cn": "他们连出手都没有——二十四秒违例。"
+        },
+        {
+          "tag": "赛场",
+          "en": "He had to force it with the shot clock winding down.",
+          "cn": "时间快到了，他只能硬投。"
+        },
+        {
+          "tag": "口语",
+          "en": "Two seconds — somebody has to shoot it.",
+          "cn": "还剩两秒——必须有人出手了。"
+        }
+      ],
+      "note": "winding down 是「一秒秒走完」，形容计时器最常用。force it 是「硬来」，和 take a bad shot 是一回事，前者说心态，后者说质量。",
+      "why_title": "为什么二十四秒不是整数随便定的",
+      "takeaway": "**二十四秒是从比赛数据里倒推出来的数字，不是拍脑袋定的规则。**"
+    },
+    {
+      "word": "iso",
+      "cn": "单打（拉开单打）",
+      "theme": "战术",
+      "summary": "四个人站开，一个人打——isolation 的本义是「隔离」。",
+      "meaning": "iso = isolation 的缩写：清空一侧，让持球人一对一单打，其他人拉开不参与。也叫 clear out、iso ball。",
+      "origin": [
+        "isolation 是「隔离」。战术板上画这个，就是把一侧的人全部撤走，让持球人和防守人单独待在一块空地上——像把两个人关进一间屋子。",
+        "所以它天然带着批评空间：iso ball 常被用来指责「球不转、一个人硬来」。教练喊「too much iso」，意思是你别老自己打。",
+        "但它也是最有效的解法之一：比赛最后几秒，战术跑不出来，把球给最好的那个人，清空，让他自己解决。这时候 iso 不叫自私，叫「把球交给能解决问题的人」。"
+      ],
+      "cn_link": [
+        "大陆叫「单打」，台湾也叫「单打」，但台湾球评还有一个很形象的词：「清开」——把一侧清空，让开。这个词是从战术板直接翻译过来的动作。",
+        "英文用 isolation 这个冷冰冰的词，中文用「单打」这个带情绪的词。一个说空间被隔开，一个说人单独干——所以中文说「他就知道单打」时，批评的味道比英文更重。"
+      ],
+      "scene": "第四节最后一攻，教练叫暂停，画一个「四个人站到三分线外，球给你」——解说会说「they're going to clear it out and let him work」。",
+      "examples": [
+        {
+          "tag": "解说",
+          "en": "They cleared out the whole side and let him go to work.",
+          "cn": "他们把整侧清空，让他自己解决。"
+        },
+        {
+          "tag": "赛场",
+          "en": "Too much iso — the ball never moved on that possession.",
+          "cn": "单打太多了：那个回合球根本没转移过。"
+        },
+        {
+          "tag": "口语",
+          "en": "Everybody clear out and let him work.",
+          "cn": "都拉开，让他自己打。"
+        }
+      ],
+      "note": "go to work 是「开始干活」，在球场上特指单打解决问题；clear out 是「清空一侧」。这两个短语基本只出现在 iso 语境里。",
+      "why_title": "为什么 iso 有时是夸、有时是骂",
+      "takeaway": "**iso 是「清空一侧让你单干」——最后十秒叫信任，前三节叫球不转。**"
+    },
+    {
+      "word": "switch",
+      "cn": "换防",
+      "theme": "战术",
+      "summary": "防守人互相交换对手——像按了一个开关。",
+      "meaning": "switch = 换防：挡拆或跑位时，两名防守人交换盯防对象。everything switch（无限换防）指所有挡拆都换。",
+      "origin": [
+        "switch 是「开关、切换」。防守人喊一声「switch!」，两个人就像被按下开关一样互换位置，非常形象。",
+        "换防的收益是堵住突破路线，代价是制造错位（mismatch）：大个子被拉到外线面对后卫，或者后卫被顶到低位。所以换防之后立刻要喊「mismatch」，全队知道该帮谁。",
+        "这几年「无限换防」成了强队标配：五个位置身高相近、都能防多个位置，就不怕被换出漏洞。代价是篮板和护筐，所以它是一种取舍，不是万能答案。"
+      ],
+      "cn_link": [
+        "两岸都叫「换防」，但台湾更常说完整版「交换防守」。球场上喊的时候，中文只能喊「换！」——一个字，和英文的 switch 一样短，因为喊慢了人就过去了。",
+        "英文的 switch 是电器词，中文的「换」是交易词。有意思的是球场口令必须短，所以两种语言在这里都退回到了一个音节。"
+      ],
+      "scene": "挡拆一来，两名防守人同时喊「switch!」，然后大个子被迫跟到三分线外——解说会说「now they've got a mismatch」。",
+      "examples": [
+        {
+          "tag": "解说",
+          "en": "They switched everything in the fourth and dared them to beat it one-on-one.",
+          "cn": "第四节他们无限换防，逼你一对一解决问题。"
+        },
+        {
+          "tag": "赛场",
+          "en": "Switch! Switch! — the big is stuck on the guard.",
+          "cn": "换！换！——大个子被换到后卫身上了。"
+        },
+        {
+          "tag": "口语",
+          "en": "Switch, switch — I've got the big.",
+          "cn": "换！换！大个子归我。"
+        }
+      ],
+      "note": "dare someone to 是「逼你敢不敢」，带挑衅。beat it 是「破解它」，不是「打它」。这两个词让解说听起来像在下战书。",
+      "why_title": "dare them to 是什么意思",
+      "takeaway": "**换防是用错位换畅通——你堵住了路，也把大个子交到了外线。**"
+    },
+    {
+      "word": "drop coverage",
+      "cn": "沉退防守",
+      "theme": "战术",
+      "summary": "挡拆来了不出去，大个子往后一退，守住篮下放你投。",
+      "meaning": "drop coverage = 沉退：挡拆时护筐的大个子不跟到外线，而是后退守住罚球线内，放持球人投中距离。",
+      "origin": [
+        "drop 是「落下、后退」，coverage 是「防守覆盖」。合起来就是「往后落，守住一片区域」——不追人，守空间。",
+        "它的算盘很清楚：中距离是效率最低的出手，宁可让你投，也不让你上篮和分底角三分。所以它是数据篮球的产物，不是懒。",
+        "代价是给了对手大量「罚球线抛投」的机会——floater 之所以变成必备技能，就是因为沉退防守太多。两个词是一对因果。"
+      ],
+      "cn_link": [
+        "中文译「沉退」，台湾也讲「沉退」，也说「退守」。这个词译得很准：沉是重心往下，退是位置往后，两个字把大个子的动作说完了。",
+        "「沉退」在中文里还有个额外的好处——听起来就不像积极防守，正好对应球迷对它的观感：你怎么不出去防？其实是算过账的。"
+      ],
+      "scene": "挡拆一来，大个子往禁区里退两步，手举高但不扑出去——持球人前面一片空地，只能投——解说会说「they're dropping him」。",
+      "examples": [
+        {
+          "tag": "解说",
+          "en": "They're dropping the big every time — he has to hit that pull-up.",
+          "cn": "他们每次都在沉退——他必须把那个急停跳投投进。"
+        },
+        {
+          "tag": "赛场",
+          "en": "Drop coverage works until somebody starts making floaters.",
+          "cn": "沉退防守在有人开始抛投之前都是有效的。"
+        },
+        {
+          "tag": "口语",
+          "en": "He's dropping — take the pull-up.",
+          "cn": "他在沉退——直接急停投。"
+        }
+      ],
+      "note": "pull-up 是急停跳投（运着球突然拔起来），和 catch-and-shoot（接球就投）相对。沉退防守专门送给对手 pull-up。",
+      "why_title": "pull-up 和 catch-and-shoot 差在哪",
+      "takeaway": "**沉退不是不敢出去，是算过账：宁可给你中投，也不给你上篮。**"
+    },
+    {
+      "word": "closeout",
+      "cn": "扑防（补出去）",
+      "theme": "战术",
+      "summary": "球传到空位，防守人冲出去——但得在两米外刹住。",
+      "meaning": "closeout = 扑防：球转移到外线空位射手时，防守人快速冲出去封投篮，同时必须能刹住、不被一步过掉。",
+      "origin": [
+        "close out 是「关闭、收尾」。防守人从禁区冲向外线，把那个空位「关掉」——所以叫 closeout。",
+        "这个动作的矛盾全在速度上：冲太慢，对方直接投；冲太快，重心飞了，对方一个假动作就过掉你。所以好防守是「冲到一半突然小碎步」——解说会说「he broke down his feet」。",
+        "broke down his feet 是「把大步拆成小步」，不是「脚坏了」。这是 closeout 的技术核心，也是很多年轻球员一辈子学不会的地方。"
+      ],
+      "cn_link": [
+        "大陆叫「扑防」，一个「扑」字写尽了那股冲劲；台湾叫「补出去」或者直接说「close out」，因为找不到一个字能同时表达「冲」和「刹」。",
+        "中文的「扑」有风险感——扑上去可能扑空。这个字比英文的 close 更诚实：closeout 本来就是一个容易失位的动作。"
+      ],
+      "scene": "球从强侧转到底角，防守人从油漆区冲出去，最后两步变成小碎步，手举高但不跳——解说会说「great closeout」。",
+      "examples": [
+        {
+          "tag": "解说",
+          "en": "That's a perfect closeout — he never left his feet.",
+          "cn": "这个扑防很完美：脚一次都没离地。"
+        },
+        {
+          "tag": "赛场",
+          "en": "He closed out too hard and got blown by.",
+          "cn": "他扑得太猛，被一步过掉。"
+        },
+        {
+          "tag": "口语",
+          "en": "Short steps — don't fly at him.",
+          "cn": "小步上去，别整个人扑过去。"
+        }
+      ],
+      "note": "get blown by 是「被一步过」，blow by 是速度差太大的那种过。left his feet 是「起跳了」——扑防最忌讳的就是起跳。",
+      "why_title": "为什么扑防不能起跳",
+      "takeaway": "**扑防的功夫不在冲，在最后两步能不能刹住。**"
+    },
+    {
+      "word": "zone defense",
+      "cn": "区域联防",
+      "theme": "战术",
+      "summary": "不盯人，盯地盘——谁走进我这块，我防谁。",
+      "meaning": "zone defense = 区域联防：每个防守人负责一块区域，球到谁的区域谁上，不固定盯某个人。常见的有 2-3 联防、3-2 联防、1-3-1。",
+      "origin": [
+        "zone 是「地带、区域」。这个防守的逻辑和盯人（man-to-man）相反：盯人是「我的人去哪我去哪」，联防是「我的地盘谁进来我防谁」。",
+        "数字是站位：2-3 联防是前面两个人、后面三个人，专门堵篮下和底角；1-3-1 是前面一个、中间三个、后面一个，专门制造中场陷阱。念法就是「two-three zone」。",
+        "NBA 长期限制联防（防守三秒规则就是为了削弱它），因为联防会让比赛变慢、变闷。所以 NBA 的联防更多是偶尔换节奏的奇招，不是常态。"
+      ],
+      "cn_link": [
+        "这是两岸译名分歧的又一个典型：大陆叫「联防」，台湾叫「区域联防」。台湾的译法把 zone 直译出来，大陆的译法只留了「联合」的意思。",
+        "中文的「联」很妙——它强调五个人连成一张网；英文的 zone 强调每个人守一块地。一个说关系，一个说地盘，其实是同一种防守的两面。"
+      ],
+      "scene": "对手连着三个回合打挡拆成功，教练在场边喊「zone!」，五个人立刻改成 2-3 站位——解说会说「they've gone to a zone」。",
+      "examples": [
+        {
+          "tag": "解说",
+          "en": "They sat in a 2-3 zone and dared them to shoot over the top.",
+          "cn": "他们守在 2-3 联防里，逼你在外面投。"
+        },
+        {
+          "tag": "赛场",
+          "en": "Zone is a change-up — you can't live in it for 48 minutes.",
+          "cn": "联防是变速球，你不能整场都靠它。"
+        },
+        {
+          "tag": "口语",
+          "en": "Get to the middle and make the zone move.",
+          "cn": "往中间杀，让联防动起来。"
+        }
+      ],
+      "note": "change-up 是棒球里的「变速球」，借到篮球里指「换节奏的招」。sit in a zone 是「守在联防里」，sit 在这里不是坐。",
+      "why_title": "change-up 为什么是变速球",
+      "takeaway": "**盯人是我跟着人走，联防是地盘跟着球动。**"
+    },
+    {
+      "word": "fast break",
+      "cn": "快攻",
+      "theme": "战术",
+      "summary": "抢下篮板就往前扔——在对方退防之前把球打完。",
+      "meaning": "fast break = 快攻：抢到防守篮板或抢断后，立刻向前场推进，趁对方防守没落位完成进攻。",
+      "origin": [
+        "break 在篮球里是「突破、发动」，fast break 就是「快速发动」。它原本是个军事词——break out 是突围，fast break 是快速出击。",
+        "快攻的核心不是快，是「在对方站好之前」。所以解说会区分 primary break（第一波，没落位就打）和 secondary break（第二波，落位了但还没站稳，打个半场起手式）。",
+        "最能说明它价值的数据是「transition points」——快攻得分。一支球队快攻拿二十分，基本等于白送了二十分。"
+      ],
+      "cn_link": [
+        "两岸都叫「快攻」，没有分歧。台湾球评也说「跑快攻」「打转换」。",
+        "中文的「快攻」把速度说清楚了，但漏了「趁人没站好」这层。英文的 break 有「破」的意思——趁防线还没成形就破进去。所以英文说 fast break，说的是时机；中文说的是速度。"
+      ],
+      "scene": "后场篮板一抓，持球人转身就往前场甩，两三个人一起跑——解说会提高音量：「they're out and running!」",
+      "examples": [
+        {
+          "tag": "解说",
+          "en": "They're out and running — that's an easy two.",
+          "cn": "他们已经跑起来了——这两分太轻松。"
+        },
+        {
+          "tag": "赛场",
+          "en": "He outlet-passed it and they had numbers the other way.",
+          "cn": "他一个长传输出，前场人数占优。"
+        },
+        {
+          "tag": "口语",
+          "en": "Out loud — run the break.",
+          "cn": "喊出来——跑快攻。"
+        }
+      ],
+      "note": "outlet pass 是抢下篮板后的第一传（输出球），have numbers 是「人数占优」。这两个词是快攻解说的固定搭配。",
+      "why_title": "outlet pass 为什么叫输出",
+      "takeaway": "**快攻的关键不是跑得快，是趁对方还没站好。**"
+    },
+    {
+      "word": "backdoor cut",
+      "cn": "反跑（开后门）",
+      "theme": "战术",
+      "summary": "先往外走两步，突然转身从背后切进篮下。",
+      "meaning": "backdoor cut = 后门空切：外线球员先向球的方向做接球动作，把防守人吸引上前，然后突然反身从底线切向篮下接球上篮。",
+      "origin": [
+        "backdoor 是「后门」。这个战术就是绕到防守人背后——从正门（身前）进不去，就从后门进。",
+        "它专治「贴身防守 + 只看球不看人」：防守人贴得越紧，背后的空间越大，一个反跑就是空篮。所以解说会说「he was overplaying, and they made him pay」。",
+        "overplay 是「防守过度」，贴得太靠前、赌你会接球。backdoor cut 就是专门惩罚这个赌。"
+      ],
+      "cn_link": [
+        "大陆叫「反跑」或者「空切」，台湾球评有一个非常直白的说法：「开后门」。这三个字把战术意图说得比英文还清楚——不是绕，是走后门。",
+        "「开后门」在中文日常里是贬义（走后门办事），在球场上却是褒义（聪明的跑位）。同一个词，换个场景就从骂人变成了夸人。"
+      ],
+      "scene": "防守人贴着无球人、脸朝球，无球人先往外迈一步，突然反身切底线——球同时吊进来，空篮。",
+      "examples": [
+        {
+          "tag": "解说",
+          "en": "He was overplaying, and they hit him backdoor for an easy one.",
+          "cn": "他贴得太靠前，被一个反跑打成空篮。"
+        },
+        {
+          "tag": "赛场",
+          "en": "Backdoor! — the pass was there before he even turned his head.",
+          "cn": "后门！——他头还没转过来，球已经传到了。"
+        },
+        {
+          "tag": "口语",
+          "en": "He's face-guarding — go backdoor.",
+          "cn": "他贴着你脸防——开后门。"
+        }
+      ],
+      "note": "overplay 是「防守占前位、赌传球路线」，backdoor 是它的天敌。和它相对的还有 front the post（绕前防守），也是赌，也被后门打。",
+      "why_title": "overplay 为什么会被惩罚",
+      "takeaway": "**反跑不是跑得快，是趁防守人把背后让出来。**"
+    },
+    {
+      "word": "give-and-go",
+      "cn": "传切（给完就跑）",
+      "theme": "战术",
+      "summary": "把球传出去，然后自己切进去要回来——最简单也最老的配合。",
+      "meaning": "give-and-go = 传切：把球传给队友后立刻空切篮下，再接回传球上篮。也叫 give and go、cut and pass。",
+      "origin": [
+        "give 是给，go 是走。字面就是「给完就走」——四个字包含了这个战术的全部：传球、启动、再接球。",
+        "它是篮球最古老的配合之一，几乎和这项运动同龄。因为太基础，反而常被忽略：所有人都想打挡拆，忘了两个人就能完成一次进攻。",
+        "英语里也说「give it up and move」——球传出去，人就动。这句话是很多教练的口头禅，说的不只是战术，是打球的态度。"
+      ],
+      "cn_link": [
+        "两岸都叫「传切」，两个字：传、切。比英文的 give-and-go 更省，但意思一点没少——中文在这里赢得漂亮。",
+        "英文的 go 只是个模糊的「走」，中文的「切」是有方向的（切进篮下）。所以中文的「传切」比英文的 give-and-go 更准确：不是随便走，是往里切。"
+      ],
+      "scene": "弧顶把球传给侧翼，自己立刻从防守人背后切向篮下，接回传球上篮——解说会说「give and go, old school」。",
+      "examples": [
+        {
+          "tag": "解说",
+          "en": "Simple give-and-go — sometimes the oldest play is the best one.",
+          "cn": "简单的传切——有时候最老的配合最好用。"
+        },
+        {
+          "tag": "赛场",
+          "en": "He gave it up and moved, and the ball came right back.",
+          "cn": "他把球传出去就跑，球马上又回到他手上。"
+        },
+        {
+          "tag": "口语",
+          "en": "Give it and move — he'll find you.",
+          "cn": "传完就跑，他会找到你的。"
+        }
+      ],
+      "note": "old school 是「老派、老一套」，在篮球里通常是褒义——夸你打得干净、不花哨。相对的 new school 反而常带点「花而不实」的暗示。",
+      "why_title": "old school 是夸还是贬",
+      "takeaway": "**传切就四个字：给完就走；中文两个字就说完了。**"
+    },
+    {
+      "word": "swish",
+      "cn": "唰（空心入网）",
+      "theme": "解说腔",
+      "summary": "球穿过篮网那一声，就是这个词的读音。",
+      "meaning": "swish = 空心入网：球不碰筐、不碰板，直接穿网，那一声「唰」。也可以当名词、动词用。",
+      "origin": [
+        "swish 是个拟声词，念出来就是那个声音——sw-ish。英语里这种词不多，篮球能有一个专门形容「进网声」的词，是这门语言的运气。",
+        "它和 brick 正好是一对：一个软，一个硬；一个进，一个不进。解说用哪个词，评价就已经给完了，甚至不用再说「进了」或「没进」。",
+        "所以 swish 常常单独成句：「Swish.」——一个词，一句话，一次评价。"
+      ],
+      "cn_link": [
+        "中文没有对应的拟声词，一般译「空心入网」或者干脆用「唰」。台湾球评说「空心」——球从篮筐中心穿过去，中间是空的。",
+        "「唰」这个字其实是中文借来的拟声词，读音和 swish 惊人地像。两个语言各自造了一个词，结果发音撞在一起——这种巧合在体育术语里很少见。"
+      ],
+      "scene": "球出手，弧线很正，穿网时几乎没碰到任何东西——解说往往只吐一个词：「Swish.」然后停半秒。",
+      "examples": [
+        {
+          "tag": "解说",
+          "en": "Swish — he didn't touch anything but the net.",
+          "cn": "唰——除了网，什么都没碰到。"
+        },
+        {
+          "tag": "赛场",
+          "en": "Every one of his threes landed with a swish.",
+          "cn": "他每一个三分都是空心。"
+        },
+        {
+          "tag": "口语",
+          "en": "Don't even look — you can hear it.",
+          "cn": "都不用看，听声音就知道进了。"
+        }
+      ],
+      "note": "nothing but net 是同一个意思的短语版，更常用于强调「干净」。swish 是声音，nothing but net 是结果，两者经常连用：swish, nothing but net。",
+      "why_title": "swish 和 nothing but net 差在哪",
+      "takeaway": "**swish 是那个声音本身，中文译成「唰」，读音居然撞上了。**"
+    },
+    {
+      "word": "nothing but net",
+      "cn": "空心（只碰网）",
+      "theme": "解说腔",
+      "summary": "筐没碰、板没碰，只碰到网——最干净的一种进球。",
+      "meaning": "nothing but net = 空心球：球进筐时只穿过网，没有碰到篮筐或篮板。用来夸投篮干净、弧线完美。",
+      "origin": [
+        "nothing but 是「除了……什么都没有」。这句话原本更狠：nothing but net 后面其实省略了「and that's it」——除了网，什么都没碰到，干净到没有第二个可能。",
+        "它比 swish 更书面一点：swish 是声音，nothing but net 是事实陈述。所以解说在球还在空中时喊 swish（预判声音），球进了之后才说 nothing but net。",
+        "这句话也有反用：如果一个球打板进，解说会说「nothing but net… and glass」，带点调侃——运气也算实力。"
+      ],
+      "cn_link": [
+        "中文译「空心」，「空」指的是篮筐中心那个空洞。台湾也说「空心球」，还把这种球叫「干净球」。",
+        "英文强调的是「除了网什么都没有」，中文强调的是「篮筐是空的」。一个从否定说，一个从空间说——中文的「空心」其实更接近物理事实：球确实是从那个空心穿过去的。"
+      ],
+      "scene": "球在空中，弧线漂亮得让人提前站起来，穿网之后全场「噢——」——解说会说「nothing but net」。",
+      "examples": [
+        {
+          "tag": "解说",
+          "en": "Nothing but net — you could hear it from the bench.",
+          "cn": "空心：替补席上都听得见那一声。"
+        },
+        {
+          "tag": "赛场",
+          "en": "He shot it and turned around before it went through — nothing but net.",
+          "cn": "他出手就转身了，球空心进网。"
+        },
+        {
+          "tag": "口语",
+          "en": "That one didn't touch anything.",
+          "cn": "那球什么都没碰到。"
+        }
+      ],
+      "note": "turn around before it goes in 是「提前转身庆祝」，球场上最装的动作之一，也只有空心才配得上。英语叫「he called it」。",
+      "why_title": "提前转身为什么叫 called it",
+      "takeaway": "**nothing but net 是「除了网，什么都没碰到」。**"
+    },
+    {
+      "word": "airball",
+      "cn": "空气球（三不沾）",
+      "theme": "解说腔",
+      "summary": "筐、板、网，一个都没碰到——只碰到了空气。",
+      "meaning": "airball = 三不沾：出手之后球没有碰到篮筐、篮板、篮网中的任何一个，直接落到场上。",
+      "origin": [
+        "air 是空气，ball 是球。合起来就是「空气球」——这一投只打到了空气。英文的构词非常直白，几乎是一次现场造词。",
+        "它是球场上最丢人的结果之一，所以主场球迷会用整齐的「Aiiir-ball!」来羞辱客队球员——这声合唱在美国球馆里是一种传统节目。",
+        "解说通常不会直接说 airball，而说「that one didn't draw iron」——iron 是铁，指篮筐。绕个弯说，是给球员留面子，也是一种职业礼貌。"
+      ],
+      "cn_link": [
+        "大陆叫「三不沾」——筐、板、网，三样都不沾。这个译名比英文更精确：英文只说碰到了空气，中文把「没碰到什么」一二三列清楚了。",
+        "台湾叫「面包」——球软绵绵地飞出去，像扔了块面包。香港也叫「面包球」。这个比喻很妙：不是骂你投不进，是笑你投得没力气。"
+      ],
+      "scene": "球出手，弧线就歪了，落点在篮筐前方两米——全场开始起哄「Aiiir-ball!」，解说沉默一秒，然后说「that one didn't draw iron」。",
+      "examples": [
+        {
+          "tag": "解说",
+          "en": "That one didn't draw iron — the crowd lets him hear it.",
+          "cn": "这球连筐都没碰到——全场开始起哄。"
+        },
+        {
+          "tag": "赛场",
+          "en": "He airballed his first three attempts.",
+          "cn": "他前三次三分全是三不沾。"
+        },
+        {
+          "tag": "口语",
+          "en": "Get in the gym — that's two airballs in a row.",
+          "cn": "该去练投篮了，连着两个三不沾。"
+        }
+      ],
+      "note": "draw iron 是「碰到篮筐」，iron 是篮筐的俗称（因为是铁做的）。说 didn't draw iron 比说 airball 委婉，是解说给球员留的面子。",
+      "why_title": "iron 为什么是篮筐",
+      "takeaway": "**英文说它只打到空气，中文说它三样都不沾，台湾说它像块面包。**"
+    },
+    {
+      "word": "dime",
+      "cn": "助攻（十美分）",
+      "theme": "解说腔",
+      "summary": "一次漂亮的传球值十美分——所以助攻叫 dime。",
+      "meaning": "dime = 助攻，尤指那些精彩、刁钻的传球。常用短语 dropping dimes（连续送出好助攻）。",
+      "origin": [
+        "dime 是美国的十美分硬币，是流通硬币里最小面额的一种。1930 年代美国电话亭打一次电话正好十美分，所以「drop a dime」是「打个电话」——给某人递个消息。",
+        "篮球借了这个说法：一次传球就是把消息递给队友，「drop a dime」变成了「送出一个助攻」。后来演成 dropping dimes，专指那种连续送出妙传的状态。",
+        "为什么是十美分这么小的钱？有一种解释是：助攻在早期统计里不值钱，一次漂亮的传球只值一个 dime。这个说法没法考证，但它很符合语言的习惯——小钱换大功劳，才有反差的趣味。"
+      ],
+      "cn_link": [
+        "中文直接译「助攻」，没有留下硬币的意象。这没办法：中文里没有「十美分」这种东西，硬译成「十文钱」会像古装剧。",
+        "台湾球评夸传球会说「这一球传得真甜」——甜和 dime 的读音有点像，意思也对得上：好助攻是甜的。这算是中文自己长出来的一个说法，不是翻译。"
+      ],
+      "scene": "快攻中一个不看人传球、球从两名防守人之间穿过，队友接球上篮——解说会喊「dropping dimes!」。",
+      "examples": [
+        {
+          "tag": "解说",
+          "en": "He's out here dropping dimes tonight — eight assists already.",
+          "cn": "他今晚一直在送妙传——已经八次助攻了。"
+        },
+        {
+          "tag": "赛场",
+          "en": "That pass was a dime — right through the defense's hands.",
+          "cn": "那球传得太漂亮：从防守人的手之间穿过去。"
+        },
+        {
+          "tag": "口语",
+          "en": "Look at that pass — that's a dime.",
+          "cn": "看那球传的——太漂亮了。"
+        }
+      ],
+      "note": "assist 是统计口径（接球后直接得分才算），dime 是观感评价（传得漂亮）。数据表上写 assists，解说嘴里说 dimes，两者不总是同一件事。",
+      "why_title": "assist 和 dime 不是一回事",
+      "takeaway": "**dime 是十美分硬币，也是「把消息递给队友」——一次好传球值这点小钱。**"
+    },
+    {
+      "word": "he's cooking",
+      "cn": "他打疯了（手感发烫）",
+      "theme": "解说腔",
+      "summary": "厨房里的比喻：火开太大，谁也拦不住。",
+      "meaning": "he's cooking = 他手感发烫、连续得分、挡不住。同义的还有 he's on fire、he's heating up、he's in a zone。",
+      "origin": [
+        "cook 是做饭。一个人连着进球，就像灶上的火越烧越旺，别人只能站在旁边看着——所以「他在做饭」等于「他在收拾你们」。",
+        "这套厨房比喻在英语解说里非常完整：he's cooking（在做菜）、he's on fire（着火了）、he can't miss（想不进都难）、somebody call the fire department（快叫消防队）。一场比赛能串成一部厨房事故。",
+        "on fire 是最常见的一个，但 cooking 更口语、更带戏谑——尤其当场上只有一个人在得分时，解说会用「he's cooking」暗示：其他人都是配菜。"
+      ],
+      "cn_link": [
+        "中文说「打疯了」「手感发烫」，也有「他火了」。台湾球评有一个特别生动的说法：「发炉」——原本指庙里香炉起火，用来形容一个人突然热得压不住，非常传神。",
+        "英文把球场比成厨房，台湾把球场比成庙宇。同一个「火」，一个在灶上，一个在香炉里——两种文化的火，烧的是同一种状态。"
+      ],
+      "scene": "一个人连拿十分，防守换了几个人都防不住，解说会压低声音说「he's cooking now」——语气像在报天气。",
+      "examples": [
+        {
+          "tag": "解说",
+          "en": "He's cooking now — somebody better call the fire department.",
+          "cn": "他现在打疯了——最好叫消防队来。"
+        },
+        {
+          "tag": "赛场",
+          "en": "Once he gets cooking, the whole defense starts guessing.",
+          "cn": "他一旦打热了，整条防线都开始猜。"
+        },
+        {
+          "tag": "口语",
+          "en": "Somebody has to cool him off — he's cooking.",
+          "cn": "得有人去把他浇灭——他现在打疯了。"
+        }
+      ],
+      "note": "in a zone 也是「进入状态」，但更偏心理层面：视野变窄、时间变慢、怎么投怎么有。cooking 说的是外在表现，in a zone 说的是内在感受。",
+      "why_title": "cooking 和 in a zone 差在哪",
+      "takeaway": "**英文说他在做饭，台湾说他发炉——两种文化的火，烧的是同一种手感。**"
+    },
+    {
+      "word": "clutch",
+      "cn": "关键球（大心脏）",
+      "theme": "解说腔",
+      "summary": "clutch 是离合器——关键时刻踩下去，车才动。",
+      "meaning": "clutch = 关键时刻的表现：比赛最后几分钟、分差很小的时候能投进、能防住。形容词用法：a clutch player、a clutch shot。",
+      "origin": [
+        "clutch 本义是汽车的离合器：踩下去、动力才接上。这个词被借到体育里，指的是「关键时刻能把动力接上的人」。",
+        "所以 clutch 是个评价词，不是统计词：它说的不是「得了多少分」，而是「在该得分的时候得了分」。这也解释了为什么 clutch 数据一直有争议——样本太小，定义太模糊。",
+        "解说常说「he's clutch」「that's a clutch shot」，重音落在 clutch 上，语气会突然变重，像在盖章。"
+      ],
+      "cn_link": [
+        "中文常说「大心脏」「关键先生」，都是从「心脏」这个器官来的——心脏大，才扛得住。台湾说「心脏大颗」，更口语一点。",
+        "英文用机械（离合器），中文用器官（心脏）。一个说你动力接得上，一个说你不慌——两种比喻指向同一种人：最后两分钟手不抖的那个。"
+      ],
+      "scene": "最后两分钟、分差三分、球交到他手上——解说会说「this is where he's clutch」，然后全场安静。",
+      "examples": [
+        {
+          "tag": "解说",
+          "en": "He's been clutch all season — nobody else wants the ball late.",
+          "cn": "他整季都很关键——最后时刻没人比他更敢要球。"
+        },
+        {
+          "tag": "赛场",
+          "en": "That's a clutch rebound, not a clutch shot — but it decided the game.",
+          "cn": "那是个关键篮板，不是关键投篮——但它决定了比赛。"
+        },
+        {
+          "tag": "口语",
+          "en": "Give him the ball — he's the one who wants it.",
+          "cn": "球给他——他就是那个敢要的人。"
+        }
+      ],
+      "note": "clutch 不只用于投篮：clutch rebound、clutch steal、clutch free throw 都成立。判断标准只有一个——那一刻比分紧、时间少。",
+      "why_title": "clutch 只能用来说投篮吗",
+      "takeaway": "**clutch 是离合器：关键时刻，动力接不接得上。中文叫大心脏。**"
+    },
+    {
+      "word": "momentum",
+      "cn": "势头（气势）",
+      "theme": "解说腔",
+      "summary": "看不见、摸不着，但一波 10-0 之后，所有人都感觉得到。",
+      "meaning": "momentum = 势头：比赛中一方连续得分、士气上升、节奏被带走的那股惯性。常见搭配 swing the momentum（扭转势头）、ride the momentum（借着势头打）。",
+      "origin": [
+        "momentum 是物理学的「动量」——质量和速度的乘积。借到体育里，就是「一旦滚起来就很难停」的那股劲。",
+        "解说最爱用的场景是 run：一波 12-0 的小高潮之后，会说「they've got all the momentum」。这时候叫暂停，往往不是为了布置战术，是为了「把势头掐断」——所以叫 momentum-killing timeout。",
+        "这个词有意思的地方在于：它无法量化，却人人相信。数据分析师会说 momentum 不存在，教练会说我不管你信不信，我现在就要叫暂停。"
+      ],
+      "cn_link": [
+        "中文译「势头」「气势」，台湾球评更爱说「气」——「气被带走了」「这股气不能断」。一个字，比 momentum 短得多。",
+        "英文的 momentum 是物理词，中文的「气」是中医和武术的词。一个讲究质量乘速度，一个讲究流动和阻塞。看球的人其实用的都是同一种直觉：这股劲在哪边。"
+      ],
+      "scene": "一方连得十分，另一方叫暂停，球员走下场时低着头——解说会说「that timeout is just to kill the momentum」。",
+      "examples": [
+        {
+          "tag": "解说",
+          "en": "That dunk swung the momentum — the building is back in it.",
+          "cn": "那一扣把势头扭过来了，球馆又活了。"
+        },
+        {
+          "tag": "赛场",
+          "en": "They rode that run all the way to the fourth.",
+          "cn": "他们借着那波高潮一路打到第四节。"
+        },
+        {
+          "tag": "口语",
+          "en": "Call it — we need to stop the run.",
+          "cn": "叫暂停——得把这波势头掐断。"
+        }
+      ],
+      "note": "run 是「一波连续得分」（a 10-0 run），不是「跑」。swing the momentum 是「扭转势头」，kill the momentum 是「掐断势头」——两个动词决定了你是顺势还是逆势。",
+      "why_title": "run 为什么是一波得分",
+      "takeaway": "**momentum 是物理学借来的词，中文叫「气」——一个算得出，一个感觉得到。**"
+    },
+    {
+      "word": "double-double",
+      "cn": "两双",
+      "theme": "数据",
+      "summary": "两项数据上双——得分篮板，或者得分助攻。",
+      "meaning": "double-double = 两双：一场比赛里有两项技术统计达到两位数（最常见是得分+篮板、得分+助攻）。",
+      "origin": [
+        "double 出现两次，说的就是「两项都 double（上双）」。这个构词非常直白，几乎是把统计表念出来。",
+        "它诞生于统计表变得易读的年代：报纸每天登 box score，一看「18 分 12 篮板」，两个数字都是两位数，就有了这个词。",
+        "往上还有 triple-double（三双）、quadruple-double（四双，NBA 历史上极少）。数字越大，词越少用，因为稀有。"
+      ],
+      "cn_link": [
+        "大陆叫「两双」——两项数据「双」了。台湾叫「双十」——两个「十」。同一个概念，一个数项目（两），一个数数字（十）。",
+        "「双十」在台湾还有一层政治联想（双十节），所以球评用这个词时语气很自然，球迷也不会觉得奇怪。一个体育词能在另一种语言里和节日撞名，算是意外的巧合。"
+      ],
+      "scene": "比赛结束看数据：22 分 14 篮板——解说会说「another double-double for the big man」，语气平淡，像在报天气。",
+      "examples": [
+        {
+          "tag": "解说",
+          "en": "Another double-double — 22 and 14, and he sat out the fourth.",
+          "cn": "又一个两双：22 分 14 篮板，而且第四节没打。"
+        },
+        {
+          "tag": "赛场",
+          "en": "He's averaging a double-double for the season.",
+          "cn": "他这赛季场均两双。"
+        },
+        {
+          "tag": "口语",
+          "en": "Ten more rebounds and he's got it.",
+          "cn": "再抢十个篮板，他就两双了。"
+        }
+      ],
+      "note": "「22 and 14」是英语报数据的固定说法：只说数字，不说单位，听的人自己知道是分和篮板。这是解说之间的默契，不是省略。",
+      "why_title": "为什么只说 22 and 14",
+      "takeaway": "**两双就是两项上双；大陆数项目，台湾数数字。**"
+    },
+    {
+      "word": "triple-double",
+      "cn": "三双",
+      "theme": "数据",
+      "summary": "三项上双——最难的是让第三项也凑够十。",
+      "meaning": "triple-double = 三双：一场比赛三项技术统计达到两位数，最常见是得分+篮板+助攻。",
+      "origin": [
+        "triple 是三。三项上双，就是 triple-double。这个词的逻辑和 double-double 一脉相承，只是往上加了一层。",
+        "它之所以被当成荣誉，是因为第三项最难：得分和篮板靠位置，助攻靠队友——三者同时上双，意味着你既在得分、又在抢板、还在组织。",
+        "Oscar Robertson 在 1961-62 赛季场均三双，这个纪录挂了五十多年，直到 Westbrook 才再次做到赛季场均三双。所以「averaging a triple-double」在英语里是一句很重的话。"
+      ],
+      "cn_link": [
+        "这是我最喜欢的一组译名差异：大陆叫「三双」，台湾叫「大三元」。「大三元」是麻将术语——三元牌（中、发、白）集齐，是非常难胡的一手牌。",
+        "台湾球评把三双叫「大三元」，等于用麻将比喻篮球：三样都齐了，才叫大牌。这个译法比「三双」生动得多，也说明篮球在台湾是和麻将共享同一套语言的生活场景。"
+      ],
+      "scene": "第四节还剩两分钟，记分台在研究他是不是已经十个助攻——解说会说「he's one assist away from a triple-double」，全场开始帮他数。",
+      "examples": [
+        {
+          "tag": "解说",
+          "en": "He needs one more assist for the triple-double.",
+          "cn": "他还差一次助攻就是三双。"
+        },
+        {
+          "tag": "赛场",
+          "en": "A 30-point triple-double in a playoff game — that's rare air.",
+          "cn": "季后赛里 30 分的三双——这是极少数人待过的高度。"
+        },
+        {
+          "tag": "口语",
+          "en": "Two assists away — find your shooters.",
+          "cn": "差两次助攻——去找你的射手。"
+        }
+      ],
+      "note": "rare air 是「稀薄空气」，比喻极少有人达到的高度。说一个人 in rare air，比说 he's great 更有分量。",
+      "why_title": "rare air 是什么意思",
+      "takeaway": "**三双就是三项上双；台湾管它叫「大三元」，一副麻将牌里的顶级牌型。**"
+    },
+    {
+      "word": "50-piece",
+      "cn": "五十大关（单场 50 分）",
+      "theme": "数据",
+      "summary": "不是炸鸡套餐，是一个人单场砍下五十分。",
+      "meaning": "50-piece = 单场 50 分。类似还有 40-piece、30-piece，指一个人一场拿到的分数。",
+      "origin": [
+        "piece 在这里是「一份」——像点餐一样，「给我来一份五十」。所以 50-piece 的说法带点玩笑：把五十分当成一道菜端上来。",
+        "它和 fast food 的套餐（combo meal）语言同源：美国的炸鸡店真有「50-piece nuggets」（五十块鸡块）这种卖法，所以球评说 50-piece 时，听的人会同时想到鸡块和得分。",
+        "往上还有 60-piece、70-piece。数字越大，语气越像在报菜单——这也是英语解说的一种幽默：把惊人的事说得像日常。"
+      ],
+      "cn_link": [
+        "中文说「砍下五十分」「五十加」，没有「一份」的意象。台湾球评会说「五十大关」「单场五十」。",
+        "「砍」这个字很妙：中文用刀，英文用餐。一个说他在切分对手，一个说他把分数端上桌——两种比喻都在把比赛变成食物，只是角色不同：他是刀，还是厨师。"
+      ],
+      "scene": "第四节还剩五分钟，他已经 46 分，解说开始报数：「he's going for a 50-piece」——语气像在等一个外卖。",
+      "examples": [
+        {
+          "tag": "解说",
+          "en": "He's one bucket away from a 50-piece.",
+          "cn": "他再进一球就是五十分。"
+        },
+        {
+          "tag": "赛场",
+          "en": "That's his third 40-piece of the month.",
+          "cn": "这是他本月第三次单场四十分以上。"
+        },
+        {
+          "tag": "口语",
+          "en": "He's three away from fifty.",
+          "cn": "他离五十分还差三分。"
+        }
+      ],
+      "note": "bucket 是「一次进球」（field goal），不是桶。one bucket away 是「差一球」，比 one point away 更常用，因为球场上按球算。",
+      "why_title": "bucket 为什么是一次进球",
+      "takeaway": "**50-piece 是把五十分当一道菜端上来——中文说「砍下五十」。**"
+    },
+    {
+      "word": "hack-a-Shaq",
+      "cn": "砍鲨战术",
+      "theme": "战术",
+      "summary": "故意犯规，把罚球最差的那个人送上罚球线。",
+      "meaning": "hack-a-Shaq = 砍鲨战术：故意对罚球命中率很低的球员犯规，逼他罚球，用犯规换掉对方的进攻机会。现在泛指 hack-a-[任何人]。",
+      "origin": [
+        "hack 是「砍、乱劈」，在篮球里演变成「故意犯规」（hack someone）。Shaq 是奥尼尔——他罚球命中率长期在五成左右，于是「砍他」成了划算的买卖。",
+        "这个战术最早不是为奥尼尔发明的，但在他身上用得最狠，名字就跟着他走了。后来出现了 hack-a-Howard、hack-a-DeAndre、hack-a-Ben，词模固定下来。",
+        "联盟后来改了规则：第四节最后两分钟对无球人犯规，罚一球加保留球权。这条规则在英语里就叫 the hack-a-Shaq rule——一个球员的名字，写进了规则书。"
+      ],
+      "cn_link": [
+        "中文直接译「砍鲨战术」，「砍」对应 hack，「鲨」对应 Shaq（大鲨鱼）。这个译名可能是所有篮球术语里最传神的一个：既音译了名字，又保留了动作。",
+        "两岸的人名译法不同：大陆叫「奥尼尔」，台湾叫「侠客欧尼尔」——Shaq 在台湾是「侠客」。所以台湾也有人写「骇客战术」，把 hack 音译成「骇」。同一个战术，一个译成刀，一个译成客。"
+      ],
+      "scene": "第四节领先三分，对方持球，教练挥手——防守人直接抱住罚球最差的那个，哨响，两罚。解说会说「here comes the hack」。",
+      "examples": [
+        {
+          "tag": "解说",
+          "en": "They went to the hack — he's a 48 percent free throw shooter.",
+          "cn": "他们开始砍人了——这人罚球命中率只有 48%。"
+        },
+        {
+          "tag": "赛场",
+          "en": "The hack-a-Shaq rule changed how teams close out games.",
+          "cn": "砍鲨规则改变了球队收比赛的方式。"
+        },
+        {
+          "tag": "口语",
+          "en": "Foul him before he gets it up.",
+          "cn": "在他出手前先犯规。"
+        }
+      ],
+      "note": "故意犯规的正式说法是 intentional foul 或 off-ball foul。hack 是口语，带点无赖气——这也正是这个战术的气质：不光彩，但合规。",
+      "why_title": "hack 为什么是故意犯规",
+      "takeaway": "**用犯规换罚球，用规则打败规则——一个球员的名字，最后写进了规则书。**"
+    },
+    {
+      "word": "3-and-D",
+      "cn": "3D 球员（三分 + 防守）",
+      "theme": "战术",
+      "summary": "会投三分、能防对面箭头——冠军队最缺的那种人。",
+      "meaning": "3-and-D = 三分加防守型球员：能拉开空间投三分（3）、又能防多个位置（D，defense）的锋线或后卫。",
+      "origin": [
+        "3 指三分球（three-pointer），D 指防守（defense）。中间那个 and 是连接词：又能投三分，又能防守。",
+        "这个类型是数据篮球的产物：三分和防守是两项「不占球权却有高价值」的技能，所以冠军队总在找这种人——不抢球权，但能把空间和对手的头号得分手一起解决。",
+        "球员市场里它已经成了一个标签：说某人是 3-and-D guy，意思是不用给他设计战术，他就能上场。"
+      ],
+      "cn_link": [
+        "中文直接叫「3D 球员」，把 and 省了。问题是在中文语境里 3D 首先是电影技术（三维），所以第一次听到「他是个 3D 球员」的人，多半会愣一下。",
+        "台湾也叫「3D 球员」，同样有这个歧义。这是少数中文照搬英文、结果撞上另一个领域热词的例子——而且撞得挺欢乐，球评自己也会拿它开玩笑。"
+      ],
+      "scene": "交易截止日，解说分析一笔买卖：「they needed a 3-and-D wing, and they got one」——他们要的是一个能投能防的锋线，现在有了。",
+      "examples": [
+        {
+          "tag": "解说",
+          "en": "He's the prototypical 3-and-D wing — no plays run for him, and he still changes the game.",
+          "cn": "他是标准的 3D 锋线：没有战术为他设计，他照样改变比赛。"
+        },
+        {
+          "tag": "赛场",
+          "en": "Every contender is hunting for a 3-and-D guy at the deadline.",
+          "cn": "每个争冠队到交易截止日都在找一个 3D 球员。"
+        },
+        {
+          "tag": "口语",
+          "en": "He doesn't need the ball to help you.",
+          "cn": "他不需要球权也能帮到你。"
+        }
+      ],
+      "note": "prototypical 是「标准的、模板级的」，比 typical 更强调「这就是这个类型的定义」。wing 指锋卫（2、3 号位），不是翅膀。",
+      "why_title": "wing 为什么是锋线",
+      "takeaway": "**3 是三分，D 是防守；中文缩成「3D」，结果和电影撞了名。**"
+    },
+    {
+      "word": "sixth man",
+      "cn": "第六人",
+      "theme": "数据",
+      "summary": "不是第六好的球员，是全队最会「从板凳上改变比赛」的那个人。",
+      "meaning": "sixth man = 第六人：不在首发阵容里，但上场时间接近主力、能在替补阶段改变比赛节奏的球员。NBA 每年有最佳第六人奖。",
+      "origin": [
+        "首发是五个人，第六人就是「第六个首发」——名义上替补，实际作用等于主力。这个词的精髓全在这个错位里：他不在场上开场，却决定比赛怎么走。",
+        "这个角色是资源分配想出来的：把一名得分手放到替补席，等于让对手的第二阵容整场都在挨打。所以强队常有一个「首发实力、替补身份」的人。",
+        "NBA 的 Sixth Man of the Year 从 1982 年开始颁。有意思的是，很多第六人自己并不喜欢这个身份——被叫「最佳替补」，听着像一种委婉的降级。"
+      ],
+      "cn_link": [
+        "两岸都译「第六人」，没有分歧。但中文还有一个更传神的说法：「超级替补」——强调他不是普通替补。台湾球评也说「板凳暴徒」，专指那种一上场就猛攻的第六人。",
+        "「板凳暴徒」这四个字比第六人更狠：它不数排位，只讲气质。中文在这类角色词上往往比英文更有画面感，因为中文爱用形容，英文爱用编号。"
+      ],
+      "scene": "第一节还剩四分钟，教练回头看替补席，那个人站起来脱掉训练服——解说会说「here comes the sixth man」，主场开始欢呼。",
+      "examples": [
+        {
+          "tag": "解说",
+          "en": "He's the best sixth man in the league — starter's minutes off the bench.",
+          "cn": "他是联盟最好的第六人：替补身份，首发时间。"
+        },
+        {
+          "tag": "赛场",
+          "en": "The bench outscored their starters in the first half.",
+          "cn": "上半场替补得分比首发还多。"
+        },
+        {
+          "tag": "口语",
+          "en": "He gives us a spark off the bench.",
+          "cn": "他从替补席上给球队点火。"
+        }
+      ],
+      "note": "off the bench 是「从替补席上来」，starter's minutes 是「首发级别的上场时间」。这两个短语常一起用，正好描述第六人的矛盾身份。",
+      "why_title": "off the bench 和 starter's minutes",
+      "takeaway": "**第六人不是第六好的球员，是那个用替补身份打首发时间的人。**"
     }
   ]
 }
