@@ -63,6 +63,12 @@ try:
     CSS_VER = hashlib.sha1((SCRIPTS / "site_style.css").read_bytes()).hexdigest()[:8]
 except Exception:
     CSS_VER = "1"
+# 字标图同理：12-05 换了新版字标，PNG 文件名没变，加指纹才不会让读者
+# continue 看到缓存里的旧三字款。
+try:
+    LOGO_VER = hashlib.sha1((BRAND / "wordmark-a.png").read_bytes()).hexdigest()[:8]
+except Exception:
+    LOGO_VER = "1"
 
 
 def nav_html(active: str, prefix: str) -> str:
@@ -177,6 +183,34 @@ def beijing_date(us_date: str) -> str:
         return d.strftime("%Y-%m-%d")
     except ValueError:
         return str(us_date or "")
+
+
+# 各栏目每天的常规出稿时刻（北京时间）。首页「最近更新」要按真实出稿先后排，
+# 但样本里只有日期、没有秒级时间戳，所以用这组固定时刻当同日内的先后依据。
+# 改动窗口时记得同步这里：文摘 07:30（含 08:30/09:40 兜底）、战报首档 14:07、
+# 英语 15:40、留洋周三 18:00 / 周六 14:00。
+PUBLISHED_HHMM = {"digest": (7, 30), "report": (14, 10),
+                  "english": (15, 45), "ncaa": (18, 0)}
+
+
+def published_at(a: dict) -> str:
+    """首页「最近更新」的排序键：折算成「北京日期 + 当天出稿时刻」。
+
+    不能只按 a["date"] 排——四个栏目的 date 口径不同：战报/英语存的是美国比赛日
+    （落到北京要 +1 天），文摘存的是北京出稿日，留洋存的是比赛周区间。混在一起排，
+    早上 07:30 出的文摘就会压住下午 14 点才出的战报，看起来像「刚发的排到了后面」。
+    """
+    kind = a.get("kind") or ""
+    d = str(a.get("date") or "")
+    if kind == "ncaa":
+        m = re.search(r"(\d{4}-\d{2}-\d{2})\s*[—–-]\s*(\d{4}-\d{2}-\d{2})",
+                      str(a.get("date_label") or ""))
+        if m:
+            d = m.group(2)
+    if kind in ("report", "english", "ncaa"):
+        d = beijing_date(d)
+    hh, mm = PUBLISHED_HHMM.get(kind, (23, 59))
+    return f"{d} {hh:02d}:{mm:02d}"
 
 
 def beijing_label(label: str, us_date: str) -> str:
@@ -310,8 +344,8 @@ def page(title: str, active: str, content: str, prefix: str = "",
 <body>
 <a class="skip" href="#main">跳到正文</a>
 <header class="site-head"><div class="wrap">
-  <a class="brand-mark" href="{prefix}index.html" aria-label="球不落首页">
-    <img class="logo" src="{prefix}assets/wordmark.png" alt="球不落">
+  <a class="brand-mark" href="{prefix}index.html" aria-label="一球不落首页">
+    <img class="logo" src="{prefix}assets/wordmark.png?v={LOGO_VER}" alt="球不落">
     <span><b>一球不落</b><small>EVERY BALL COUNTS</small></span>
   </a>
   <nav class="site-nav" aria-label="主导航">{nav}</nav>
@@ -893,6 +927,13 @@ def retitle(p: Path, url: str = "", a: dict | None = None) -> None:
     new = re.sub(r'<a class="back-home-link".*?</a>', "", new, flags=re.S)
     new = re.sub(r'[ \t]*<div class="wrap back-home"[^>]*>\s*<a [^>]*>.*?</a>\s*</div>\s*\n',
                  "", new, flags=re.S)
+    new = re.sub(r'assets/wordmark\.png(?!\?v=)', f'assets/wordmark.png?v={LOGO_VER}', new)
+    # 顶栏保留「球不落（字标图）+ 一球不落（文字）+ 英文副标」三层，
+    # 12-05 中途剥掉过一次，这里把历史页缺的补回来（幂等，只动 brand-mark 段）。
+    mb = re.search(r'<a class="brand-mark".*?</a>', new, re.S)
+    if mb and "一球不落" not in mb.group(0):
+        fixed = mb.group(0).replace("<span><small>", "<span><b>一球不落</b><small>", 1)
+        new = new[:mb.start()] + fixed + new[mb.end():]
     # 历史页同样要能被搜索引擎读懂：补 canonical / og / Article 结构化数据
     if url and 'rel="canonical"' not in new and "</head>" in new:
         host = SITE_BASE.rstrip("/")
@@ -1130,15 +1171,29 @@ def write_home(out: Path, groups: dict[str, list[dict]], base: str = "") -> None
   <p>{esc(c['desc'])}</p>
   <span class="col-latest">{lab}</span>
 </a>""")
-    recent = []
-    all_arts = []
-    for kind in ORDER:
-        # 战报历史会越来越长，首页「最近更新」只取最近两期，别把英语/留洋挤掉
-        arts = groups[kind][:2] if kind == "report" else groups[kind]
-        for a in arts:
-            all_arts.append((a, kind))
-    all_arts.sort(key=lambda pair: pair[0]["date"], reverse=True)
-    for a, kind in all_arts[:8]:
+    # ---- 最近更新（12-05 规则）----
+    # 固定名额：2 条战报 + 1 条留洋，剩下 5 个位置给文摘和英语里最新的；
+    # 凑不满就往下补，总共 8 条，不折行、不分页。
+    # 排序按 published_at（北京日期 + 出稿时刻）倒序，不按稿件里的 date——
+    # 那个 date 各栏目口径不同，会把早上的文摘排到下午的战报前面。
+    reports_n, ncaa_n, total_n = 2, 1, 8
+    recent: list[str] = []
+    picked: list[dict] = list(groups["report"][:reports_n])
+    picked += list(groups["ncaa"][:ncaa_n])
+    pool = sorted(list(groups["digest"]) + list(groups["english"]),
+                  key=published_at, reverse=True)
+    seen = {(a["kind"], a["slug"]) for a in picked}
+    for a in pool:
+        if len(picked) >= total_n:
+            break
+        key = (a["kind"], a["slug"])
+        if key not in seen:
+            picked.append(a)
+            seen.add(key)
+    picked.sort(key=published_at, reverse=True)
+    picked = picked[:total_n]
+    for a in picked:
+        kind = a["kind"]
         c = COL[kind]
         recent.append(
             f'<li><a href="{a["url"]}">'
@@ -1304,7 +1359,9 @@ def main() -> int:
         (out / kind).mkdir(parents=True, exist_ok=True)
     assets = out / "assets"
     assets.mkdir(parents=True, exist_ok=True)
-    for src, dst in [(BRAND / "wordmark-qiubuluo.png", assets / "wordmark.png"),
+    # 顶栏字标 12-05 换版：黑字「球不落」+ 末尾悬球（透明底），
+    # 旧 wordmark-qiubuluo.png 是三字描边款，留着不删，别再挂回去。
+    for src, dst in [(BRAND / "wordmark-a.png", assets / "wordmark.png"),
                      (BRAND / "avatar-square.png", assets / "avatar.png"),
                      (BRAND / "avatar-square.png", assets / "favicon.png"),
                      (BRAND / "avatar-square.png", assets / "apple-touch-icon.png"),

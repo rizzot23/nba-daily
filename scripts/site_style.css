@@ -950,11 +950,13 @@ img { max-width: 100%; }
     padding-bottom: 8px;
     flex-wrap: nowrap;
   }
-  .brand-mark { gap: 8px; flex: 0 0 auto; }
-  .brand-mark b { font-size: 17px; white-space: nowrap; }
-  .brand-mark img.logo { height: 24px; }
+  /* 12-05 换字标后顶栏是「图 + 一球不落 + 五项导航」三件套，一行放不下时
+     先缩字号和间距，绝不换行（换行后吸顶白吃掉一整行）。见下面两级窄屏。 */
+  .brand-mark { gap: 7px; flex: 0 0 auto; }
+  .brand-mark b { font-size: 16px; letter-spacing: .03em; white-space: nowrap; }
+  .brand-mark img.logo { height: 22px; }
   .brand-mark small { display: none; }
-  .site-nav { gap: 15px; font-size: 12.5px; width: auto; flex: 0 0 auto; }
+  .site-nav { gap: 14px; font-size: 12.5px; width: auto; flex: 0 0 auto; }
 
   .hero { padding-top: clamp(30px, 7vw, 46px); padding-bottom: 32px; }
   .hero .kicker { margin-bottom: 13px; font-size: 10.5px; }
@@ -1102,4 +1104,20 @@ img { max-width: 100%; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* ---------- 更窄屏：顶栏「图 + 一球不落 + 五个导航」要挤在一行 ---------- */
+/* 这两档的数值是量出来的，别随手放大：360 宽下把 b 提到 15px 或
+   logo 提到 22px，「留洋」就会被挤出屏幕。 */
+@media (max-width: 430px) {
+  .brand-mark { gap: 6px; }
+  .brand-mark b { font-size: 15px; }
+  .brand-mark img.logo { height: 21px; }
+  .site-nav { gap: 12px; font-size: 12px; }
+}
+@media (max-width: 370px) {
+  .site-head .wrap { padding-left: 14px; padding-right: 14px; }
+  .brand-mark b { font-size: 14px; letter-spacing: .01em; }
+  .brand-mark img.logo { height: 20px; }
+  .site-nav { gap: 10px; font-size: 11.5px; }
 }
