@@ -55,6 +55,8 @@ COL = {
                 "desc": "每天从 ESPN 的 NBA 报道里选一篇，摘两段原文，中文讲清这段在说什么。"},
 }
 ORDER = ["report", "english", "digest", "ncaa"]
+# 页脚联系邮箱（12-05 用户要求加回；之前「页脚不挂联系方式」的口径作废）
+MAIL = "rizzot@163.com"
 NAV = [("", "首页"), ("report/", "战报"), ("english/", "英语"),
        ("digest/", "文摘"), ("ncaa/", "留洋")]
 # 样式表加内容指纹：Pages 的 CSS 带 10 分钟缓存，改了样式不加版本号，
@@ -362,6 +364,7 @@ def page(title: str, active: str, content: str, prefix: str = "",
 <footer class="site-foot"><div class="wrap">
   <span><b>球不落</b> ｜ 每天一份 NBA 战报，只写场上发生的事 ｜ <a href="{prefix}subscribe.html">RSS 订阅</a></span>
   <span>基于公开赛事资料撰写，与 NBA、NCAA 及任何转播平台无关联。</span>
+  <span class="foot-mail">联系邮箱 · <a href="mailto:{MAIL}">{MAIL}</a></span>
 </div></footer>
 {script}
 </body>
@@ -936,6 +939,15 @@ def retitle(p: Path, url: str = "", a: dict | None = None) -> None:
     new = re.sub(r'[ \t]*<div class="wrap back-home"[^>]*>\s*<a [^>]*>.*?</a>\s*</div>\s*\n',
                  "", new, flags=re.S)
     new = re.sub(r'assets/wordmark\.png(?!\?v=)', f'assets/wordmark.png?v={LOGO_VER}', new)
+    # 旧页脚只有两行，补上联系邮箱（幂等；老页面是复制过来的，不补就永远没有）
+    if "rizzot@163.com" not in new and "</div></footer>" in new:
+        new = new.replace(
+            "</div></footer>",
+            f'  <span class="foot-mail">联系邮箱 · <a href="mailto:{MAIL}">{MAIL}</a></span>'
+            "\n</div></footer>", 1)
+    # 早先补过的那批页脚多出一个空行，顺手归一（幂等，纯空白不影响渲染）
+    new = new.replace('</span>\n\n  <span class="foot-mail">',
+                      '</span>\n  <span class="foot-mail">')
     # 历史页的 favicon 也补上指纹（12-05 图标改圆），顺手补 favicon.ico 备用引用
     new = re.sub(r'assets/favicon\.png(?!\?v=)', f'assets/favicon.png?v={ICON_VER}', new)
     if 'rel="alternate icon"' not in new:

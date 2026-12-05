@@ -941,6 +941,9 @@ img { max-width: 100%; }
   flex-wrap: wrap;
 }
 .site-foot .wrap > span { max-width: 520px; }
+/* 12-05 用户要求页脚加回联系邮箱：独占一行，不跟左边那句抢宽度。
+   放在 flex 里用 flex-basis:100% 换行；窄屏 .wrap 已是 column，自然落在最后。 */
+.site-foot .foot-mail { flex: 0 0 100%; max-width: none; }
 .site-foot b { color: var(--brand-ink); font-weight: 600; letter-spacing: .04em; }
 .site-foot a { color: var(--brand-ink); text-decoration: none; }
 .site-foot a:hover { text-decoration: underline; }
