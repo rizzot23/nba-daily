@@ -4,8 +4,15 @@
   <link>https://20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Fri, 04 Dec 2026 17:06:43 GMT</lastBuildDate>
+  <lastBuildDate>Sat, 05 Dec 2026 01:19:15 GMT</lastBuildDate>
   <atom:link href="https://20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>NBA 杯决赛地板致敬老球馆</title>
+      <link>https://20120122.xyz/digest/003.html</link>
+      <guid isPermaLink="true">https://20120122.xyz/digest/003.html</guid>
+      <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
+      <description>NBA 公布 2026 年杯赛决赛地板，设计致敬 Hinkle Fieldhouse。</description>
+    </item>
     <item>
       <title>克莱三分超雷·阿伦，历史第三</title>
       <link>https://20120122.xyz/digest/002.html</link>
@@ -138,12 +145,5 @@
       <guid isPermaLink="true">https://20120122.xyz/report/2026-11-07.html</guid>
       <pubDate>Sat, 07 Nov 2026 00:00:00 GMT</pubDate>
       <description>今天 7 场，最值得看的是魔术 119-126 勇士：交替领先 10 次，打平 14 次，打到加时才分出胜负。</description>
-    </item>
-    <item>
-      <title>赢球不写 win，今天三场都用了 hold off</title>
-      <link>https://20120122.xyz/english/001.html</link>
-      <guid isPermaLink="true">https://20120122.xyz/english/001.html</guid>
-      <pubDate>Sat, 07 Nov 2026 00:00:00 GMT</pubDate>
-      <description>同一天三场赛后稿，不约而同用了同一个短语。</description>
     </item>
 </channel></rss>
