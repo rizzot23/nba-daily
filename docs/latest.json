@@ -1,7 +1,7 @@
 {
-  "game_date": "2026-12-03",
-  "generated_at": "2026-12-04T22:08:20+08:00",
-  "total_games": 3,
+  "game_date": "2026-12-04",
+  "generated_at": "2026-12-05T14:49:07+08:00",
+  "total_games": 2,
   "rating_scale": [
     "夯",
     "顶级",
@@ -11,27 +11,38 @@
     "拉完了"
   ],
   "rating_counts": {
-    "夯": 1,
-    "顶级": 0,
+    "夯": 0,
+    "顶级": 1,
     "人上人": 1,
     "NPC": 0,
-    "拉": 1,
+    "拉": 0,
     "拉完了": 0
   },
   "postseason": false,
-  "headline": "奇才 121-125 热火",
-  "lead": "今天 3 场，最狠的一刻出在奇才 121-125 热火：克莱·汤普森剩 2.4 秒投进反超球，此后对手再没得分，他们一度落后 16 分。",
+  "headline": "马刺 129-122 独行侠",
+  "lead": "今天 2 场，最胶着的是马刺 129-122 独行侠：交替领先 6 次，打平 8 次，直到终场分差都没超过 5 分。",
   "focus": [
     {
-      "cn": "杨瀚森",
-      "state": "dnp",
-      "team": "开拓者",
-      "opp": "爵士",
-      "result": "胜",
-      "pts": "",
-      "reb": "",
-      "ast": "",
+      "cn": "詹姆斯",
+      "state": "played",
+      "team": "76人",
+      "opp": "老鹰",
+      "result": "负",
+      "pts": "28",
+      "reb": "4",
+      "ast": "4",
       "reason": ""
+    },
+    {
+      "cn": "文班亚马",
+      "state": "played",
+      "team": "马刺",
+      "opp": "独行侠",
+      "result": "胜",
+      "pts": "40",
+      "reb": "6",
+      "ast": "2",
+      "reason": "轰下 40 分"
     },
     {
       "cn": "库里",
@@ -56,17 +67,6 @@
       "reason": ""
     },
     {
-      "cn": "詹姆斯",
-      "state": "idle",
-      "team": "76人",
-      "opp": "",
-      "result": "",
-      "pts": "",
-      "reb": "",
-      "ast": "",
-      "reason": ""
-    },
-    {
       "cn": "杜兰特",
       "state": "idle",
       "team": "火箭",
@@ -78,9 +78,9 @@
       "reason": ""
     },
     {
-      "cn": "文班亚马",
+      "cn": "杨瀚森",
       "state": "idle",
-      "team": "马刺",
+      "team": "开拓者",
       "opp": "",
       "result": "",
       "pts": "",
@@ -89,145 +89,156 @@
       "reason": ""
     }
   ],
-  "breakouts": [],
+  "breakouts": [
+    {
+      "cn": "福克斯",
+      "reason": "三双 19分 10板 13助",
+      "rank": 2,
+      "pts": "19",
+      "reb": "10",
+      "ast": "13",
+      "team": "马刺",
+      "opp": "独行侠",
+      "result": "胜"
+    }
+  ],
   "records": [],
   "cover": {
-    "date": "2026年12月3日",
-    "away": "奇才",
-    "away_score": 121,
-    "away_color": "e31837",
-    "home": "热火",
-    "home_score": 125,
-    "home_color": "98002e",
-    "footer": "全联盟 3 场|今日最胶着"
+    "date": "2026年12月4日",
+    "away": "马刺",
+    "away_score": 129,
+    "away_color": "000000",
+    "home": "独行侠",
+    "home_score": 122,
+    "home_color": "0064b1",
+    "footer": "全联盟 2 场|今日最胶着"
   },
   "best_action": {
-    "player": "克莱·汤普森",
-    "kind": "clutch",
-    "dist_ft": null,
+    "player": "加福德",
+    "kind": "alley",
+    "dist_ft": 1,
     "period": 4,
-    "clock_sec": 2.4,
-    "game": "奇才 121-125 热火"
+    "clock_sec": 65.0,
+    "game": "马刺 129-122 独行侠"
   },
   "tomorrow": {
-    "date": "2026-12-04",
-    "date_cn": "12月4日（周五）",
+    "date": "2026-12-05",
+    "date_cn": "12月5日（周六）",
     "days_ahead": 1,
     "total": 2,
     "postseason": false,
     "pick": {
-      "away": "76人",
-      "home": "老鹰",
-      "away_record": "18-5",
-      "home_record": "13-8",
-      "bj_date": "12月5日",
-      "bj_time": "08:00",
+      "away": "灰熊",
+      "home": "开拓者",
+      "away_record": "15-8",
+      "home_record": "15-7",
+      "bj_date": "12月6日",
+      "bj_time": "11:00",
       "national": [
         "Prime Video"
       ],
       "stars": [
-        "詹姆斯"
+        "杨瀚森"
       ],
       "postseason": false,
       "facts": [
         "Prime Video 全美直播",
-        "NBA 杯小组赛",
-        "两边都赢得多（18胜5负 / 13胜8负）",
-        "詹姆斯 出战"
+        "NBA 杯 1/4 决赛",
+        "两队战绩咬在一起（15胜8负 / 15胜7负）",
+        "杨瀚森 出战"
       ],
-      "score": 174.1
+      "score": 202.6
     },
-    "watch": [
+    "picks": [
       {
-        "away": "马刺",
-        "home": "独行侠",
-        "bj_date": "12月5日",
-        "bj_time": "10:30",
+        "away": "灰熊",
+        "home": "开拓者",
+        "away_record": "15-8",
+        "home_record": "15-7",
+        "bj_date": "12月6日",
+        "bj_time": "11:00",
         "national": [
           "Prime Video"
         ],
-        "core": true
+        "stars": [
+          "杨瀚森"
+        ],
+        "postseason": false,
+        "facts": [
+          "Prime Video 全美直播",
+          "NBA 杯 1/4 决赛",
+          "两队战绩咬在一起（15胜8负 / 15胜7负）",
+          "杨瀚森 出战"
+        ],
+        "score": 202.6
+      },
+      {
+        "away": "凯尔特人",
+        "home": "活塞",
+        "away_record": "14-8",
+        "home_record": "14-7",
+        "bj_date": "12月6日",
+        "bj_time": "08:30",
+        "national": [
+          "Prime Video"
+        ],
+        "stars": [],
+        "postseason": false,
+        "facts": [
+          "Prime Video 全美直播",
+          "NBA 杯 1/4 决赛",
+          "两队战绩咬在一起（14胜8负 / 14胜7负）"
+        ],
+        "score": 175.6
       }
     ],
+    "watch": [],
     "status": "play"
   },
   "games": [
     {
-      "away": "奇才",
-      "home": "热火",
-      "away_score": 121,
-      "home_score": 125,
-      "label": "今日最胶着",
+      "away": "76人",
+      "home": "老鹰",
+      "away_score": 98,
+      "home_score": 107,
+      "label": "今日最大逆转",
       "rating": {
-        "key": "S",
-        "name": "夯",
-        "reason": "最后 2 秒反超，只差 4 分"
+        "key": "A",
+        "name": "顶级",
+        "reason": "落后 13 分翻盘，但最后拉开到 9 分"
       },
       "series": null,
       "overtimes": 0,
-      "hook": "热火一度落后 16 分，翻盘赢 4 分。",
+      "hook": "老鹰一度落后 13 分，翻盘赢 9 分。",
       "drama": {
-        "lead_changes": 9,
-        "ties": 15,
-        "comeback": 16,
-        "close_seconds_q4": 703,
-        "score": 182.0,
-        "clutch": {
-          "kind": "winner",
-          "period": 4,
-          "clock": 2.4,
-          "points": 1,
-          "margin": 1,
-          "before": 0,
-          "player_en": "Klay Thompson",
-          "side": "home",
-          "overtime": false
-        }
-      }
-    },
-    {
-      "away": "骑士",
-      "home": "公牛",
-      "away_score": 116,
-      "home_score": 104,
-      "label": null,
-      "rating": {
-        "key": "D",
-        "name": "拉",
-        "reason": "赢 12 分，末节没缠斗"
-      },
-      "series": null,
-      "overtimes": 0,
-      "hook": "骑士最多领先 22 分，最终赢 12 分。",
-      "drama": {
-        "lead_changes": 9,
-        "ties": 9,
-        "comeback": 7,
-        "close_seconds_q4": 15,
-        "score": 73.8,
+        "lead_changes": 3,
+        "ties": 2,
+        "comeback": 13,
+        "close_seconds_q4": 523,
+        "score": 75.1,
         "clutch": null
       }
     },
     {
-      "away": "爵士",
-      "home": "开拓者",
-      "away_score": 109,
-      "home_score": 118,
-      "label": "今日最大逆转",
+      "away": "马刺",
+      "home": "独行侠",
+      "away_score": 129,
+      "home_score": 122,
+      "label": "今日最胶着",
       "rating": {
         "key": "B",
         "name": "人上人",
-        "reason": "从落后 18 分打回来"
+        "reason": "只差 7 分"
       },
       "series": null,
       "overtimes": 0,
-      "hook": "全场交替领先 4 次、打平 5 次，开拓者最后阶段才拉开 9 分。",
+      "hook": "马刺最多领先 17 分，最终赢 7 分。",
       "drama": {
-        "lead_changes": 4,
-        "ties": 5,
-        "comeback": 18,
-        "close_seconds_q4": 133,
-        "score": 62.4,
+        "lead_changes": 6,
+        "ties": 8,
+        "comeback": 3,
+        "close_seconds_q4": 260,
+        "score": 76.5,
         "clutch": null
       }
     }
