@@ -104,6 +104,9 @@ def site_files() -> list[pathlib.Path]:
                 ".github/workflows/espn-digest.yml",
                 # 每日篮球英语的自动写稿脚本 + workflow（云端中午跑，同样怕漏）
                 "scripts/english_auto.py", "scripts/daily_english.py",
+                # 篮球词库：云端退词库期时要读，漏推就变成「词库是空的」直接跳过
+                # （12-05 加）
+                "scripts/lexicon.json",
                 ".github/workflows/english-auto.yml",
                 # 同步工具与看门狗：云端补漏、本机对齐线上都要用
                 "scripts/site_pull.py", "scripts/watchdog.py",
