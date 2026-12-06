@@ -148,7 +148,10 @@ img { max-width: 100%; }
   font-size: 11.5px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--brand-ink);
+  /* 12-06 用户要求与「中国人」同色：原来用 --brand-ink（深棕），现在统一到
+     品牌橙。小字配橙色靠 600 字重和字距撑住辨识度。 */
+  font-weight: 600;
+  color: var(--brand-accent);
   margin: 0 0 16px;
 }
 .hero .kicker::before, .archive-kicker::before, .entry-kicker::before {
@@ -191,13 +194,14 @@ img { max-width: 100%; }
   color: var(--ink-faint);
 }
 .hero .site-domain a {
-  color: var(--brand-ink);
+  /* 12-06 与 kicker、「中国人」统一用品牌橙；下划线取同色相浅一档 */
+  color: var(--brand-accent);
   font-weight: 600;
   text-decoration: none;
-  border-bottom: 1px solid rgba(180, 115, 58, .45);
+  border-bottom: 1px solid rgba(203, 116, 47, .45);
   padding-bottom: 1px;
 }
-.hero .site-domain a:hover { border-bottom-color: var(--brand-ink); }
+.hero .site-domain a:hover { border-bottom-color: var(--brand-accent); }
 .hero .rule {
   width: 44px;
   height: 2px;
