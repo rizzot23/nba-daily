@@ -370,7 +370,7 @@ def page(title: str, active: str, content: str, prefix: str = "",
 </div></header>
 {content}
 <footer class="site-foot"><div class="wrap">
-  <span><b>球不落</b> ｜ 每天一份 NBA 数据战报，只写场上发生的事 ｜ <a href="{prefix}subscribe.html">RSS 订阅</a></span>
+  <span><b>球不落</b> ｜ 每天一份 NBA 战报，只写场上发生的事 <span class="foot-rss">｜ <a href="{prefix}subscribe.html">RSS 订阅</a></span></span>
   <span>基于公开赛事资料撰写，与 NBA、NCAA 及任何转播平台无关联。</span>
   <span class="foot-mail">联系邮箱 · <a href="mailto:{MAIL}">{MAIL}</a></span>
 </div></footer>

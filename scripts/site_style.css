@@ -953,6 +953,10 @@ img { max-width: 100%; }
    12-05 追加「邮箱居中」：整行 + text-align:center（桌面两端对齐的 flex 里
    不加 text-align 会贴左）。 */
 .site-foot .foot-mail { flex: 0 0 100%; max-width: none; text-align: center; }
+/* 12-06 用户反馈：手机上「RSS 订阅」被拆成「RSS」+「订阅」两截。品牌句改回
+   「NBA 战报」（少一个字），同时把「｜ RSS 订阅」整块设成不可断，窄屏只会
+   整块折到下一行，不会把词切开。 */
+.site-foot .foot-rss { white-space: nowrap; }
 .site-foot b { color: var(--brand-ink); font-weight: 600; letter-spacing: .04em; }
 .site-foot a { color: var(--brand-ink); text-decoration: none; }
 .site-foot a:hover { text-decoration: underline; }
