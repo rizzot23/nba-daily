@@ -239,6 +239,22 @@ def main() -> int:
             rel = p.relative_to(ROOT).as_posix()
             if rel not in remote:
                 changed.append((rel, p, git_sha(p)))
+    # 最新一期快照 latest.json 一般由云端写，本机不碰；但如果本机刚重出过这一期
+    # （改了口径/重排），不同步上去两边就一直有差异，下次云端重建还会拿旧快照。
+    # 只在「本地比赛日 ≥ 云端比赛日」时推，避免把云端新补的一期顶回旧数据。
+    lp = ROOT / "docs" / "latest.json"
+    if lp.exists() and remote.get("docs/latest.json") != git_sha(lp):
+        try:
+            local_d = json.loads(lp.read_text(encoding="utf-8")).get("game_date", "")
+            blob = api("/contents/docs/latest.json", tok)
+            remote_d = json.loads(
+                base64.b64decode(blob["content"]).decode("utf-8")).get("game_date", "")
+        except Exception:
+            local_d = remote_d = ""
+        if local_d and local_d >= (remote_d or ""):
+            changed.append(("docs/latest.json", lp, git_sha(lp)))
+        else:
+            print(f"latest.json 本地 {local_d or '?'} 比云端 {remote_d or '?'} 旧，跳过不推")
     if not changed:
         print("本地产物与远端一致，无需推送。")
         write_baseline(ref)
