@@ -123,6 +123,10 @@ def main() -> int:
     print(f"  目标比赛日：{target}")
 
     did: list[str] = []
+    # 12-06 踩过：英语稿子写出来了，但排版脚本抛 KeyError，退出码 1，
+    # 整条 workflow 照样 success —— 手机上只看得到「绿」，看不到「什么都没出」。
+    # 所以失败的栏目单独记下来，写进 step summary 并让最后一步标红。
+    failed: list[str] = []
 
     # ① 战报：latest.json 是不是已经到这一天
     pub = published_report_date()
@@ -132,12 +136,16 @@ def main() -> int:
         if run([sys.executable, "scripts/fetch_nba.py"],
                {"REPORT_GAME_DATE": target}):
             did.append("战报")
+        else:
+            failed.append("战报")
 
     # ② 英语：同一天有没有稿子（15:00 之后才要求，白天太早别抢跑）
     if now.hour >= 15 and not has_date("每日英语-*.json", target):
         print(f"  → 补英语 {target}")
         if run([sys.executable, "scripts/english_auto.py", "--date", target]):
             did.append("英语")
+        else:
+            failed.append("英语")
 
     # ③ 文摘：今天有没有稿子（08:00 之后才要求）
     today = now.date().isoformat()
@@ -145,6 +153,8 @@ def main() -> int:
         print(f"  → 补文摘 {today}")
         if run([sys.executable, "scripts/espn_digest.py"]):
             did.append("文摘")
+        else:
+            failed.append("文摘")
 
     # ④ 留洋：只在周三 / 周六出（12-05 加。12-05 那天周六 14:00 这一档
     # 整档没投递，之前看门狗只盯战报/英语/文摘，留洋没人兜，白丢一周）
@@ -157,9 +167,23 @@ def main() -> int:
             print(f"  → 补留洋 {start} — {end}")
             if run([sys.executable, "scripts/ncaa_auto.py"]):
                 did.append("留洋")
+            else:
+                failed.append("留洋")
+
+    if failed:
+        msg = "、".join(failed)
+        print(f"  !! 补稿失败：{msg}（原因见上面的报错）")
+        set_output("failed", msg)
+        sp = os.environ.get("GITHUB_STEP_SUMMARY")
+        if sp:
+            with open(sp, "a", encoding="utf-8") as f:
+                f.write("### 看门狗补稿失败\n\n")
+                f.write(f"- 失败：{msg}\n")
+                f.write(f"- 补成功：{'、'.join(did) or '无'}\n")
+                f.write("\n补成功的部分照常提交；失败的栏目下一档会重试。\n")
 
     if not did:
-        print("  该出的都在，什么都不用做")
+        print("  该出的都在，什么都不用做" if not failed else "  只补失败，没有可提交的内容")
         set_output("changed", "false")
         return 0
 

@@ -91,3 +91,12 @@ jobs:
           done
           echo "连续三次推送失败，请检查仓库权限或分支保护设置"
           exit 1
+
+      # 补稿失败要让这次 run 标红（GitHub 会发通知），否则手机上只看到绿色，
+      # 实际某栏目一篇没出（12-06 英语排版崩溃就是这么被吞掉的）。
+      # 放在回写之后：补成功的稿子先提交，再标红。
+      - name: 有栏目补稿失败就标红
+        if: always() && steps.watch.outputs.failed != ''
+        run: |
+          echo "::error::看门狗补稿失败：${{ steps.watch.outputs.failed }}"
+          exit 1
