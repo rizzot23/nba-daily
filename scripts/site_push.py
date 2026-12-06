@@ -187,7 +187,9 @@ def main() -> int:
     ap.add_argument("--charts-missing", action="store_true",
                     help="补推线上缺失的走势图（只新增，已存在的一律不覆盖）")
     ap.add_argument("--force", action="store_true",
-                    help="忽略基线检查，强行推送（云端补过稿时会把新内容顶回旧版，慎用）")
+                    help="忽略基线检查与自动对齐，直接推当前本地文件（会把云端新内容顶回旧版，慎用）")
+    ap.add_argument("--no-pull", action="store_true",
+                    help="基线不一致时不自动对齐线上，只中止（默认会自动 pull + 重建）")
     args = ap.parse_args()
     OWNER, REPO = repo_of()
     tok = token_of()
@@ -196,17 +198,30 @@ def main() -> int:
     ref = api("/git/ref/heads/main", tok)["object"]["sha"]
 
     # 云端每天会自动补稿（战报/文摘/英语/留洋），每次补完 HEAD 都会变。
-    # 如果本地基线停在旧 HEAD，说明本地 docs/ 少了云端那次补稿的内容，
-    # 这时候推 index.html / feed.xml / sitemap.xml 就是「用旧列表盖掉新列表」。
+    # 基线停在旧 HEAD 就说明本地 docs/ 少了云端那次补稿的内容，这时候直接推
+    # index.html / feed.xml / sitemap.xml 就是「用旧列表盖掉新列表」（12-06 踩过）。
+    # 所以默认先自动对齐：pull 拉平线上 → offline 重建 → 再比对推送。
+    # 重建用 --offline 而不是在线模式：pull 之后本地 docs 已是最新，offline 只读
+    # 本地产物，不受 CDN 缓存影响（在线模式可能拉到缓存里的旧 latest.json）。
     base = read_baseline()
     if base and base != ref and not args.force:
-        print("⛔ 云端 HEAD 与本地基线不一致，先别推：")
-        print(f"   本地基线 {base[:10]} ｜ 远端 HEAD {ref[:10]}")
-        print("   多半是云端刚自动补过一期稿，本地 docs/ 还没跟上。")
-        print("   请先执行：python scripts/site_pull.py --apply")
-        print("   再：python scripts/site_build.py --out docs")
-        print("   （确认要强推，加 --force）")
-        return 2
+        if args.no_pull:
+            print("⛔ 云端 HEAD 与本地基线不一致，先别推：")
+            print(f"   本地基线 {base[:10]} ｜ 远端 HEAD {ref[:10]}")
+            print("   请先执行：python scripts/site_pull.py --apply")
+            print("   再：python scripts/site_build.py --out docs")
+            return 2
+        print(f"⚠ 云端 HEAD 变了（{base[:8]} → {ref[:8]}），多半是云端刚补过稿。")
+        print("  自动对齐：pull 拉平线上 → 重建站点……")
+        for cmd in ([sys.executable, str(ROOT / "scripts" / "site_pull.py"), "--apply"],
+                    [sys.executable, str(ROOT / "scripts" / "site_build.py"),
+                     "--offline", "--out", "docs"]):
+            r = subprocess.run(cmd, cwd=str(ROOT))
+            if r.returncode != 0:
+                print("对齐失败，已中止，没有改动云端。")
+                return 3
+        ref = api("/git/ref/heads/main", tok)["object"]["sha"]
+        print(f"  对齐完成，远端 HEAD {ref[:10]}")
 
     tree = api("/git/trees/" + ref + "?recursive=1", tok)["tree"]
     remote = {e["path"]: e["sha"] for e in tree if e["type"] == "blob"}
