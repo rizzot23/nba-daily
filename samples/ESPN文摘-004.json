@@ -1,0 +1,68 @@
+{
+  "no": 4,
+  "date": "2026-12-06",
+  "date_label": "2026 年 12 月 6 日",
+  "title": "老鹰末节翻盘，76人关键球金身告破",
+  "summary": "老鹰NBA杯八强战逆转76人，威金斯末节18分，76人关键球13连胜终结。",
+  "why": "一场NBA杯淘汰赛，既有末节翻盘的戏剧性，又终结了76人关键球不败的标签，还带出威金斯和詹姆斯两条人物线，信息密度高。",
+  "source_title": "Hawks end Sixers' perfect run in clutch games, advance to NBA Cup semifinals",
+  "source_url": "https://www.espn.com/nba/story/_/id/50690040/hawks-rally-sixers-clutch-advance-nba-cup-semifinals",
+  "source_byline": "Kris Rhim",
+  "source_date": "2026-12-05",
+  "source_id": "50690040",
+  "title_note": {
+    "read": "标题一句话交代老鹰终结76人关键球全胜、自己进半决赛；用现在时end和advance，把刚发生的事写得像正在发生，省略了比分和对手，只留结果。",
+    "points": [
+      {
+        "text": "end",
+        "kind": "词义",
+        "note": "字面「结束」，这里指终结对手的不败纪录，比beat更强调「打破」的意味。"
+      },
+      {
+        "text": "perfect run",
+        "kind": "搭配",
+        "note": "perfect run指一段全胜的势头，run在此不是「跑」而是「连续表现」，体育报道常用。"
+      },
+      {
+        "text": "in clutch games",
+        "kind": "词义",
+        "note": "clutch games指比分胶着的关键时刻比赛，是NBA语境里的固定说法，点明全胜的限定范围。"
+      }
+    ]
+  },
+  "pairs": [
+    {
+      "en": "The Sixers entered the fourth quarter with a five-point lead, and though it was slipping away, they were in familiar territory. Philadelphia had gone a league-best 13-0 in clutch games entering Friday and was tied with Atlanta for the most double-digit comeback victories this season.",
+      "cn": "这段把76人的处境讲透了：带着5分优势进末节，眼看优势在流失，但他们本该最习惯这种局面——赛前关键球13胜0负联盟第一，逆转胜场也和老鹰并列最多。换句话说，这是他们最擅长的剧本，结果却被翻盘，反差正是新闻点。表达上 **slipping away** 形象地写优势「一点点溜走」，**in familiar territory** 是「处在熟悉的境地」，常用来铺垫反差。",
+      "keys": [
+        {
+          "text": "slipping away",
+          "note": "（优势）悄悄溜走、逐渐失去"
+        },
+        {
+          "text": "in familiar territory",
+          "note": "处在熟悉的境地，常为反差铺垫"
+        }
+      ]
+    },
+    {
+      "en": "The Hawks reserve, who was scoreless through three quarters, erupted for 18 points in the fourth -- the most he has scored in any quarter of his career -- outscoring the Sixers (16) by himself in the period.",
+      "cn": "这段写威金斯的爆发：前三节一分未得，末节突然砍下18分，创个人单节得分新高，一个人得分比76人全队末节还多。**erupted for** 是「爆发砍下」，比scored生动；**scoreless** 指「一分未得」，两个词把前后反差拉满。这种「替补奇兵」叙事是淘汰赛报道的经典角度。",
+      "keys": [
+        {
+          "text": "erupted for",
+          "note": "爆发砍下（多少分），写突然得分潮"
+        },
+        {
+          "text": "scoreless",
+          "note": "一分未得的"
+        }
+      ]
+    }
+  ],
+  "takeaway": "关键球不败的标签，一夜被老鹰撕掉。",
+  "source_note": "本文节选并解读 ESPN 原文（Hawks end Sixers' perfect run in clutch games, advance to NBA Cup semifinals，Kris Rhim，2026-12-05），版权归原作者所有；中文解读为原创。",
+  "disclaimer": "与 ESPN、NBA 及任何转播平台无关联。",
+  "generated_at": "2026-12-06T09:22:24+08:00",
+  "_source_words": 616
+}
