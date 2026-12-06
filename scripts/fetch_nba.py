@@ -2481,7 +2481,8 @@ def render_game(g, label_key=None, highlight=None, watch_note=None):
         )
     # 12-06：贴了标签的「拉 / 拉完了」也要把数据理由留在行尾。标签只说明
     # 「这天里它最值得看」，不说明这场好看——两者并排摆着必须有一句话解释。
-    if rating["key"] in ("D", "F") and label_key in LABELS:
+    # 「今日最平淡」除外：标签本身就是理由，再补一句「赢 20 分，全程没缠斗」是废话。
+    if rating["key"] in ("D", "F") and label_key in LABELS and label_key != "flat":
         badges.append(
             f'<span style="font-size:11px;line-height:1.6;color:{COLOR_MUTED};'
             f'font-family:{FONT};">{esc(rating["reason"])}</span>'
