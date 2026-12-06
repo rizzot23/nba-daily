@@ -2445,7 +2445,14 @@ def render_game(g, label_key=None, highlight=None, watch_note=None):
     badges = []
     if rating["key"]:
         reason, reason_color = "", COLOR_MUTED
-        if watch_note and label_key not in LABELS:
+        # 12-06 用户反馈：全场都不精彩的日子会出现「评级拉」和「今日最胶着」
+        # 并排贴在一起，读者看不出为什么评得这么低、又被标成最胶着。
+        # 所以「拉 / 拉完了」一律把评级自己的数据理由补上一句（有没有贴标签、
+        # 有没有绝杀都不例外）——标签只说明它在这天里最值得看，不代表它好看。
+        low = rating["key"] in ("D", "F")
+        if low and label_key not in LABELS:
+            reason = rating["reason"]
+        elif watch_note and label_key not in LABELS:
             reason, reason_color = f"值得看 · {watch_note}", COLOR_ACCENT
         elif not clutch and label_key not in LABELS:
             reason = rating["reason"]
@@ -2471,6 +2478,13 @@ def render_game(g, label_key=None, highlight=None, watch_note=None):
             f'<span style="display:inline-block;font-size:11px;line-height:1.6;color:#ffffff;'
             f'background:{color};padding:2px 9px;letter-spacing:1px;margin-right:5px;'
             f'font-family:{FONT};">{text}</span>'
+        )
+    # 12-06：贴了标签的「拉 / 拉完了」也要把数据理由留在行尾。标签只说明
+    # 「这天里它最值得看」，不说明这场好看——两者并排摆着必须有一句话解释。
+    if rating["key"] in ("D", "F") and label_key in LABELS:
+        badges.append(
+            f'<span style="font-size:11px;line-height:1.6;color:{COLOR_MUTED};'
+            f'font-family:{FONT};">{esc(rating["reason"])}</span>'
         )
     if badges:
         detail = (
