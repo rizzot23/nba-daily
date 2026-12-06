@@ -125,7 +125,8 @@ def render_md(d: dict) -> str:
     ]
     if d.get("other_quotes"):
         out += ["另外两处是：", ""]
-        out += [f'- "{q["en"]}"（{q["cn"]}）' for q in d["other_quotes"]] + [""]
+        out += [f'- "{q.get("en") or ""}"（{q.get("cn") or ""}）'
+                for q in d["other_quotes"] if isinstance(q, dict)] + [""]
     out += [
         "## " + S["meaning"],
         "",
@@ -136,7 +137,8 @@ def render_md(d: dict) -> str:
         out += [d["contrast_intro"], ""]
     if d.get("contrast"):
         out += ["| 用法 | 意思 | 例子 |", "| --- | --- | --- |"]
-        out += [f'| {c["usage"]} | **{c["cn"]}** | {c["example"]} |' for c in d["contrast"]]
+        out += [f'| {c.get("usage") or ""} | **{c.get("cn") or ""}** | {c.get("example") or ""} |'
+                for c in d["contrast"] if isinstance(c, dict)]
         out += [""]
     out += [p for p in d.get("extra") or []] + [""]
     # 001 期讲的是 hold off（替代 won / beat），标题写死了；之后每期换词，
@@ -144,8 +146,10 @@ def render_md(d: dict) -> str:
     if d.get("why"):
         out += ["## " + S["why"], ""] + [p for p in d["why"]] + [""]
     out += ["## 配套例句", ""]
-    for i, e in enumerate(d["examples"], 1):
-        out += [f"{i}. **{e['tag']}**：{e['en']}", f"   {e['cn']}"]
+    for i, e in enumerate(d.get("examples") or [], 1):
+        if not isinstance(e, dict) or not str(e.get("en") or "").strip():
+            continue
+        out += [f'{i}. **{e.get("tag") or ""}**：{e["en"]}', f'   {e.get("cn") or ""}']
     out += [
         "",
         "## 一句话记住",
@@ -213,14 +217,16 @@ def render_html(d: dict) -> str:
     if d.get("contrast_intro"):
         p += [para(d["contrast_intro"])]
     for c in d.get("contrast") or []:
+        if not isinstance(c, dict):
+            continue
         p.append(
             f'<div style="background:{SOFT_2};border-left:3px solid {RULE};'
             f'padding:9px 13px;margin:8px 0;border-radius:3px;">'
-            f'<div style="font-size:15px;font-weight:bold;color:{INK};">{esc(c["usage"])}'
+            f'<div style="font-size:15px;font-weight:bold;color:{INK};">{esc(c.get("usage") or "")}'
             f'<span style="color:{ACCENT};font-size:14px;margin-left:9px;">'
-            f'{esc(c["cn"])}</span></div>'
+            f'{esc(c.get("cn") or "")}</span></div>'
             f'<div style="font-size:14px;color:{MID};margin-top:3px;">'
-            f'{esc(c["example"])}</div></div>'
+            f'{esc(c.get("example") or "")}</div></div>'
         )
     p += [para(x) for x in d.get("extra") or []]
 
@@ -228,14 +234,20 @@ def render_html(d: dict) -> str:
         p += [section(S["why"])] + [para(x) for x in d["why"]]
 
     p += [section("配套例句")]
-    for i, e in enumerate(d["examples"], 1):
+    for i, e in enumerate(d.get("examples") or [], 1):
+        # 12-06 云端踩过：模型偶尔漏写例句的中文译文字段，这里硬索引直接
+        # KeyError 把排版整个崩掉（稿子已写好却发不出去）。一律 get 兜底，
+        # 缺英文的整条跳过，缺中文的空着——渲染层不能成为发布成败的单点。
+        if not isinstance(e, dict) or not str(e.get("en") or "").strip():
+            continue
         p.append(
             f'<div style="background:{SOFT_2};padding:10px 14px;margin:8px 0;border-radius:3px;">'
             f'<div style="font-size:15px;line-height:1.85;">'
             f'<span style="display:inline-block;background:{MAIN};color:#ffffff;'
             f'font-size:12px;font-weight:bold;padding:0 7px;border-radius:3px;'
-            f'margin-right:8px;">{i} · {esc(e["tag"])}</span>{esc(e["en"])}</div>'
-            f'<div style="font-size:14px;color:{MID};margin-top:4px;">{esc(e["cn"])}</div></div>'
+            f'margin-right:8px;">{i} · {esc(e.get("tag") or "")}</span>{esc(e["en"])}</div>'
+            f'<div style="font-size:14px;color:{MID};margin-top:4px;">'
+            f'{esc(e.get("cn") or "")}</div></div>'
         )
 
     p += [

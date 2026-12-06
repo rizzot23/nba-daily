@@ -1,0 +1,92 @@
+{
+  "no": 11,
+  "date": "2026-12-05",
+  "date_label": "2026 年 12 月 5 日比赛日",
+  "word": "run into",
+  "title": "撞上老毛病：run into 的三种用法",
+  "summary": "run into 不只是「撞上」，更是「碰上麻烦」。",
+  "context_lead": "今天两场 NBA Cup 八强战，赢家都进了半决赛。凯尔特人 117-103 拿下活塞，第三节一波 38-23 把半场落后 8 分的局面翻了过来；灰熊 102-88 收拾开拓者，主场等着马刺。活塞这场输球的原因很具体——又是篮板。",
+  "context_bullets": [
+    "凯尔特人 117-103 击败活塞，晋级 NBA Cup 半决赛，周二晚客场对老鹰。",
+    "塔图姆 27 分、普里查德 23 分；活塞的奥萨尔·汤普森拿下 18 分 13 篮板 10 助攻的三双，但康宁汉姆（膝）和杜伦（腿筋/脚踝）都没打。",
+    "活塞半场 59-51 领先，第三节被凯尔特人打了一个 38-23，篮板这一节是 13-3，三节结束变成 89-82 落后。",
+    "灰熊这边，卡姆·斯宾塞投进 5 记三分、拿到 24 分，球队篮板 59-48 压制开拓者，把对手命中率限制在 36.2%。"
+  ],
+  "context_close": "活塞的问题不是今天才有的，赛后稿里用了一个特别好用的短语——run into。",
+  "quote": "Detroit led 59-51 at halftime, but ran into the same rebounding issues that have been a problem since Duren sustained his hamstring injury in the first week of the season.",
+  "quote_source": "AP，Pistons vs Celtics 赛后稿（2026-12-05）",
+  "other_quotes": [
+    {
+      "en": "Boston finished the quarter with a 13-3 edge on the glass",
+      "cn": "on the glass 就是「在篮板球上」，edge on the glass 即篮板占优，这一节 13-3。"
+    },
+    {
+      "en": "held the Blazers to 36.2% shooting",
+      "cn": "hold sb to + 百分比，把对手命中率压到某个数，防守端常用说法。"
+    }
+  ],
+  "meaning": "**run into** = 碰上、撞上（麻烦、问题、困难）；也可以指撞到具体的东西，或者偶然遇到某个人。",
+  "contrast_intro": "同一个短语，后面接什么，意思就跟着变。",
+  "contrast": [
+    {
+      "usage": "run into + 问题/麻烦",
+      "cn": "碰上、遭遇（多为不好的事）",
+      "example": "The Pistons ran into foul trouble early in the third. 活塞第三节刚开始就碰上了犯规麻烦。"
+    },
+    {
+      "usage": "run into + 人",
+      "cn": "偶然碰见、巧遇",
+      "example": "I ran into our old assistant coach at the airport. 我在机场碰见了以前的助教。"
+    },
+    {
+      "usage": "run into + 数字",
+      "cn": "达到（某个数量，多指钱、时间）",
+      "example": "The rebuild could run into three or four seasons. 这轮重建可能要花上三四个赛季。"
+    }
+  ],
+  "extra": [
+    "篮球里 glass 就是篮板，on the glass 是「篮板球上」，off the glass 是「打板」，两个都很常见。",
+    "run into 后面接 trouble、problems、debt、traffic 这类词，几乎都是「摊上事」的语气，比 meet 更口语。"
+  ],
+  "why_title": "为什么不直接写「遇到问题」",
+  "why": [
+    "run into 自带「不请自来、躲不开」的味道，正好对上活塞那块一直没修好的篮板短板。",
+    "比起 meet with problems 这种书面说法，run into 是球员和记者嘴里更常用的口语词。",
+    "它还能一词多用，接人是偶遇、接物是撞上、接问题是遭遇，记一个顶三个。"
+  ],
+  "examples": [
+    {
+      "tag": "赛场",
+      "en": "Memphis never ran into serious trouble after the first quarter.",
+      "cn": "灰熊首节之后就再没碰上什么真正的麻烦。"
+    },
+    {
+      "tag": "日常",
+      "en": "I ran into my old teammate at the grocery store yesterday.",
+      "cn": "我昨天在超市碰见了以前的队友。"
+    },
+    {
+      "tag": "易混",
+      "en": "The truck ran into the guardrail on the way out of the arena.",
+      "cn": "卡车在离开球馆的路上撞上了护栏——这里的 run into 是实打实「撞上去」。"
+    }
+  ],
+  "takeaway": "**run into 接麻烦是「摊上」，接人是「碰见」，接东西是「撞上」。**",
+  "closing": "明天见。",
+  "source_note": "原句引自 2026-12-05 ESPN / AP 赛后报道，仅作语言讲解引用，出处已标明；中文讲解、译文与例句均为原创。",
+  "disclaimer": "本文内容基于公开赛事资料独立撰写，与 NBA 及任何转播平台无关联。",
+  "generated_at": "2026-12-06T19:23:15+08:00",
+  "_words_history": [
+    "每日英语-001 hold off（2026-11-07）",
+    "每日英语-002 snap（2026-11-11）",
+    "每日英语-003 shy of（2026-11-13）",
+    "每日英语-004 seal（2026-11-18）",
+    "每日英语-005 squander（2026-11-22）",
+    "每日英语-006 clinch（2026-11-24）",
+    "每日英语-007 for good（2026-12-01）",
+    "每日英语-008 coast to（2026-12-02）",
+    "每日英语-009 tune up（2026-12-03）",
+    "每日英语-010 spoil（2026-12-04）",
+    "011 run into（2026-12-05）"
+  ]
+}

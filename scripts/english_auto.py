@@ -587,7 +587,19 @@ def validate(d: dict, materials: str, words: list[str]) -> None:
     for w in words:
         if re.search(rf"\b{re.escape(word)}\b", w, re.I):
             raise RuntimeError(f"词条 {word} 与已讲词重复：{w}")
-    print(f"  校验通过：原句逐字命中素材、词条 {word} 未重复")
+    # 12-06 云端踩过：模型漏写例句的中文译文，校验放过去、排版崩了，
+    # 稿子写好了却没发出去。结构问题必须在落盘前拦下（会降级改讲词库）。
+    exs = d.get("examples")
+    if not isinstance(exs, list) or not exs:
+        raise RuntimeError("配套例句为空")
+    for i, e in enumerate(exs, 1):
+        if not isinstance(e, dict):
+            raise RuntimeError(f"第 {i} 条例句不是对象")
+        if not str(e.get("en") or "").strip():
+            raise RuntimeError(f"第 {i} 条例句没有英文")
+        if not str(e.get("cn") or "").strip():
+            raise RuntimeError(f"第 {i} 条例句缺中文译文")
+    print(f"  校验通过：原句逐字命中素材、词条 {word} 未重复、{len(exs)} 条例句结构完整")
 
 
 def main() -> None:
