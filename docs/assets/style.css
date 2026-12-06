@@ -957,8 +957,11 @@ img { max-width: 100%; }
    「NBA 战报」（少一个字），同时把「｜ RSS 订阅」整块设成不可断，窄屏只会
    整块折到下一行，不会把词切开。 */
 .site-foot .foot-rss { white-space: nowrap; }
-.site-foot b { color: var(--brand-ink); font-weight: 600; letter-spacing: .04em; }
-.site-foot a { color: var(--brand-ink); text-decoration: none; }
+/* 12-06 用户要求：页脚「球不落」「RSS 订阅」的棕色跟首页「中国人」统一，
+   改用 --brand-accent（#cb742f）。这是 12px 小字，accent 单用只有 3.23:1，
+   照 kicker 的既有处理加 600 字重撑辨识度（审美优先，已在记忆里记过）。 */
+.site-foot b { color: var(--brand-accent); font-weight: 600; letter-spacing: .04em; }
+.site-foot a { color: var(--brand-accent); text-decoration: none; font-weight: 600; }
 .site-foot a:hover { text-decoration: underline; }
 
 /* ---------- 窄屏 ---------- */
