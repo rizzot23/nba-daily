@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import datetime
 import json
 import pathlib
 import re
@@ -35,6 +36,33 @@ import urllib.request
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OWNER = "rizzot23"
 REPO = "nba-daily"
+SYNC_FILE = ROOT / ".workbuddy" / "remote_sync.json"
+
+
+def read_baseline() -> str:
+    """上次 site_pull / site_push 时记下的远端 HEAD。"""
+    try:
+        return json.loads(SYNC_FILE.read_text(encoding="utf-8")).get("remote_sha", "")
+    except Exception:
+        return ""
+
+
+def write_baseline(sha: str) -> None:
+    """推送成功后把基线挪到新提交，否则下一次会被自己的提交判成“云端变过”。"""
+    try:
+        old = json.loads(SYNC_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        old = {}
+    old.update({
+        "synced_at": datetime.datetime.now(datetime.timezone.utc)
+                              .isoformat(timespec="seconds"),
+        "remote_sha": sha,
+    })
+    try:
+        SYNC_FILE.write_text(json.dumps(old, ensure_ascii=False, indent=2),
+                             encoding="utf-8")
+    except Exception:
+        pass
 
 
 def repo_of() -> tuple[str, str]:
@@ -109,7 +137,11 @@ def site_files() -> list[pathlib.Path]:
                 "scripts/lexicon.json",
                 ".github/workflows/english-auto.yml",
                 # 同步工具与看门狗：云端补漏、本机对齐线上都要用
-                "scripts/site_pull.py", "scripts/watchdog.py",
+                "scripts/site_pull.py", "scripts/site_push.py",
+                "scripts/watchdog.py",
+                # 抓单篇新闻正文的小工具（12-05 加）：本地人工补录留洋时用，
+                # 仓库里得有，否则换机器/重建仓库就没了
+                "scripts/fetch_news.py",
                 ".github/workflows/daily-watchdog.yml"):
         p = ROOT / rel
         if p.exists():
@@ -125,6 +157,11 @@ def site_files() -> list[pathlib.Path]:
                            "docs/robots.txt", "docs/sitemap.xml",
                            "docs/subscribe.html")
                 or re.match(r"docs/(report|english|digest|ncaa)/[^/]+\.html$", rel)):
+            out.append(p)
+    # 留洋「样例」= 当前这一期：site_build 会把它和归档一起按 mtime 排、同区间去重，
+    # 漏推的话云端重建可能拿到旧的样例、把刚补好的一期顶回线上（12-05 踩过一次）。
+    for p in (ROOT / "samples").glob("中国球员留洋-样例.*"):
+        if p.is_file():
             out.append(p)
     # 「上一版」是覆盖前的本地备份，不进公开仓库
     for p in (ROOT / "samples" / "archive").glob("中国球员留洋-[0-9]*.*"):
@@ -149,12 +186,28 @@ def main() -> int:
     ap.add_argument("--msg", default="站点更新：重建页面与样式", help="提交信息")
     ap.add_argument("--charts-missing", action="store_true",
                     help="补推线上缺失的走势图（只新增，已存在的一律不覆盖）")
+    ap.add_argument("--force", action="store_true",
+                    help="忽略基线检查，强行推送（云端补过稿时会把新内容顶回旧版，慎用）")
     args = ap.parse_args()
     OWNER, REPO = repo_of()
     tok = token_of()
     print(f"仓库：{OWNER}/{REPO}")
 
     ref = api("/git/ref/heads/main", tok)["object"]["sha"]
+
+    # 云端每天会自动补稿（战报/文摘/英语/留洋），每次补完 HEAD 都会变。
+    # 如果本地基线停在旧 HEAD，说明本地 docs/ 少了云端那次补稿的内容，
+    # 这时候推 index.html / feed.xml / sitemap.xml 就是「用旧列表盖掉新列表」。
+    base = read_baseline()
+    if base and base != ref and not args.force:
+        print("⛔ 云端 HEAD 与本地基线不一致，先别推：")
+        print(f"   本地基线 {base[:10]} ｜ 远端 HEAD {ref[:10]}")
+        print("   多半是云端刚自动补过一期稿，本地 docs/ 还没跟上。")
+        print("   请先执行：python scripts/site_pull.py --apply")
+        print("   再：python scripts/site_build.py --out docs")
+        print("   （确认要强推，加 --force）")
+        return 2
+
     tree = api("/git/trees/" + ref + "?recursive=1", tok)["tree"]
     remote = {e["path"]: e["sha"] for e in tree if e["type"] == "blob"}
 
@@ -173,6 +226,7 @@ def main() -> int:
                 changed.append((rel, p, git_sha(p)))
     if not changed:
         print("本地产物与远端一致，无需推送。")
+        write_baseline(ref)
         return 0
 
     print(f"远端 HEAD：{ref[:10]}｜待更新 {len(changed)} 个文件：")
@@ -198,6 +252,7 @@ def main() -> int:
         "message": args.msg,
         "tree": new_tree["sha"], "parents": [ref]})
     api("/git/refs/heads/main", tok, "PATCH", {"sha": commit["sha"], "force": False})
+    write_baseline(commit["sha"])
 
     try:
         api("/pages/builds", tok, "POST", {})
