@@ -2944,7 +2944,7 @@ def render_page(games, game_date, display_date, tomorrow=None):
   {render_tomorrow(tomorrow)}
 
   <div style="font-size:12px;color:#b0b0b0;line-height:1.8;margin-top:6px;">
-    <span style="color:{COLOR_ACCENT};">球不落</span> ｜ 每天一份 NBA 战报，只写场上发生的事<br>
+    <span style="color:{COLOR_ACCENT};">球不落</span> ｜ 每天一份 NBA 数据战报，只写场上发生的事<br>
     本文基于公开赛事数据独立撰写，与 NBA 及任何转播平台无关联。<br>
     比赛日 {esc(game_date)}（美国时间）｜ 数据来源：ESPN
   </div>

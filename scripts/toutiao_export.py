@@ -440,7 +440,7 @@ def report_web_body(raw_html: str) -> str:
 
 
 def report_body(d: dict) -> str:
-    md = [f"# {d.get('game_date', '')} NBA 战报 · {d.get('headline', '')}",
+    md = [f"# {d.get('game_date', '')} NBA 数据战报 · {d.get('headline', '')}",
           f"> {d.get('lead', '')}", "", "## 焦点球星", ""]
     for f in d.get("focus", []):
         name = f"**{f.get('cn', '')}**"

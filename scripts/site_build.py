@@ -45,7 +45,7 @@ BASE = "https://rizzot23.github.io/nba-daily/"
 SITE_BASE = "https://20120122.xyz"
 
 COL = {
-    "report":  {"name": "战报", "short": "战报", "full": "NBA 战报", "color": "#c2410c",
+    "report":  {"name": "战报", "short": "战报", "full": "NBA 数据战报", "color": "#c2410c",
                 "desc": "每天一份。焦点球星、评级、关键回合和走势图，只写场上发生的事。"},
     "english": {"name": "每日篮球英语", "short": "英语", "full": "每日篮球英语", "color": "#3f70ab",
                 "desc": "从当天的比赛里捡一个用得上的词句。"},
@@ -293,7 +293,7 @@ def ld_website(base: str) -> str:
         "alternateName": ["Every Ball Counts", "球不落"],
         "url": host + "/",
         "inLanguage": "zh-CN",
-        "description": "每天一份 NBA 战报、每日篮球英语、中国球员留洋追踪。",
+        "description": "每天一份 NBA 数据战报、每日篮球英语、中国球员留洋追踪。",
     }, ensure_ascii=False)
 
 
@@ -370,7 +370,7 @@ def page(title: str, active: str, content: str, prefix: str = "",
 </div></header>
 {content}
 <footer class="site-foot"><div class="wrap">
-  <span><b>球不落</b> ｜ 每天一份 NBA 战报，只写场上发生的事 ｜ <a href="{prefix}subscribe.html">RSS 订阅</a></span>
+  <span><b>球不落</b> ｜ 每天一份 NBA 数据战报，只写场上发生的事 ｜ <a href="{prefix}subscribe.html">RSS 订阅</a></span>
   <span>基于公开赛事资料撰写，与 NBA、NCAA 及任何转播平台无关联。</span>
   <span class="foot-mail">联系邮箱 · <a href="mailto:{MAIL}">{MAIL}</a></span>
 </div></footer>
@@ -474,7 +474,7 @@ def scan_report_history() -> list[dict]:
         except Exception:
             continue
         h1 = re.search(r"<h1[^>]*>(.*?)</h1>", s, re.S)
-        title = re.sub(r"<[^>]+>", "", h1.group(1)).strip() if h1 else f"{m.group(1)} NBA 战报"
+        title = re.sub(r"<[^>]+>", "", h1.group(1)).strip() if h1 else f"{m.group(1)} NBA 数据战报"
         meta = re.search(r'<p class="meta"><i>(.*?)</i>', s, re.S)
         label = re.sub(r"<[^>]+>", "", meta.group(1)).strip() if meta else f"{m.group(1)}（美国时间）"
         dm = re.search(r'<meta name="description" content="([^"]*)"', s, re.S)
@@ -535,7 +535,7 @@ def collect_report(offline: bool) -> list[dict]:
         history.sort(key=lambda a: a["date"], reverse=True)
         return history[:REPORT_KEEP]
     date = str(d.get("game_date") or "")
-    title = d.get("headline") or (f"{date} NBA 战报" if date else "NBA 战报")
+    title = d.get("headline") or (f"{date} NBA 数据战报" if date else "NBA 数据战报")
     desc = d.get("lead") or ""
     # 本文更新北京时间（精确到分钟）：latest.json 的 generated_at 是带 +08:00 的 ISO 串。
     # 只取日期 + 时分，别把秒和时区露出来。
@@ -817,7 +817,7 @@ def write_subscribe(out: Path, base: str) -> None:
 
   <section class="sub-sec">
     <h2>会收到什么</h2>
-    <p>三个栏目混在一个源里，按时间排：NBA 战报（比赛日每天一篇）、每日篮球英语（每两三天一篇）、中国球员留洋追踪（每周三、周六各一篇）。源里保留最近 20 条，更早的去<a href="report/">战报归档</a>、<a href="english/">英语归档</a>、<a href="ncaa/">留洋归档</a>翻。</p>
+    <p>三个栏目混在一个源里，按时间排：NBA 数据战报（比赛日每天一篇）、每日篮球英语（每两三天一篇）、中国球员留洋追踪（每周三、周六各一篇）。源里保留最近 20 条，更早的去<a href="report/">战报归档</a>、<a href="english/">英语归档</a>、<a href="ncaa/">留洋归档</a>翻。</p>
   </section>
 
   <section class="sub-sec">
@@ -1266,7 +1266,7 @@ def write_home(out: Path, groups: dict[str, list[dict]], base: str = "") -> None
   <section class="hero wrap">
     <p class="kicker">EVERY BALL COUNTS · 一球不落</p>
     <h1>比赛、英语，<br>以及海外球场上的<em>中国人</em></h1>
-    <p class="dek">四个栏目，各写各的：NBA 战报、英语词句、ESPN 原文摘录、中国球员留洋。</p>
+    <p class="dek">四个栏目，各写各的：NBA 数据战报、英语词句、ESPN 原文摘录、中国球员留洋。</p>
     {domain_html}
     <div class="rule"></div>
   </section>
@@ -1281,7 +1281,7 @@ def write_home(out: Path, groups: dict[str, list[dict]], base: str = "") -> None
 </main>"""
     (out / "index.html").write_text(
         page("一球不落", "", body, "", ld=ld_website(SITE_BASE),
-             description="每天一份 NBA 战报、每日篮球英语、中国球员留洋追踪。"),
+             description="每天一份 NBA 数据战报、每日篮球英语、中国球员留洋追踪。"),
         encoding="utf-8")
 
 
