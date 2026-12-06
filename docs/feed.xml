@@ -4,7 +4,7 @@
   <link>https://20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Sun, 06 Dec 2026 04:12:36 GMT</lastBuildDate>
+  <lastBuildDate>Sun, 06 Dec 2026 06:36:32 GMT</lastBuildDate>
   <atom:link href="https://20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>老鹰末节翻盘，76人关键球金身告破</title>
@@ -12,6 +12,13 @@
       <guid isPermaLink="true">https://20120122.xyz/digest/004.html</guid>
       <pubDate>Sun, 06 Dec 2026 00:00:00 GMT</pubDate>
       <description>老鹰NBA杯八强战逆转76人，威金斯末节18分，76人关键球13连胜终结。</description>
+    </item>
+    <item>
+      <title>凯尔特人 117-103 活塞</title>
+      <link>https://20120122.xyz/report/2026-12-05.html</link>
+      <guid isPermaLink="true">https://20120122.xyz/report/2026-12-05.html</guid>
+      <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
+      <description>今天 2 场，最胶着的是凯尔特人 117-103 活塞：交替领先 4 次，打平 3 次，第 4 节还剩 11:18 才把分差拉开到 5 分以上，凯尔特人一度落后 10 分。</description>
     </item>
     <item>
       <title>NBA 杯决赛地板致敬老球馆</title>
@@ -138,12 +145,5 @@
       <guid isPermaLink="true">https://20120122.xyz/english/004.html</guid>
       <pubDate>Wed, 18 Nov 2026 00:00:00 GMT</pubDate>
       <description>封口、盖章、锁定胜局——同一个动词，赛后稿偏爱最后那个。</description>
-    </item>
-    <item>
-      <title>中国球员留洋周报 · 2026 年 11 月 9 日 — 11 月 15 日</title>
-      <link>https://20120122.xyz/ncaa/2026-11-09_2026-11-15.html</link>
-      <guid isPermaLink="true">https://20120122.xyz/ncaa/2026-11-09_2026-11-15.html</guid>
-      <pubDate>Sun, 15 Nov 2026 00:00:00 GMT</pubDate>
-      <description>19 人 · 21 场比赛</description>
     </item>
 </channel></rss>
