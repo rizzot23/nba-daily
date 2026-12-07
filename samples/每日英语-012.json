@@ -1,0 +1,93 @@
+{
+  "no": 12,
+  "date": "2026-12-06",
+  "date_label": "2026 年 12 月 6 日比赛日",
+  "word": "down the stretch",
+  "title": "比赛收官：down the stretch",
+  "summary": "最后几分钟比分咬得最紧、每回合都要命的那段，英文解说叫 down the stretch。",
+  "context_lead": "今天 7 场球，好几场都是拖到最后才分出来，前一场还领先十几分，下一回合就被追上了。这种「谁先慌谁输」的时段，英文赛后稿里出现的频率特别高。",
+  "context_bullets": [
+    "火箭 121-110 拿下太阳，森贡 35 分 13 篮板 8 助攻，6 个主场全胜，主场战绩打成联盟最好的 13-1。",
+    "魔术 118-105 赢骑士，小瓦格纳 37 分，其中第四节一个人砍了 21 分。",
+    "奇才 115-112 险胜尼克斯，戴维斯 37 分 16 篮板，尼克斯吃到五连败。"
+  ],
+  "context_close": "戴维斯那场就是典型：上半场就 25 分，真正把比赛钉死的球，全在最后那几分钟。",
+  "quote": "Davis scored 25 points in the first half, then made a few big baskets down the stretch with the Knicks trying to come back after falling behind by 12 early in the fourth quarter.",
+  "quote_source": "ESPN / AP，Knicks vs Wizards 赛后稿（2026-12-06）",
+  "other_quotes": [
+    {
+      "en": "blew the game open",
+      "cn": "把比赛打花——分差一下拉到自己都追不回来的程度（出自魔术赢骑士那场）"
+    },
+    {
+      "en": "at the buzzer",
+      "cn": "在终场哨响那一刻出手（出自森林狼赢快船那场，洛佩斯的绝望三分没进）"
+    }
+  ],
+  "meaning": "**down the stretch** = 收官阶段，比赛最后几分钟到终场那一段，特别是分差小、每个回合都能决定胜负的时候。前面一般不加 in，直接作状语用：made big baskets down the stretch。",
+  "contrast_intro": "中文一句「最后」，英文分得很细，看你想强调哪层意思。",
+  "contrast": [
+    {
+      "usage": "down the stretch",
+      "cn": "收官阶段，带「咬得紧、每球都关键」的味道，可以指第四节后段，也可以指加时",
+      "example": "Davis made a few big baskets down the stretch to keep the Knicks at bay. 戴维斯在收官阶段连进关键球，把尼克斯的反扑压住了。"
+    },
+    {
+      "usage": "in crunch time",
+      "cn": "生死时刻，比 down the stretch 更窄也更紧张，通常就是最后两三分钟、分差一两个球权",
+      "example": "She's the one they want with the ball in crunch time. 关键时刻要拿球的那个人，就是她。"
+    },
+    {
+      "usage": "garbage time",
+      "cn": "垃圾时间，胜负已定、两边替补上来把时间打完",
+      "example": "Most of his points came in garbage time. 他的分大多是在垃圾时间拿的。"
+    }
+  ],
+  "extra": [
+    "stretch 本身就有「连续的一段时间」的意思，所以 a tough stretch of the schedule 就是赛程里一段难打的连续比赛。",
+    "想更强调一点可以写 down the stretch run，意思不变，赛季末的稿子里常见。",
+    "反过来的「开局阶段」英文一般说 early on 或者 to open the game，不会用 stretch。"
+  ],
+  "why_title": "标题没用「第四节」",
+  "why": [
+    "down the stretch 不绑定第四节，加时赛、甚至第三节最后两分钟都可能这么讲。",
+    "the fourth quarter 只是个时间刻度，冷冰冰的，不带「这几分钟要命」的判断。",
+    "这是英文解说和记者最顺手的固定说法，球迷一听就知道是决战时段，不是随便哪一段。"
+  ],
+  "examples": [
+    {
+      "tag": "赛场",
+      "en": "Wagner put up 21 in the fourth and pretty much owned the game down the stretch.",
+      "cn": "瓦格纳第四节砍了 21 分，收官阶段基本是他一个人的比赛。"
+    },
+    {
+      "tag": "日常",
+      "en": "The report read fine until the last two pages — that's where it fell apart down the stretch.",
+      "cn": "报告前面读着都挺好，最后两页收尾的时候就崩了。"
+    },
+    {
+      "tag": "易混",
+      "en": "He scored 10 points late in the fourth, but the game was already out of reach.",
+      "cn": "他第四节后段拿了 10 分，但那时候比赛已经没悬念了——late 只说明时间靠后，down the stretch 才说明那段时间每一球都关键。"
+    }
+  ],
+  "takeaway": "**「最后几分钟」不是 late 就够，得说 down the stretch 才有那股紧张劲儿。**",
+  "closing": "明天见。",
+  "source_note": "原句引自 2026-12-06 ESPN / AP 赛后报道，仅作语言讲解引用，出处已标明；中文讲解、译文与例句均为原创。",
+  "disclaimer": "本文内容基于公开赛事资料独立撰写，与 NBA 及任何转播平台无关联。",
+  "generated_at": "2026-12-07T15:07:12+08:00",
+  "_words_history": [
+    "每日英语-001 hold off（2026-11-07）",
+    "每日英语-002 snap（2026-11-11）",
+    "每日英语-003 shy of（2026-11-13）",
+    "每日英语-004 seal（2026-11-18）",
+    "每日英语-005 squander（2026-11-22）",
+    "每日英语-006 clinch（2026-11-24）",
+    "每日英语-007 for good（2026-12-01）",
+    "每日英语-008 coast to（2026-12-02）",
+    "每日英语-009 tune up（2026-12-03）",
+    "每日英语-010 spoil（2026-12-04）",
+    "每日英语-011 run into（2026-12-05）",
+    "012 down the stretch（2026-12-06）"
+  ]
+}

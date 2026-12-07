@@ -4,7 +4,7 @@
   <link>https://20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Mon, 07 Dec 2026 06:50:46 GMT</lastBuildDate>
+  <lastBuildDate>Mon, 07 Dec 2026 07:07:12 GMT</lastBuildDate>
   <atom:link href="https://20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>NBA 杯四强出炉：文班对决新秀，绿军再遇老鹰</title>
@@ -19,6 +19,13 @@
       <guid isPermaLink="true">https://20120122.xyz/report/2026-12-06.html</guid>
       <pubDate>Sun, 06 Dec 2026 00:00:00 GMT</pubDate>
       <description>今天 7 场，最狠的一刻出在快船 104-105 森林狼：库明加剩 6.4 秒投进反超球，此后对手再没得分，全场交替领先 13 次。</description>
+    </item>
+    <item>
+      <title>比赛收官：down the stretch</title>
+      <link>https://20120122.xyz/english/012.html</link>
+      <guid isPermaLink="true">https://20120122.xyz/english/012.html</guid>
+      <pubDate>Sun, 06 Dec 2026 00:00:00 GMT</pubDate>
+      <description>最后几分钟比分咬得最紧、每回合都要命的那段，英文解说叫 down the stretch。</description>
     </item>
     <item>
       <title>老鹰末节翻盘，76人关键球金身告破</title>
@@ -138,12 +145,5 @@
       <guid isPermaLink="true">https://20120122.xyz/ncaa/2026-11-23_2026-11-29.html</guid>
       <pubDate>Sun, 29 Nov 2026 00:00:00 GMT</pubDate>
       <description>19 人 · 24 场比赛</description>
-    </item>
-    <item>
-      <title>提前锁定晋级，赛后稿用 clinch</title>
-      <link>https://20120122.xyz/english/006.html</link>
-      <guid isPermaLink="true">https://20120122.xyz/english/006.html</guid>
-      <pubDate>Tue, 24 Nov 2026 00:00:00 GMT</pubDate>
-      <description>课本里是「攥紧、敲定」，球场上是「还没打完就已经稳了」。</description>
     </item>
 </channel></rss>
