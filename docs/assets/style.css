@@ -721,6 +721,10 @@ img { max-width: 100%; }
   font-weight: 600;
 }
 .pager .step.disabled { color: var(--ink-faint); opacity: 0.45; background: transparent; }
+/* 首页「最近更新」的分页条：首页没有栏目主色，用品牌深棕（白字对比 5.5:1，
+   跟订阅页同一个取值）。不能把 --col-color 设到 <main> 上——列表右侧的箭头
+   也吃这个变量，会把原本墨色的箭头一起染棕。 */
+.recent .pager { --col-color: var(--brand-ink); }
 
 /* ---------- 正文页 ---------- */
 .breadcrumb {

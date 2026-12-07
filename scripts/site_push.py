@@ -156,7 +156,10 @@ def site_files() -> list[pathlib.Path]:
                            "docs/.nojekyll", "docs/favicon.ico",
                            "docs/robots.txt", "docs/sitemap.xml",
                            "docs/subscribe.html")
-                or re.match(r"docs/(report|english|digest|ncaa)/[^/]+\.html$", rel)):
+                or re.match(r"docs/(report|english|digest|ncaa)/[^/]+\.html$", rel)
+                # 首页「最近更新」的分页页（recent-p2.html…，12-07 加）：
+                # 漏推的话线上第 2 页永远是 404
+                or re.match(r"docs/recent-p\d+\.html$", rel)):
             out.append(p)
     # 留洋「样例」= 当前这一期：site_build 会把它和归档一起按 mtime 排、同区间去重，
     # 漏推的话云端重建可能拿到旧的样例、把刚补好的一期顶回线上（12-05 踩过一次）。

@@ -1009,13 +1009,18 @@ def retitle(p: Path, url: str = "", a: dict | None = None) -> None:
         p.write_text(new, encoding="utf-8")
 
 
-def pager_html(page_no: int, total: int) -> str:
-    """归档分页条。第 1 页是 index.html，第 k 页是 pk.html。"""
+def pager_html(page_no: int, total: int, url: "callable | None" = None) -> str:
+    """分页条。默认第 1 页 index.html、第 k 页 pk.html（栏目归档用）。
+
+    首页「最近更新」没有自己的目录（第 1 页就是根目录的 index.html），
+    所以传一个 url(k) 回来，生成 recent-pk.html 这种根目录下的页码。
+    """
     if total <= 1:
         return ""
 
-    def url(k: int) -> str:
-        return "index.html" if k == 1 else f"p{k}.html"
+    if url is None:
+        def url(k: int) -> str:
+            return "index.html" if k == 1 else f"p{k}.html"
 
     parts = []
     if page_no > 1:
@@ -1200,6 +1205,56 @@ def write_article_page(out: Path, arts: list[dict], i: int) -> None:
         encoding="utf-8")
 
 
+RECENT_PER_PAGE = 8          # 首页「最近更新」每页条数
+RECENT_QUOTA = (("report", 2), ("ncaa", 1))   # 每页固定名额，剩下的给文摘/英语
+
+
+def recent_pages(groups: dict[str, list[dict]]) -> list[list[dict]]:
+    """首页「最近更新」按页切分（12-07 加分页）。
+
+    每页都沿用 12-05 定的名额：2 条战报 + 1 条留洋，剩下 5 个位置给文摘和英语里
+    最新的。名额是**按页重新算**的，所以第 2、3 页跟第 1 页同构——翻页时不会突然
+    只剩英语和文摘，留洋也不会在第二页就消失。某一类提前用完就往下补，不补虚位。
+    排序按 published_at（北京日期 + 真实出稿时刻）倒序，不按稿件里的 date——
+    那个 date 各栏目口径不同，会把早上的文摘排到下午的战报前面。
+    """
+    spare = {k: list(groups[k]) for k, _ in RECENT_QUOTA}
+    rest = sorted(list(groups["digest"]) + list(groups["english"]),
+                  key=published_at, reverse=True)
+    seen: set[tuple[str, str]] = set()
+    pages: list[list[dict]] = []
+
+    def take(seq: list[dict], n: int) -> list[dict]:
+        out = []
+        while seq and len(out) < n:
+            a = seq.pop(0)
+            key = (a["kind"], a["slug"])
+            if key in seen:
+                continue
+            seen.add(key)
+            out.append(a)
+        return out
+
+    while True:
+        picked: list[dict] = []
+        for kind, n in RECENT_QUOTA:
+            picked += take(spare[kind], n)
+        picked += take(rest, RECENT_PER_PAGE - len(picked))
+        if not picked:
+            break
+        picked.sort(key=published_at, reverse=True)
+        pages.append(picked)
+
+    # 末页只剩一两条时并进上一页：名额是按页给的，留洋比战报稀，最后很容易
+    # 单独扫出「就一条留洋」的一页，翻过去只有一行，像出错了。
+    # 注意先 pop 再取 pages[-1]：`pages[-2] + pages.pop()` 会在 pop 之后按新的
+    # 下标回写，落到的其实是倒数第三页，末页重复上一页的内容。
+    if len(pages) > 1 and len(pages[-1]) <= 2:
+        tail = pages.pop()
+        pages[-1] = sorted(pages[-1] + tail, key=published_at, reverse=True)
+    return pages
+
+
 def write_home(out: Path, groups: dict[str, list[dict]], base: str = "") -> None:
     # 首页展示正式域名；占位 example.com 时不显示。
     host = re.sub(r"^https?://", "", base).split("/")[0].strip()
@@ -1229,40 +1284,36 @@ def write_home(out: Path, groups: dict[str, list[dict]], base: str = "") -> None
   <span class="col-latest">{lab}</span>
 </a>""")
     # ---- 最近更新（12-05 规则）----
-    # 固定名额：2 条战报 + 1 条留洋，剩下 5 个位置给文摘和英语里最新的；
-    # 凑不满就往下补，总共 8 条，不折行、不分页。
-    # 排序按 published_at（北京日期 + 出稿时刻）倒序，不按稿件里的 date——
-    # 那个 date 各栏目口径不同，会把早上的文摘排到下午的战报前面。
-    reports_n, ncaa_n, total_n = 2, 1, 8
-    recent: list[str] = []
-    picked: list[dict] = list(groups["report"][:reports_n])
-    picked += list(groups["ncaa"][:ncaa_n])
-    pool = sorted(list(groups["digest"]) + list(groups["english"]),
-                  key=published_at, reverse=True)
-    seen = {(a["kind"], a["slug"]) for a in picked}
-    for a in pool:
-        if len(picked) >= total_n:
-            break
-        key = (a["kind"], a["slug"])
-        if key not in seen:
-            picked.append(a)
-            seen.add(key)
-    picked.sort(key=published_at, reverse=True)
-    picked = picked[:total_n]
-    for a in picked:
-        kind = a["kind"]
-        c = COL[kind]
-        # 日期一律用「北京出稿日」= 排序键的日期部分。留洋的 list_label 是比赛周区间
-        # （11-30 — 12-04），排在最前却写着 11-30，看着比下面的 12-05 还旧，自相矛盾。
-        recent.append(
-            f'<li><a href="{a["url"]}">'
-            f'<span class="meta">'
-            f'<span class="date">{esc(published_at(a)[:10])}</span>'
-            f'<span class="tag" style="color:{c["color"]}">{esc(c["short"])}</span>'
-            f'</span>'
-            f'<span class="ttl">{home_list_title(a)}</span>'
-            f'<span class="arrow" aria-hidden="true">→</span></a></li>')
-    body = f"""<main id="main">
+    # 名额与排序见 recent_pages()。第 1 页就是首页本身，第 k 页写成
+    # 根目录的 recent-pk.html（首页没有自己的目录，用 pk.html 会和栏目里的
+    # p2.html 撞名，也看不出是哪个列表的第 2 页）。
+    pages = recent_pages(groups) or [[]]
+    total_pages = len(pages)
+
+    def home_url(k: int) -> str:
+        return "index.html" if k == 1 else f"recent-p{k}.html"
+
+    def render_recent(picked: list[dict]) -> str:
+        rows: list[str] = []
+        for a in picked:
+            c = COL[a["kind"]]
+            # 日期一律用「北京出稿日」= 排序键的日期部分。留洋的 list_label 是比赛周区间
+            # （11-30 — 12-04），排在最前却写着 11-30，看着比下面的 12-05 还旧，自相矛盾。
+            rows.append(
+                f'<li><a href="{a["url"]}">'
+                f'<span class="meta">'
+                f'<span class="date">{esc(published_at(a)[:10])}</span>'
+                f'<span class="tag" style="color:{c["color"]}">{esc(c["short"])}</span>'
+                f'</span>'
+                f'<span class="ttl">{home_list_title(a)}</span>'
+                f'<span class="arrow" aria-hidden="true">→</span></a></li>')
+        return "".join(rows)
+
+    for no, picked in enumerate(pages, 1):
+        listed = render_recent(picked) or '<li class="empty">暂无稿件。</li>'
+        nav = pager_html(no, total_pages, home_url)
+        if no == 1:
+            body = f"""<main id="main">
   <section class="hero wrap">
     <p class="kicker">EVERY BALL COUNTS · 一球不落</p>
     <h1>比赛、英语，<br>以及海外球场上的<em>中国人</em></h1>
@@ -1276,13 +1327,33 @@ def write_home(out: Path, groups: dict[str, list[dict]], base: str = "") -> None
   </section>
   <section class="recent wrap">
     <div class="section-head"><h2>最近更新</h2><span>LATEST</span></div>
-    <ul class="entry-list">{''.join(recent) if recent else '<li class="empty">暂无稿件。</li>'}</ul>
+    <ul class="entry-list">{listed}</ul>
+    {nav}
   </section>
 </main>"""
-    (out / "index.html").write_text(
-        page("一球不落", "", body, "", ld=ld_website(SITE_BASE),
-             description="每天一份 NBA 数据战报、每日篮球英语、中国球员留洋追踪。"),
-        encoding="utf-8")
+            (out / "index.html").write_text(
+                page("一球不落", "", body, "", ld=ld_website(SITE_BASE),
+                     description="每天一份 NBA 数据战报、每日篮球英语、中国球员留洋追踪。"),
+                encoding="utf-8")
+        else:
+            # 第 2 页起只保留列表：不重复 hero 和四栏卡，读者是顺着「下一页」来的，
+            # 再放一遍大标题只会让人以为又回到了首页。
+            body = f"""<main class="recent wrap" id="main">
+  <div class="section-head"><h2>最近更新</h2><span>第 {no} / {total_pages} 页</span></div>
+  <ul class="entry-list">{listed}</ul>
+  {nav}
+</main>"""
+            (out / home_url(no)).write_text(
+                page(f"最近更新 · 第 {no} 页", "", body, "", url=home_url(no),
+                     description="一球不落：NBA 数据战报、每日篮球英语、ESPN 文摘、"
+                                 "中国球员留洋追踪，按出稿时间倒序。"),
+                encoding="utf-8")
+
+    # 稿件变少时（几乎不会发生）清掉多出来的旧页码，免得线上留着一页空列表
+    for p in out.glob("recent-p*.html"):
+        m = re.fullmatch(r"recent-p(\d+)\.html", p.name)
+        if not m or int(m.group(1)) > total_pages:
+            p.unlink()
 
 
 def write_rss(out: Path, groups: dict[str, list[dict]], base: str) -> None:
@@ -1498,7 +1569,9 @@ def main() -> int:
         (out / "CNAME").write_text(host + "\n", encoding="utf-8")
         print(f"  · 域名绑定 CNAME → {host}")
 
-    total = sum(len(v) for v in groups.values()) + 6   # 首页 + 三个归档 + 词库 + 订阅
+    # 首页「最近更新」的第 2..N 页也各算一个页面（recent-p2.html…）
+    total = (sum(len(v) for v in groups.values()) + 6
+             + len(list(out.glob("recent-p*.html"))))   # 6 = 首页+归档+词库+订阅
     print(f"  · 共 {total} 个页面 → {out}")
     print(f"  · 本地预览：{out / 'index.html'}")
     if args.publish:
