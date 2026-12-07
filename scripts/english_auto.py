@@ -57,6 +57,11 @@ try:
 except Exception:
     PLAYERS_ZH = {}
 
+# 译名表里的「_alias」段：模型自己音译出来的名字 → 表里的标准名（森贡 → 申京）。
+# 键以下划线开头，跟英文键天然分开，_name_maps 遍历时按前缀跳过。
+NAME_ALIAS = dict(PLAYERS_ZH.pop("_alias", {}) or {})
+PLAYERS_ZH = {k: v for k, v in PLAYERS_ZH.items() if not k.startswith("_")}
+
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace", line_buffering=True)
 
@@ -413,7 +418,29 @@ SYSTEM_PROMPT = """你是 NBA 赛后报道的英语讲解编辑，为中文读�
 8. 事实必须与素材一致：伤停名单只写素材里 sidelined/out/inactive 的那几个人，
    不要把当场有得分、有数据的球员写成缺阵；不确定人名就不写。
 9. 别硬译术语：three-point play 写「2+1」，and-one 写「2+1」，
-   不要写「三分打」；efficiency、pace 这类词按中文篮球的说法写。"""
+   不要写「三分打」；efficiency、pace 这类词按中文篮球的说法写。
+10. 球员中文名**只能**用下面给的「当日球员译名对照」，一个字母都不许自己音译：
+   Sengun 是「申京」不是「森贡」，Jokic 是「约基奇」不是「约季奇」。
+   对照里没有的球员就不写名字，或写英文全名，绝不猜中文写法。"""
+
+
+def names_in_material(material: str, limit: int = 40) -> list[tuple[str, str]]:
+    """素材里出现过的球员，按首次出场顺序排，当 prompt 的「译名对照」。
+
+    12-07 踩的坑：模型按 Şengün 自己音译成「森贡」，而表里是「申京」。
+    模型手里没有译名表就只能瞎猜，先把当天涉及的人摊给它看，错误率会低很多；
+    剩下漏网的由 check_cn_names 拦。
+    """
+    hits = []
+    for en, zh in PLAYERS_ZH.items():
+        if len(en.split()) < 2:      # 只认全名，姓氏单独匹配会把别的球员带进来
+            continue
+        m = re.search(rf"\b{re.escape(en)}\b", material, re.I)
+        if m:
+            # 用素材里的原始大小写（Alperen Sengun），小写键名给模型看太别扭
+            hits.append((m.start(), m.group(0), zh))
+    hits.sort()
+    return [(en, zh) for _, en, zh in hits[:limit]]
 
 
 def build_prompt(game_date: str, material: str, words: list[str], no: int,
@@ -422,9 +449,14 @@ def build_prompt(game_date: str, material: str, words: list[str], no: int,
     dt = datetime.strptime(game_date, "%Y-%m-%d")
     label = f"{dt.year} 年 {dt.month} 月 {dt.day} 日"
     avoid_line = f"\n=== 与今天其他栏目错开 ===\n{avoid}\n" if avoid else ""
+    pairs = names_in_material(material)
+    name_line = "；".join(f"{en} = {zh}" for en, zh in pairs) if pairs else "（无）"
     return f"""比赛日：{game_date}（{label}）
 本期期号：{no:03d}
 {avoid_line}
+=== 当天球员译名对照（中文提到这些人时只能用右边的写法）===
+{name_line}
+
 === 当日 ESPN 赛后稿素材（英文原句只能从这里逐字摘）===
 {material}
 
@@ -541,18 +573,40 @@ def _name_maps() -> tuple[dict, dict]:
 
 
 def localize_names(obj):
-    """中文段落里出现的球员英文名换成中文名（Avdija → 阿夫迪亚）。
+    """中文段落里的球员名统一成译名表的标准写法。
 
-    模型写中文时爱直接抄素材里的英文名，读者看着别扭；词表里已经有 460 条
-    译名，直接做一次确定性替换，比在 prompt 里叮嘱可靠。
+    12-07 用户发现「森贡 35 分 13 篮板」，而表里是「申京」。原来的实现只做
+    英文 → 中文，模型自己音译成中文时它压根碰不到，所以补三层：
+
+    1. 英文名 → 中文（Avdija → 阿夫迪亚）：模型写中文时爱抄素材里的英文原名；
+    2. 「中文（English Name）」：括号里的英文能查表就以表为准，模型按 prompt
+       写成「森贡（Alperen Sengun）」时也会被纠正成「申京」；
+    3. 别名表 `_alias`：已经踩过的自造译名直接归一（森贡 → 申京）。
     """
     full, surname = _name_maps()
 
     def fix(text: str) -> str:
+        def paren(m):
+            zh, en = m.group(1), m.group(2).strip()
+            hit = full.get(en.lower()) or surname.get(en.lower())
+            if not hit:
+                return f"{zh}（{en}）"
+            # 「森贡（Alperen Sengun）35 分」换完会连成一串，后面不是标点就补个空格
+            tail = m.string[m.end():m.end() + 1]
+            return hit if (not tail or re.match(r"[\s，。、；：！？）」』】]", tail)) else hit + " "
+
+        text = re.sub(
+            r"([\u4e00-\u9fa5·]{2,8})\s*[（(]\s*([A-Za-z][A-Za-z.'\-\s]{1,40})\s*[）)]",
+            paren, text)
         for en, zh in full.items():
             text = re.sub(rf"\b{re.escape(en)}\b", zh, text, flags=re.I)
         for sn, zh in surname.items():
             text = re.sub(rf"\b{re.escape(sn)}\b", zh, text, flags=re.I)
+        # 长的先换，否则「阿苏尔」会先把「阿苏尔·汤普森」拆掉
+        for bad, good in sorted(NAME_ALIAS.items(), key=lambda x: -len(x[0])):
+            text = text.replace(bad, good)
+        # 替换后可能出现「申京（申京）」，把重复的括号去掉
+        text = re.sub(r"([\u4e00-\u9fa5·]{2,8})\s*[（(]\s*\1\s*[）)]", r"\1", text)
         return text
 
     def walk(o):
@@ -560,11 +614,59 @@ def localize_names(obj):
             return {k: (v if k in KEEP_EN_KEYS else walk(v)) for k, v in o.items()}
         if isinstance(o, list):
             return [walk(x) for x in o]
-        if isinstance(o, str) and re.search(r"[A-Za-z]", o) and re.search(r"[\u4e00-\u9fa5]", o):
+        # 纯中文也要过（别名归一就发生在纯中文里），英文原文段落已按 KEEP_EN_KEYS 排除
+        if isinstance(o, str) and re.search(r"[\u4e00-\u9fa5]", o):
             return fix(o)
         return o
 
     return walk(obj)
+
+
+# 数据句里「名字 + N 分」的两种写法。模型自造的中文译名只会在这里暴露，
+# 因为它压根没写英文名，localize_names 查不到、也替不掉。
+# 尾字是虚词的一律当普通句子跳过（「上半场就 25 分」「一个人砍了 21 分」）。
+_NAME_BAD_TAIL = set("了的就是在也有都还又才更会能要把被让给对向从到和与并而但却已将时中下来去")
+_NAME_NUM = re.compile(r"([\u4e00-\u9fa5]{2,4})\s+(\d{1,2})\s*分")
+_NAME_VERB = re.compile(
+    r"([\u4e00-\u9fa5]{2,4})\s*(?:砍下|拿下|得到|轰下|收获|独得|贡献)\s*(\d{1,2})\s*分")
+
+
+def check_cn_names(d: dict) -> list[tuple[str, str]]:
+    """找中文段落里「名字 + N 分」的写法，比对译名表，表里没有就是自造的。
+
+    12-07 实证：译名表有「申京」，模型却写「森贡 35 分」——它按 Şengün 自己
+    音译，没抄表里的写法。localize_names 只能改「英文名」和别名表里登记过的
+    错译，全新的错译得靠这道检查拦住，再往别名表补一条。
+
+    返回 [(可疑名字, 上下文)]，空列表即通过。
+    """
+    std = set(PLAYERS_ZH.values())
+    standard = std | {p for cn in std for p in re.split(r"[·・]", cn) if p}
+
+    def known(nm: str) -> bool:
+        # 「小瓦格纳」是「瓦格纳」加了前缀，「戴维斯」是「安东尼·戴维斯」的姓
+        return nm in standard or any(
+            len(nm) >= L and nm[-L:] in standard for L in (4, 3, 2))
+
+    hits: list[tuple[str, str]] = []
+
+    def walk(o):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if k not in KEEP_EN_KEYS and k != "quote_source":
+                    walk(v)
+        elif isinstance(o, list):
+            for x in o:
+                walk(x)
+        elif isinstance(o, str):
+            for m in [*_NAME_NUM.finditer(o), *_NAME_VERB.finditer(o)]:
+                nm = m.group(1)
+                if nm[-1] in _NAME_BAD_TAIL or known(nm):
+                    continue
+                hits.append((nm, o[max(0, m.start() - 10):m.end() + 6].strip()))
+
+    walk(d)
+    return hits
 
 
 def validate(d: dict, materials: str, words: list[str]) -> None:
@@ -599,7 +701,16 @@ def validate(d: dict, materials: str, words: list[str]) -> None:
             raise RuntimeError(f"第 {i} 条例句没有英文")
         if not str(e.get("cn") or "").strip():
             raise RuntimeError(f"第 {i} 条例句缺中文译文")
-    print(f"  校验通过：原句逐字命中素材、词条 {word} 未重复、{len(exs)} 条例句结构完整")
+    # 12-07 用户发现「森贡」：译名表里是「申京」，模型自己音译的。这种错
+    # 读者一眼就看出来，而且模型下次还会换个写法，只能拦下来再补别名表。
+    sus = check_cn_names(d)
+    if sus:
+        detail = "、".join(f"{nm}（…{ctx}…）" for nm, ctx in sus[:4])
+        raise RuntimeError(
+            f"球员中文名不在译名表里，像是模型自造的音译：{detail}"
+            f" → 确认正确译名后加进 scripts/players_zh.json 的 _alias 段")
+    print(f"  校验通过：原句逐字命中素材、词条 {word} 未重复、"
+          f"{len(exs)} 条例句结构完整、中文球员名合表")
 
 
 def main() -> None:
