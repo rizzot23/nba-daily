@@ -324,6 +324,21 @@ img { max-width: 100%; }
   padding-bottom: clamp(56px, 8vw, 88px);
 }
 
+/* 封顶 8 页后，最后一页底部的「更早的按栏目看」一行（12-07 加） */
+.recent-more {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.9;
+  color: var(--ink-faint);
+}
+.recent-more a {
+  color: var(--brand-ink);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.recent-more a:hover { text-decoration: underline; }
+
 /* ---------- 列表（首页最近更新 + 归档共用） ---------- */
 .entry-list { list-style: none; margin: 0; padding: 0; }
 .entry-list li { border-bottom: 1px solid var(--line); }

@@ -1206,10 +1206,11 @@ def write_article_page(out: Path, arts: list[dict], i: int) -> None:
 
 
 RECENT_PER_PAGE = 8          # 首页「最近更新」每页条数
+RECENT_MAX_PAGES = 8         # 最多 8 页 = 最近 64 条，再早的交给栏目归档
 RECENT_QUOTA = (("report", 2), ("ncaa", 1))   # 每页固定名额，剩下的给文摘/英语
 
 
-def recent_pages(groups: dict[str, list[dict]]) -> list[list[dict]]:
+def recent_pages(groups: dict[str, list[dict]]) -> tuple[list[list[dict]], bool]:
     """首页「最近更新」按页切分（12-07 加分页）。
 
     每页都沿用 12-05 定的名额：2 条战报 + 1 条留洋，剩下 5 个位置给文摘和英语里
@@ -1217,6 +1218,10 @@ def recent_pages(groups: dict[str, list[dict]]) -> list[list[dict]]:
     只剩英语和文摘，留洋也不会在第二页就消失。某一类提前用完就往下补，不补虚位。
     排序按 published_at（北京日期 + 真实出稿时刻）倒序，不按稿件里的 date——
     那个 date 各栏目口径不同，会把早上的文摘排到下午的战报前面。
+
+    返回 (页列表, 是否还有更早的没放进来)。上限 RECENT_MAX_PAGES 页：这里是首页的
+    「最近更新」，不是全站归档，翻到第 8 页已经是一个多月前的内容了，再往下翻
+    不如去栏目里按类别看。
     """
     spare = {k: list(groups[k]) for k, _ in RECENT_QUOTA}
     rest = sorted(list(groups["digest"]) + list(groups["english"]),
@@ -1244,6 +1249,12 @@ def recent_pages(groups: dict[str, list[dict]]) -> list[list[dict]]:
             break
         picked.sort(key=published_at, reverse=True)
         pages.append(picked)
+        if len(pages) > RECENT_MAX_PAGES:
+            # 再多扫一页只是为了知道「还有更早的」，内容不留
+            break
+
+    cut = len(pages) > RECENT_MAX_PAGES
+    pages = pages[:RECENT_MAX_PAGES]
 
     # 末页只剩一两条时并进上一页：名额是按页给的，留洋比战报稀，最后很容易
     # 单独扫出「就一条留洋」的一页，翻过去只有一行，像出错了。
@@ -1252,7 +1263,7 @@ def recent_pages(groups: dict[str, list[dict]]) -> list[list[dict]]:
     if len(pages) > 1 and len(pages[-1]) <= 2:
         tail = pages.pop()
         pages[-1] = sorted(pages[-1] + tail, key=published_at, reverse=True)
-    return pages
+    return pages, cut
 
 
 def write_home(out: Path, groups: dict[str, list[dict]], base: str = "") -> None:
@@ -1287,7 +1298,8 @@ def write_home(out: Path, groups: dict[str, list[dict]], base: str = "") -> None
     # 名额与排序见 recent_pages()。第 1 页就是首页本身，第 k 页写成
     # 根目录的 recent-pk.html（首页没有自己的目录，用 pk.html 会和栏目里的
     # p2.html 撞名，也看不出是哪个列表的第 2 页）。
-    pages = recent_pages(groups) or [[]]
+    pages, has_older = recent_pages(groups)
+    pages = pages or [[]]
     total_pages = len(pages)
 
     def home_url(k: int) -> str:
@@ -1312,6 +1324,17 @@ def write_home(out: Path, groups: dict[str, list[dict]], base: str = "") -> None
     for no, picked in enumerate(pages, 1):
         listed = render_recent(picked) or '<li class="empty">暂无稿件。</li>'
         nav = pager_html(no, total_pages, home_url)
+        # 封顶之后，最后一页要告诉读者「再早的在哪」——不然翻到第 8 页会以为站里
+        # 只有这么点东西。链接直接进栏目归档（根目录页面，相对路径通用）。
+        older = ""
+        if has_older and no == total_pages and picked:
+            last_day = esc(published_at(picked[-1])[:10])
+            older = (
+                f'<p class="recent-more">再往前到 {last_day}，更早的稿件按栏目看：'
+                f'<a href="report/index.html">战报</a> · '
+                f'<a href="english/index.html">每日篮球英语</a> · '
+                f'<a href="digest/index.html">ESPN 文摘</a> · '
+                f'<a href="ncaa/index.html">球员留洋</a></p>')
         if no == 1:
             body = f"""<main id="main">
   <section class="hero wrap">
@@ -1328,7 +1351,7 @@ def write_home(out: Path, groups: dict[str, list[dict]], base: str = "") -> None
   <section class="recent wrap">
     <div class="section-head"><h2>最近更新</h2><span>LATEST</span></div>
     <ul class="entry-list">{listed}</ul>
-    {nav}
+    {nav}{older}
   </section>
 </main>"""
             (out / "index.html").write_text(
@@ -1341,7 +1364,7 @@ def write_home(out: Path, groups: dict[str, list[dict]], base: str = "") -> None
             body = f"""<main class="recent wrap" id="main">
   <div class="section-head"><h2>最近更新</h2><span>第 {no} / {total_pages} 页</span></div>
   <ul class="entry-list">{listed}</ul>
-  {nav}
+  {nav}{older}
 </main>"""
             (out / home_url(no)).write_text(
                 page(f"最近更新 · 第 {no} 页", "", body, "", url=home_url(no),
