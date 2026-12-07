@@ -60,6 +60,13 @@ except Exception:
 # 译名表里的「_alias」段：模型自己音译出来的名字 → 表里的标准名（森贡 → 申京）。
 # 键以下划线开头，跟英文键天然分开，_name_maps 遍历时按前缀跳过。
 NAME_ALIAS = dict(PLAYERS_ZH.pop("_alias", {}) or {})
+# 「_nickname」段：英文名/简称 → 中文（LeBron → 詹姆斯、KD → 杜兰特）。
+# 只收不会认错人的：Nikola 有约基奇和武切维奇、Jalen 有四个，这类一律不收，
+# 留着英文比换错人强。全名和姓氏的覆盖见 _name_maps。
+_RAW_NICK = dict(PLAYERS_ZH.pop("_nickname", {}) or {})
+NAME_NICK = {k.lower(): v for k, v in _RAW_NICK.items()}
+# 全大写缩写（KD / AD / CP3 / KAT）只按原样换：小写 ad 是英文「广告」、ja 可能是别的词
+NAME_NICK_UPPER = {k.lower() for k in _RAW_NICK if k.isupper()}
 PLAYERS_ZH = {k: v for k, v in PLAYERS_ZH.items() if not k.startswith("_")}
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -561,14 +568,18 @@ KEEP_EN_KEYS = {"quote", "en", "example", "source_note", "disclaimer",
                 "quote_source", "word", "source_title", "source_url", "source_byline"}
 
 
+# 名字后缀不参与姓氏判断：「brandon boston jr.」的姓是 boston，不是 jr.
+_SUFFIX = {"jr", "sr", "ii", "iii", "iv", "v"}
+
+
 def _name_maps() -> tuple[dict, dict]:
     full, surname = {}, {}
     for en, zh in PLAYERS_ZH.items():
         full[en] = zh
-        parts = en.split()
+        parts = [p for p in en.split() if p.strip(".") not in _SUFFIX]
         if len(parts) >= 2:
             surname.setdefault(parts[-1], set()).add(zh.split("·")[-1])
-    # 姓氏只在唯一对应时才换（Brown → 布朗），有歧义的留着不动
+    # 简称单独一轮（在 fix 里按大小写规则处理），这里只保证全名优先
     return full, {k: v.pop() for k, v in surname.items() if len(v) == 1}
 
 
@@ -598,10 +609,31 @@ def localize_names(obj):
         text = re.sub(
             r"([\u4e00-\u9fa5·]{2,8})\s*[（(]\s*([A-Za-z][A-Za-z.'\-\s]{1,40})\s*[）)]",
             paren, text)
+        # 用字母边界而不是 \b：`brandon boston jr.` 以点结尾，\b 在点后要求下一个
+        # 字符是词字符（点后是空格）→ 全名永远匹配不上，只剩姓氏被换成「波士顿 Jr.」。
+        def sub(t: str, key: str, zh: str, flags: int = re.I) -> str:
+            def repl(m):
+                # 前后跳过空格，任一侧紧邻拉丁字母/撇号，说明它在英文短语里，别动。
+                # 「标题里 spoils LeBron's 28 是新闻标题式省略」——这句在讲英文原标题，
+                # 换成人名就变成「spoils 詹姆斯's」，读都读不通。
+                for idx, step in ((m.start() - 1, -1), (m.end(), 1)):
+                    j = idx
+                    while 0 <= j < len(t) and t[j] == " ":
+                        j += step
+                    if 0 <= j < len(t) and re.match(r"[A-Za-z']", t[j]):
+                        return m.group(0)
+                return zh
+            return re.sub(rf"(?<![A-Za-z]){re.escape(key)}(?![A-Za-z])", repl, t, flags=flags)
+
         for en, zh in full.items():
-            text = re.sub(rf"\b{re.escape(en)}\b", zh, text, flags=re.I)
+            text = sub(text, en, zh)
+        for en, zh in NAME_NICK.items():
+            if en in NAME_NICK_UPPER:
+                text = sub(text, en.upper(), zh, flags=0)
+            else:
+                text = sub(text, en, zh)
         for sn, zh in surname.items():
-            text = re.sub(rf"\b{re.escape(sn)}\b", zh, text, flags=re.I)
+            text = sub(text, sn, zh)
         # 长的先换，否则「阿苏尔」会先把「阿苏尔·汤普森」拆掉
         for bad, good in sorted(NAME_ALIAS.items(), key=lambda x: -len(x[0])):
             text = text.replace(bad, good)
