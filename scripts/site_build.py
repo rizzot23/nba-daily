@@ -39,6 +39,8 @@ SCRIPTS = ROOT / "scripts"
 ARCHIVE = SAMPLES / "archive"
 
 BASE = "https://rizzot23.github.io/nba-daily/"
+# 需要统一成 LF 的文本文件类型（生成物里只有这几种；charts/ 下的 png 是二进制，别碰）
+LF_EXTS = {".html", ".htm", ".xml", ".txt", ".json", ".css", ".js"}
 
 # 线上正式域名：canonical / og:url / sitemap / robots 都用它。
 # main() 读到 site.config.json 的 base_url 时会覆盖。
@@ -52,7 +54,7 @@ COL = {
     "ncaa":    {"name": "中国球员留洋追踪", "short": "留洋", "full": "中国球员留洋追踪", "color": "#1f6b58",
                 "desc": "NCAA D1、美国高中、NJCAA。固定名单全员在列，按场次汇总。"},
     "digest":  {"name": "ESPN 文摘", "short": "文摘", "full": "ESPN 文摘", "color": "#5b4a8a",
-                "desc": "每天从 ESPN 的 NBA 报道里选一篇，摘两段原文，中文讲清这段在说什么。"},
+                "desc": "每天从 ESPN 的 NBA 报道里选一篇，讲清在说什么。"},
 }
 ORDER = ["report", "english", "digest", "ncaa"]
 # 页脚联系邮箱（12-05 用户要求加回；之前「页脚不挂联系方式」的口径作废）
@@ -1592,6 +1594,12 @@ def main() -> int:
         (out / "CNAME").write_text(host + "\n", encoding="utf-8")
         print(f"  · 域名绑定 CNAME → {host}")
 
+    # 换行统一成 LF（见 lf_normalize 注释）：不做这步，Windows 上重建一次
+    # 全站文件字节就变，push 会把几十个「没改」的页面重传。
+    fixed = lf_normalize(out)
+    if fixed:
+        print(f"  · 换行统一 LF：{fixed} 个文件")
+
     # 首页「最近更新」的第 2..N 页也各算一个页面（recent-p2.html…）
     total = (sum(len(v) for v in groups.values()) + 6
              + len(list(out.glob("recent-p*.html"))))   # 6 = 首页+归档+词库+订阅
@@ -1600,6 +1608,25 @@ def main() -> int:
     if args.publish:
         do_publish(out)
     return 0
+
+
+def lf_normalize(out: pathlib.Path) -> int:
+    """把输出目录里的文本文件统一成 LF 换行，返回改动的文件数。
+
+    为什么必须这步：write_text 在 Windows 上会把 \\n 落成 \\r\\n，而线上是
+    Linux（Actions 重建）吐的 LF。同一份内容两种字节，site_push 按原始字节
+    比 blob sha，就会把全站 40 多个文件都当成「有改动」重传一遍——真正的改动
+    淹没在里面，也让人误以为「本地总跟线上不一致」（12-08 查明）。
+    """
+    n = 0
+    for p in out.rglob("*"):
+        if not p.is_file() or p.suffix.lower() not in LF_EXTS:
+            continue
+        raw = p.read_bytes()
+        if b"\r\n" in raw:
+            p.write_bytes(raw.replace(b"\r\n", b"\n"))
+            n += 1
+    return n
 
 
 if __name__ == "__main__":
