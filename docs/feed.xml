@@ -4,7 +4,7 @@
   <link>https://20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Tue, 08 Dec 2026 03:50:51 GMT</lastBuildDate>
+  <lastBuildDate>Tue, 08 Dec 2026 07:46:21 GMT</lastBuildDate>
   <atom:link href="https://20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>乔丹自掏两千万，为老球员兜底</title>
@@ -19,6 +19,13 @@
       <guid isPermaLink="true">https://20120122.xyz/report/2026-12-07.html</guid>
       <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
       <description>今天 4 场，最胶着的是勇士 120-119 鹈鹕：交替领先 10 次，打平 10 次，直到终场分差都没超过 5 分。</description>
+    </item>
+    <item>
+      <title>alley-oop：空中接力</title>
+      <link>https://20120122.xyz/english/013.html</link>
+      <guid isPermaLink="true">https://20120122.xyz/english/013.html</guid>
+      <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+      <description>一个从连环画里借来的词：先抛上去，再在空中接住扣进。</description>
     </item>
     <item>
       <title>NBA 杯四强出炉：文班对决新秀，绿军再遇老鹰</title>
@@ -138,12 +145,5 @@
       <guid isPermaLink="true">https://20120122.xyz/report/2026-12-01.html</guid>
       <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
       <description>今天 8 场，最胶着的是猛龙 114-119 火箭：交替领先 13 次，打平 3 次，直到终场分差都没超过 5 分，火箭一度落后 10 分。</description>
-    </item>
-    <item>
-      <title>领先到终场，为什么用 for good</title>
-      <link>https://20120122.xyz/english/007.html</link>
-      <guid isPermaLink="true">https://20120122.xyz/english/007.html</guid>
-      <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
-      <description>for good 不是「为了好」，是「永久地」——球场上 took the lead for good，就是领先到终场再没被追上。</description>
     </item>
 </channel></rss>
