@@ -175,6 +175,11 @@ def site_files() -> list[pathlib.Path]:
     for p in (ROOT / "samples" / "archive").glob("中国球员留洋-[0-9]*.*"):
         if p.is_file() and "上一版" not in p.name:
             out.append(p)
+    # 留洋真实出稿时刻的台账（ncaa_auto 写、site_build 读）。首页「最近更新」
+    # 靠它把留洋按真实时间排进去；漏推的话云端重建会回落 18:00 档期，排序又乱。
+    at_side = ROOT / "samples" / "archive" / "ncaa-at.json"
+    if at_side.is_file():
+        out.append(at_side)
     # 文摘稿件的 json/md/html 也要在仓库里：云端出下一期时靠它们去重、排期号
     for p in (ROOT / "samples").glob("ESPN文摘-*.*"):
         if p.is_file():

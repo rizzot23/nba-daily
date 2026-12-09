@@ -3,9 +3,13 @@
 """中国球员留洋周报 · 云端自动跑（每周三 + 周六，北京时间）。
 
 用户 2026-12-02 拍板：留洋从「本机周三手动」改成「云端周三 + 周六自动」。
-  · 周三：出上一周（美国上周一 — 上周日）完整周报；
-  · 周六：出本周至今（美国本周一 — 昨天）进展版。
-两次各出一份、各自归档到 samples/archive/，文件名带区间不互相覆盖。
+用户 2026-12-10 改口径：**区间接续，不回头重复**。
+  · 每期都是「上期结束日的次日 → 昨天」，周三接周六、周六接周三；
+  · 原先「周三出上周完整周、周六出本周至今」两期同起点（周一），
+    周三那期必然把周六已发的 12-01~12-04 原样再讲一遍
+    （12-09 实证：29 场里 11 场重复，真正新增只有 12-05/12-06 的 7 场）。
+每期各归档到 samples/archive/，文件名带区间不互相覆盖，同时把真实出稿时刻
+写进 samples/archive/ncaa-at.json（首页「最近更新」按它排时间序）。
 
 「本周已出」判断按区间文件名是否存在，而不是 mtime——云端机器的文件时间是
 checkout 时间，不可靠。同一区间重复触发直接跳过，幂等。
@@ -20,6 +24,7 @@ checkout 时间，不可靠。同一区间重复触发直接跳过，幂等。
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import shutil
 import subprocess
@@ -42,15 +47,53 @@ def bj_today() -> date:
     return (datetime.now(timezone.utc) + timedelta(hours=8)).date()
 
 
+def last_end() -> date | None:
+    """归档里最晚一期的结束日（文件名 中国球员留洋-YYYY-MM-DD_YYYY-MM-DD.md）。"""
+    best = None
+    for p in ARCHIVE.glob("中国球员留洋-????-??-??_????-??-??.md"):
+        try:
+            end = date.fromisoformat(p.stem.rsplit("_", 1)[1])
+        except Exception:
+            continue
+        if best is None or end > best:
+            best = end
+    return best
+
+
+def latest_range() -> tuple[date, date] | None:
+    """归档里最近一期的区间（强制重出时用：改口径、补数据后回来重排这一期）。"""
+    best = None
+    for p in ARCHIVE.glob("中国球员留洋-????-??-??_????-??-??.md"):
+        body = p.stem[len("中国球员留洋-"):]
+        try:
+            s, e = (date.fromisoformat(x) for x in body.split("_"))
+        except Exception:
+            continue
+        if best is None or e > best[1]:
+            best = (s, e)
+    return best
+
+
+def rolling_range(today: date) -> tuple[date, date] | None:
+    """接着上一期往后走：上期结束日的次日 → 昨天。没有新比赛就 None。"""
+    yesterday = today - timedelta(days=1)
+    start = (last_end() or yesterday - timedelta(days=6)) + timedelta(days=1)
+    if start > yesterday:
+        return None
+    return start, yesterday
+
+
 def target_range(today: date) -> tuple[date, date] | None:
-    """周三 → 上周完整周；周六 → 本周至今。其余日 None。"""
-    wd = today.weekday()  # 周一=0
-    monday = today - timedelta(days=wd)
-    if wd == 2:  # 周三
-        return monday - timedelta(days=7), monday - timedelta(days=1)
-    if wd == 5:  # 周六
-        return monday, today - timedelta(days=1)
-    return None
+    """周三 / 周六出稿，区间接续，其余日 None。
+
+    12-10 改：原先是「周三出上周完整周、周六出本周至今」，两期起点同为周一，
+    于是周三那期必然把周六已发过的 12-01~12-04 原样再讲一遍（12-09 实证：
+    29 场里 11 场重复，真正新增只有 12-05/12-06 的 7 场）。
+    现在周三接周六、周六接周三，两期首尾相接，一场不漏也一场不重。
+    """
+    if today.weekday() not in (2, 5):   # 周三=2、周六=5
+        return None
+    return rolling_range(today)
 
 
 def main() -> None:
@@ -61,12 +104,21 @@ def main() -> None:
     today = bj_today()
     rng = target_range(today)
     print(f"北京今天 {today}（{'一二三四五六日'[today.weekday()]}）")
-    if not rng and not args.force:
-        print("  跳过：留洋只在周三 / 周六出。")
-        return
-    if not rng:  # --force 在非出稿日：默认按「本周至今」
-        monday = today - timedelta(days=today.weekday())
-        rng = (monday, today - timedelta(days=1))
+    if not rng:
+        if not args.force:
+            print("  跳过：留洋只在周三 / 周六出。")
+            return
+        # --force：有新媒体就出接续区间，没有就重出最近这一期
+        # （改了区间口径或补录数据后，回来把已发的那期重排一遍）
+        rng = rolling_range(today) or latest_range()
+        if not rng:
+            print("  跳过：没有可重出的期。")
+            return
+    if not rng:  # --force 在非出稿日：也按接续区间补（上期结束日的次日 → 昨天）
+        rng = rolling_range(today)
+        if not rng:
+            print("  跳过：没有需要补的新比赛。")
+            return
     start, end = rng
     print(f"  区间：美国 {start} — {end}")
 
@@ -98,6 +150,22 @@ def main() -> None:
         if src.exists():
             shutil.copy2(src, dst)
             print(f"  归档 {dst.name}")
+
+    # 记下这一期的真实出稿时刻（北京）。首页「最近更新」要按真实出稿时间倒序，
+    # 但 md/html 里只有比赛日、云端 checkout 的 mtime 又是 checkout 时间，都不可靠，
+    # 所以在归档旁边带一份小台账（slug → "YYYY-MM-DD HH:MM"）。
+    # 12-10 用户：「留洋没排在最近更新最前面，不是统一按时间倒序吗」——
+    # 根因就是这里没有真实时间，只能回落档期 18:00，又被日期 +1 推到两天前。
+    sidecar = ARCHIVE / "ncaa-at.json"
+    try:
+        at_map = json.loads(sidecar.read_text(encoding="utf-8")) if sidecar.exists() else {}
+    except Exception:
+        at_map = {}
+    at_map[f"{start.isoformat()}_{end.isoformat()}"] = (
+        datetime.now(timezone.utc) + timedelta(hours=8)).strftime("%Y-%m-%d %H:%M")
+    sidecar.write_text(json.dumps(dict(sorted(at_map.items())), ensure_ascii=False, indent=1),
+                       encoding="utf-8")
+    print(f"  记下出稿时刻 {at_map[f'{start.isoformat()}_{end.isoformat()}']}")
 
     # 告诉 workflow 本次真的出了新稿（用于决定是否同步网站 / 回写）
     out_path = os.environ.get("GITHUB_OUTPUT")

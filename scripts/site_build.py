@@ -226,7 +226,11 @@ def published_at(a: dict) -> str:
                       str(a.get("date_label") or ""))
         if m:
             d = m.group(2)
-    if kind in ("report", "english", "ncaa"):
+    if kind in ("report", "english"):
+        # 这两个栏目的 date 是美国比赛日，落到北京要 +1 天。
+        # 留洋不换算：它是「比赛周区间」，区间右端已经是能看到的最后一晚，
+        # 再 +1 天会把周报的排序位整体推到第二天（12-10 用户发现
+        # 「留洋没排在最前」的另一半原因就在这里）。
         d = beijing_date(d)
     hh, mm = PUBLISHED_HHMM.get(kind, (23, 59))
     return f"{d} {hh:02d}:{mm:02d}"
@@ -874,6 +878,12 @@ def ncaa_range(hf: Path):
 
 
 def collect_ncaa() -> list[dict]:
+    # 真实出稿时刻的台账（ncaa_auto 写）：首页「最近更新」要按真实时间倒序，
+    # 稿件本身只有比赛周区间，没有出稿时间。
+    try:
+        at_map = json.loads((ARCHIVE / "ncaa-at.json").read_text(encoding="utf-8"))
+    except Exception:
+        at_map = {}
     files = []
     main = SAMPLES / "中国球员留洋-样例.html"
     if main.exists():
@@ -897,7 +907,8 @@ def collect_ncaa() -> list[dict]:
         dm = re.search(r"\*\*中国球员合计\s*(.+?)\*\*", md_text)
         desc = dm.group(1).strip() if dm else ""
         out.append(article("ncaa", slug, title, end, f"{start} — {end}",
-                           desc, body_of(hf.read_text(encoding="utf-8"))))
+                           desc, body_of(hf.read_text(encoding="utf-8")),
+                           at=str(at_map.get(slug) or "")))
     out.sort(key=lambda a: a["date"], reverse=True)
     return out
 
@@ -1209,57 +1220,56 @@ def write_article_page(out: Path, arts: list[dict], i: int) -> None:
 
 RECENT_PER_PAGE = 8          # 首页「最近更新」每页条数
 RECENT_MAX_PAGES = 8         # 最多 8 页 = 最近 64 条，再早的交给栏目归档
-RECENT_QUOTA = (("report", 2), ("ncaa", 1))   # 每页固定名额，剩下的给文摘/英语
 
 
 def recent_pages(groups: dict[str, list[dict]]) -> tuple[list[list[dict]], bool]:
     """首页「最近更新」按页切分（12-07 加分页）。
 
-    每页都沿用 12-05 定的名额：2 条战报 + 1 条留洋，剩下 5 个位置给文摘和英语里
-    最新的。名额是**按页重新算**的，所以第 2、3 页跟第 1 页同构——翻页时不会突然
-    只剩英语和文摘，留洋也不会在第二页就消失。某一类提前用完就往下补，不补虚位。
-    排序按 published_at（北京日期 + 真实出稿时刻）倒序，不按稿件里的 date——
-    那个 date 各栏目口径不同，会把早上的文摘排到下午的战报前面。
+    12-10 用户定：**四个栏目混在一起、按真实出稿时间倒序**，唯一的例外是
+    「第 1 页至少要有一条留洋」。之前是每页固定 2 条战报 + 1 条留洋，
+    于是留洋不管几点出稿都占着第三个位置，看着不像时间序。
+    现在留洋一周才两期，比战报/文摘稀得多，纯按时间排会连着好几页看不到它，
+    所以只兜底一次：第 1 页没有留洋时，把最近一期留洋提上来顶掉这页最旧的一条，
+    被顶下来的那条顺延到第 2 页，一条都不丢。
 
-    返回 (页列表, 是否还有更早的没放进来)。上限 RECENT_MAX_PAGES 页：这里是首页的
-    「最近更新」，不是全站归档，翻到第 8 页已经是一个多月前的内容了，再往下翻
-    不如去栏目里按类别看。
+    排序键 published_at（北京日期 + 真实出稿时刻）。
     """
-    spare = {k: list(groups[k]) for k, _ in RECENT_QUOTA}
-    rest = sorted(list(groups["digest"]) + list(groups["english"]),
+    pool = sorted([a for kind in ORDER for a in groups.get(kind, [])],
                   key=published_at, reverse=True)
-    seen: set[tuple[str, str]] = set()
+    # 同一期可能既有归档又有样例副本，按 (kind, slug) 去重
+    dedup, seen = [], set()
+    for a in pool:
+        key = (a["kind"], a["slug"])
+        if key in seen:
+            continue
+        seen.add(key)
+        dedup.append(a)
+    pool = dedup
+
     pages: list[list[dict]] = []
-
-    def take(seq: list[dict], n: int) -> list[dict]:
-        out = []
-        while seq and len(out) < n:
-            a = seq.pop(0)
-            key = (a["kind"], a["slug"])
-            if key in seen:
-                continue
-            seen.add(key)
-            out.append(a)
-        return out
-
-    while True:
-        picked: list[dict] = []
-        for kind, n in RECENT_QUOTA:
-            picked += take(spare[kind], n)
-        picked += take(rest, RECENT_PER_PAGE - len(picked))
-        if not picked:
-            break
-        picked.sort(key=published_at, reverse=True)
-        pages.append(picked)
-        if len(pages) > RECENT_MAX_PAGES:
-            # 再多扫一页只是为了知道「还有更早的」，内容不留
-            break
+    if pool:
+        first = pool[:RECENT_PER_PAGE]
+        rest = pool[RECENT_PER_PAGE:]
+        if not any(a["kind"] == "ncaa" for a in first):
+            nf = next((a for a in rest if a["kind"] == "ncaa"), None)
+            if nf:
+                dropped = first.pop()
+                first.append(nf)
+                first.sort(key=published_at, reverse=True)
+                rest = sorted([a for a in rest if a is not nf] + [dropped],
+                              key=published_at, reverse=True)
+        pages.append(first)
+        while rest:
+            pages.append(rest[:RECENT_PER_PAGE])
+            rest = rest[RECENT_PER_PAGE:]
+            if len(pages) > RECENT_MAX_PAGES:
+                break
 
     cut = len(pages) > RECENT_MAX_PAGES
     pages = pages[:RECENT_MAX_PAGES]
 
-    # 末页只剩一两条时并进上一页：名额是按页给的，留洋比战报稀，最后很容易
-    # 单独扫出「就一条留洋」的一页，翻过去只有一行，像出错了。
+    # 末页只剩一两条时并进上一页：留洋比战报稀，最后很容易扫出「就一条留洋」
+    # 的一页，翻过去只有一行，像出错了。
     # 注意先 pop 再取 pages[-1]：`pages[-2] + pages.pop()` 会在 pop 之后按新的
     # 下标回写，落到的其实是倒数第三页，末页重复上一页的内容。
     if len(pages) > 1 and len(pages[-1]) <= 2:
