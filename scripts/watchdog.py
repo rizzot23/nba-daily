@@ -140,13 +140,16 @@ def main() -> int:
             failed.append("战报")
 
     # ② 英语：12-09 起主档改成「次日早上 6 点发前一天的比赛」。
-    # 只在早上补（6–9 点）：这个时段 complete_day() 指的正是早上 6 点该出的
-    # 那一批比赛（北京昨天上午结束的），补出来不会错位。下午再去补，target
-    # 已经翻到新的一天，补完之后第二天早上的 6 点档就永远「已出过」而空转。
+    # 全天可补，只挡凌晨 0–5 点（12-10 用户：「下午收工跑看门狗，词句没出也不会补吗」）。
+    # 原先只开 6–9 点，理由是「下午 target 会翻到新的一天」——实际不成立：
+    # 北京时间下午到晚上，美东还是凌晨到上午，当天的比赛没开打或没打完，
+    # complete_day() 仍停在昨天，补出来的正是该出的那一批，不会错位。
+    # 凌晨 0–5 点不补，是因为这个点补出来，早上 6 点档 target 没变，done_for
+    # 已是 True，那一档就白空转 —— 用户早上打开看不到新东西。宁可留给 6 点。
     # 判据用 english_auto.done_for 而不是 has_date：词库期不占用比赛日
     # （12-10 用户：「今天并没有用到任何词」），用 has_date 会把 014 那种
-    # 词库期当成「这一天已经出了」，早上补稿永远补不到。
-    if 6 <= now.hour <= 9 and not ea.done_for(target):
+    # 词库期当成「这一天已经出了」，补稿永远补不到。
+    if now.hour >= 6 and not ea.done_for(target):
         print(f"  → 补英语 {target}")
         if run([sys.executable, "scripts/english_auto.py", "--date", target]):
             did.append("英语")
