@@ -139,17 +139,21 @@ def main() -> int:
         else:
             failed.append("战报")
 
-    # ② 英语：同一天有没有稿子（15:00 之后才要求，白天太早别抢跑）
-    if now.hour >= 15 and not has_date("每日英语-*.json", target):
+    # ② 英语：12-09 起主档改成「次日早上 6 点发前一天的比赛」。
+    # 只在早上补（6–9 点）：这个时段 complete_day() 指的正是早上 6 点该出的
+    # 那一批比赛（北京昨天上午结束的），补出来不会错位。下午再去补，target
+    # 已经翻到新的一天，补完之后第二天早上的 6 点档就永远「已出过」而空转。
+    if 6 <= now.hour <= 9 and not has_date("每日英语-*.json", target):
         print(f"  → 补英语 {target}")
         if run([sys.executable, "scripts/english_auto.py", "--date", target]):
             did.append("英语")
         else:
             failed.append("英语")
 
-    # ③ 文摘：今天有没有稿子（08:00 之后才要求）
+    # ③ 文摘：今天有没有稿子（12:00 之后才要求 —— 12-09 起主档就是北京 12:00，
+    # 更早去补只会撞上「候选全是短稿 / 盘口榜单」然后标红失败）
     today = now.date().isoformat()
-    if now.hour >= 8 and not has_date("ESPN文摘-*.json", today):
+    if now.hour >= 12 and not has_date("ESPN文摘-*.json", today):
         print(f"  → 补文摘 {today}")
         if run([sys.executable, "scripts/espn_digest.py"]):
             did.append("文摘")

@@ -52,6 +52,10 @@ try:
     TEAMS_ZH = json.loads((ROOT / "scripts" / "teams_zh.json").read_text(encoding="utf-8"))
 except Exception:
     TEAMS_ZH = {}
+# 队名英文写法（全名 + 昵称），译名回填时用来把「Golden State Warriors」
+# 从候选人名里剔掉，免得把队名当成球员名换进去。
+TEAM_EN = ({k.lower() for k in TEAMS_ZH}
+           | {k.split()[-1].lower() for k in TEAMS_ZH if " " in k})
 try:
     PLAYERS_ZH = json.loads((ROOT / "scripts" / "players_zh.json").read_text(encoding="utf-8"))
 except Exception:
@@ -714,6 +718,87 @@ def check_cn_names(d: dict) -> list[tuple[str, str]]:
     return hits
 
 
+def repair_cn_names(d: dict, materials: str) -> list[tuple[str, str]]:
+    """按素材把可疑中文名就地回填，能修就不降级（12-09 用户定）。
+
+    用户原话：「如果匹配不了人名库，就直接用英文」。落地成两步：
+    · 用「名字 + N 分」里的那个 N，去素材里找同一句。该句里**恰好只出现一个**
+      球员名时才动手：表里有就换成标准中文（森贡 → 申京），表里没有就换成
+      素材里的英文原名（读者至少能对上原文）。
+    · 对不上（同句出现多人、素材里没有这个分数）就原样留着——宁可正文里
+      出现一个英文名或一个生僻译名，也不把整期退成词库。
+
+    为什么要求「恰好一个」：一场比赛两个 35 分是有的，随便挑一个就是换错人，
+    比留着可疑写法更糟。
+
+    返回 [(原名, 换成什么)]，空列表表示没有命中或一处都没改成。
+    """
+    hits = check_cn_names(d)
+    if not hits:
+        return []
+    full, surname = _name_maps()
+    en_names = sorted(full, key=len, reverse=True)   # 长名优先，别让 Green 抢了 Jalen Green
+    sents = [s for s in re.split(r"(?<=[。！？\n])", materials or "") if s.strip()]
+
+    def who(num: str) -> str | None:
+        """素材里这个分数是谁拿的；同句多人就放弃。"""
+        for s in sents:
+            ls = s.lower()
+            if not re.search(rf"(?<![0-9]){num}(?![0-9])", ls):
+                continue
+            found: list[str] = []
+            for en in en_names:
+                if en in ls and en not in found:
+                    found.append(en)
+            if not found:
+                for sur in surname:
+                    if re.search(rf"(?<![a-z]){sur}(?![a-z])", ls):
+                        found.append(sur)
+            if len(set(found)) == 1:
+                key = found[0]
+                return full.get(key) or surname.get(key)
+            if len(set(found)) > 1:
+                return None
+            # 表里压根没这个人：按用户 12-09 的说法「匹配不了人名库就直接用英文」，
+            # 抓句中的英文姓名（连续 2–3 个大写词）当原文；队名先剔掉，
+            # 只认唯一一个，抓不准（含队名、多个候选）就放弃。
+            cand = {
+                x for x in re.findall(r"\b[A-Z][a-z'’.-]+(?:\s+[A-Z][a-z'’.-]+){1,2}\b", s)
+                if x.lower() not in TEAM_EN}
+            if len(cand) == 1:
+                return cand.pop()
+        return None
+
+    def walk(o, nm: str, to: str) -> None:
+        if isinstance(o, dict):
+            for k, v in list(o.items()):
+                if k in KEEP_EN_KEYS or k == "quote_source":
+                    continue
+                if isinstance(v, str):
+                    o[k] = v.replace(nm, to)
+                else:
+                    walk(v, nm, to)
+        elif isinstance(o, list):
+            for i, x in enumerate(o):
+                if isinstance(x, str):
+                    o[i] = x.replace(nm, to)
+                else:
+                    walk(x, nm, to)
+
+    changed: list[tuple[str, str]] = []
+    for nm, ctx in hits:
+        m = re.search(r"(\d{1,2})\s*分", ctx)
+        if not m:
+            continue
+        to = who(m.group(1))
+        if not to or to == nm:
+            continue
+        walk(d, nm, to)
+        changed.append((nm, to))
+        print(f"  译名回填：{nm} → {to}")
+    return changed
+
+
 def validate(d: dict, materials: str, words: list[str]) -> None:
     required = ["no", "date", "date_label", "word", "title", "summary",
                 "context_lead", "context_bullets", "context_close", "quote",
@@ -748,11 +833,16 @@ def validate(d: dict, materials: str, words: list[str]) -> None:
             raise RuntimeError(f"第 {i} 条例句缺中文译文")
     # 12-07 用户发现「森贡」：译名表里是「申京」，模型自己音译的。这种错
     # 读者一眼就看出来，而且模型下次还会换个写法，只能拦下来再补别名表。
+    # 12-09 起改成先回填再判：能按素材改成标准译名（或英文原名）就照发，
+    # 一处都改不动才降级词库——不为一个名字丢掉整期新闻稿。
     sus = check_cn_names(d)
+    if sus:
+        repair_cn_names(d, materials)
+        sus = check_cn_names(d)
     if sus:
         detail = "、".join(f"{nm}（…{ctx}…）" for nm, ctx in sus[:4])
         raise RuntimeError(
-            f"球员中文名不在译名表里，像是模型自造的音译：{detail}"
+            f"球员中文名不在译名表里、也没法按素材回填：{detail}"
             f" → 确认正确译名后加进 scripts/players_zh.json 的 _alias 段")
     print(f"  校验通过：原句逐字命中素材、词条 {word} 未重复、"
           f"{len(exs)} 条例句结构完整、中文球员名合表")
@@ -786,14 +876,14 @@ def main() -> None:
     print(f"  赛后稿素材 {len(materials_list)} 篇 / {len(materials)} 字符")
 
     # 12-05 用户定的节奏：新闻优先，素材不够才改讲词库。
-    # 少于 2 篇稿子说明这天没有像样的比赛可讲（休赛日、只有一场且稿子很薄），
-    # 硬写只会变成复述比分；这时候讲一个球场常备词更划算。
-    # 另外「比赛日是前天或更早」也算没新东西：休赛期 pick_game_date 会一直回退
-    # 到上一场，连着几天讲同一场、同一批赛后稿，读者一眼就看出来。
+    # 12-09 放宽：门槛从 2 篇降到 1 篇。实证那天只抓到 1 篇赛后稿（1616 字，
+    # 足够写一期），却整期退成词库——「不足 2 篇」拦掉的是好素材，不是坏素材。
+    # 「比赛日是 3 天前或更早」才算没新东西：改成早上 6 点出稿后，正常节奏就是
+    # back=2（北京昨天上午结束的那批比赛），不能再用 back>1 判休赛。
     back = (bj_today() - datetime.strptime(game_date, "%Y-%m-%d").date()).days
-    if args.lexicon or len(materials_list) < 2 or back > 1:
+    if args.lexicon or not materials_list or back > 3:
         why = ("手动指定词库" if args.lexicon
-               else f"当天赛后稿不足 2 篇" if len(materials_list) < 2
+               else "当天没抓到赛后稿" if not materials_list
                else f"最近一场是 {back} 天前，没有新比赛")
         emit_lexicon(game_date, why)
         return
