@@ -266,16 +266,39 @@ def set_output(key: str, value: str) -> None:
 
 
 def done_for(game_date: str) -> bool:
-    """同一比赛日只出一期。云端每天跑，休赛日 pick_game_date 会回退到前几天，
-    不挡就会把昨天那期再写一遍。"""
+    """这个比赛日的新闻稿出没出。词库期不算「用掉了这一天」。
+
+    云端每天跑，休赛日 pick_game_date 会回退到前几天，不挡就会把昨天那期
+    再写一遍，所以必须有这个判断。
+
+    12-10 用户发现的问题：014 期走的是词库（当天只有 1 篇素材，旧阈值 2 篇
+    把它拦下了），但它照样把 2026-12-08 这个比赛日写进了 date。第二天早上
+    6 点轮到这一天时，done_for 直接返回 True，白空转一天 —— 而那天的比赛
+    素材其实一篇都没被用过。所以分两种：
+      · 这一天有新闻期 → 已出，退出；
+      · 只有词库期 → 允许次日再试一次（同一天已经试过的靠 generated_at
+        的北京日期挡住，不会一天反复重试）；
+      · 重试又失败时，emit_lexicon 看到同一天已有期会收手，不会挂出第二期。
+    """
+    lex_at = ""
     for p in sorted(SAMPLES.glob("每日英语-*.json")):
         try:
             d = json.loads(p.read_text(encoding="utf-8"))
         except Exception:
             continue
-        if str(d.get("date", ""))[:10] == game_date:
+        if str(d.get("date", ""))[:10] != game_date:
+            continue
+        if str(d.get("mode") or "") != "lexicon":
             return True
-    return False
+        lex_at = str(d.get("generated_at") or "")
+    if not lex_at:
+        return False
+    # 只给最近三天的词库期一次重试机会：休赛期 pick_game_date 会连着几天
+    # 指向同一场旧比赛，不加这个限制就会天天重试、天天白跑一遍网络。
+    days = (bj_today() - datetime.strptime(game_date, "%Y-%m-%d").date()).days
+    if days > 3:
+        return True
+    return lex_at[:10] == bj_today().isoformat()
 
 
 # ---------------------------------------------------------------- 词库（不依赖新闻）
@@ -393,9 +416,24 @@ def lexicon_entry(no: int, game_date: str, item: dict, words: list[str]) -> dict
     }
 
 
-def emit_lexicon(game_date: str, reason: str) -> None:
-    """出词库期：写 JSON + 排版，和新闻期走同一个排版脚本。"""
+def emit_lexicon(game_date: str, reason: str, force: bool = False) -> None:
+    """出词库期：写 JSON + 排版，和新闻期走同一个排版脚本。
+
+    12-10 加 force：done_for 只给「词库期占着的那一天」一次次日重试机会，
+    重试又失败就会走到这里。这时同一天已经有期了，再写一份就会一天挂两期，
+    所以默认收手；人工用 --date 指定重出时传 force=True 才允许覆盖。
+    """
     print(f"  {reason} → 改用词库")
+    if not force:
+        for p in sorted(SAMPLES.glob("每日英语-*.json"), reverse=True):
+            try:
+                d = json.loads(p.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            if str(d.get("date", ""))[:10] == game_date:
+                print(f"  {game_date} 已经出过 {p.name}，本期不再重复出")
+                set_output("generated", "false")
+                return
     no = next_no()
     item = pick_lexicon(past_word_set(), no)
     if not item:
@@ -856,6 +894,8 @@ def main() -> None:
                     help="当天没全终场也不等（本机手动跑时用，省时间）")
     ap.add_argument("--lexicon", action="store_true",
                     help="强制出词库期（不调模型，跳过新闻素材）")
+    ap.add_argument("--force", action="store_true",
+                    help="同一天已有稿也强制重出（人工重出用；云端跑永远不传）")
     args = ap.parse_args()
 
     try:
@@ -885,7 +925,7 @@ def main() -> None:
         why = ("手动指定词库" if args.lexicon
                else "当天没抓到赛后稿" if not materials_list
                else f"最近一场是 {back} 天前，没有新比赛")
-        emit_lexicon(game_date, why)
+        emit_lexicon(game_date, why, force=args.force)
         return
 
     # 和当天早上的文摘错开：同一场球不写两遍
@@ -946,7 +986,7 @@ def main() -> None:
         # 模型写飞了（原句对不上素材 / 词条撞车）就别硬发，直接改讲词库。
         # 这样栏目不会因为校验不过而断更，也不会把编造的原句发出去。
         print(f"  新闻稿校验没过：{e}")
-        emit_lexicon(game_date, "新闻稿校验没过")
+        emit_lexicon(game_date, "新闻稿校验没过", force=args.force)
         return
 
     dst = SAMPLES / f"每日英语-{no:03d}.json"

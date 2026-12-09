@@ -9,9 +9,9 @@
 
 判据都以「最近一个全部终场的比赛日」为准：
   · 战报：docs/latest.json 的 game_date 是否等于该日
-  · 英语：samples/每日英语-*.json 里有没有该日的稿子（北京 15:00 之后才要求）
-  · 文摘：samples/ESPN文摘-*.json 里有没有今天的稿子（北京 08:00 之后才要求）
-  · 留洋：周三 / 周六按区间文件名判（周三 18:00、周六 14:00 之后才要求）
+  · 英语：该比赛日有没有新闻期（词库期不算，见 english_auto.done_for）
+  · 文摘：samples/ESPN文摘-*.json 里有没有今天的稿子（北京 12:00 之后才要求）
+  · 留洋：周三 / 周六按区间文件名判（北京 16:00 之后才要求）
 
 用到时才会跑对应脚本，不缺就什么都不做（一次运行十几秒）。
 """
@@ -143,7 +143,10 @@ def main() -> int:
     # 只在早上补（6–9 点）：这个时段 complete_day() 指的正是早上 6 点该出的
     # 那一批比赛（北京昨天上午结束的），补出来不会错位。下午再去补，target
     # 已经翻到新的一天，补完之后第二天早上的 6 点档就永远「已出过」而空转。
-    if 6 <= now.hour <= 9 and not has_date("每日英语-*.json", target):
+    # 判据用 english_auto.done_for 而不是 has_date：词库期不占用比赛日
+    # （12-10 用户：「今天并没有用到任何词」），用 has_date 会把 014 那种
+    # 词库期当成「这一天已经出了」，早上补稿永远补不到。
+    if 6 <= now.hour <= 9 and not ea.done_for(target):
         print(f"  → 补英语 {target}")
         if run([sys.executable, "scripts/english_auto.py", "--date", target]):
             did.append("英语")
@@ -166,7 +169,7 @@ def main() -> int:
     if rng:
         start, end = rng
         arch = SAMPLES / "archive" / f"中国球员留洋-{start.isoformat()}_{end.isoformat()}.md"
-        gate = 18 if now.weekday() == 2 else 14   # 周三 18:00 出稿 / 周六 14:00
+        gate = 16   # 周三、周六统一北京 16:00 出稿（12-10 用户定，原 18/14 分两档）
         if now.hour >= gate and not arch.exists():
             print(f"  → 补留洋 {start} — {end}")
             if run([sys.executable, "scripts/ncaa_auto.py"]):
