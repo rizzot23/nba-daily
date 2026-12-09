@@ -96,6 +96,46 @@ def target_range(today: date) -> tuple[date, date] | None:
     return rolling_range(today)
 
 
+def has_any_game(start: date, end: date) -> bool:
+    """区间内到底有没有比赛可写：D1 记分板 + 人工补录的美高 / NJCAA。
+
+    12-10 用户定：NCAA 三月底就打完，6–9 月全线空档，别再出「本周无公开比赛
+    记录 N 人」这种空周报——读者点开一个一个字没用的周报，比停更更糟。
+
+    判据必须看原始赛程，不能看生成结果：生成失败和真没比赛都会得到空列表，
+    前者要报错、后者要静默跳过。人工补录的美高/NJCAA 没有接口（见 MEMORY），
+    只在 cn_ncaa_players.json 的 manual_games 里，必须一起算。
+    """
+    try:
+        if str(ROOT / "scripts") not in sys.path:
+            sys.path.insert(0, str(ROOT / "scripts"))
+        import ncaa_cn
+    except Exception as e:
+        print(f"  赛程检查失败，按有比赛处理：{e}")
+        return True
+    d = start
+    while d <= end:
+        try:
+            if ncaa_cn.scoreboard(d):
+                return True
+        except Exception:
+            pass
+        d += timedelta(days=1)
+    try:
+        cfg = json.loads((ROOT / "scripts" / "cn_ncaa_players.json")
+                         .read_text(encoding="utf-8"))
+    except Exception:
+        return True
+    for mg in (cfg.get("manual_games") or {}).get("entries") or []:
+        try:
+            md = date.fromisoformat(str(mg.get("date") or "")[:10])
+        except Exception:
+            continue
+        if start <= md <= end:
+            return True
+    return False
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--force", action="store_true")
@@ -121,6 +161,16 @@ def main() -> None:
             return
     start, end = rng
     print(f"  区间：美国 {start} — {end}")
+
+    # 休赛期闸门（12-10 用户定）：区间内一场比赛都没有就停更，不出空周报。
+    # --force 是人工重排已发期用的，放行。
+    if not args.force and not has_any_game(start, end):
+        print("  区间内没有任何比赛（休赛期），本期不出空周报")
+        out_path = os.environ.get("GITHUB_OUTPUT")
+        if out_path:
+            with open(out_path, "a", encoding="utf-8") as f:
+                f.write("generated=false\n")
+        return
 
     stem = f"中国球员留洋-{start.isoformat()}_{end.isoformat()}"
     arch_md = ARCHIVE / f"{stem}.md"

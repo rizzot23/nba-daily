@@ -3008,6 +3008,14 @@ def main():
     print(f"[1/5] 比赛日：{game_date}（美国时间）")
     print("[2/5] 拉取比赛与详情")
     games = collect(game_date)
+    if not [g for g in games if g.get("finished")]:
+        # 12-10 用户定：没有已终场的比赛就不出稿（休赛期、单日休战、或者还没打完）。
+        # 以前这里会照常渲染一份「全联盟没有比赛」的页面，还把 latest.json 的
+        # total_games 写成 0 —— 等于把首页「最新战报」刷成一张白纸，而且每天
+        # 十档会反复刷。返回 0 让 workflow 正常收尾，docs/ 一个字都不动，
+        # 首页就停在最近一期真战报上。
+        print(f"  {game_date} 没有已终场的比赛，本期不出稿（页面保留上一期）")
+        return 0
 
     print("[3/5] 生成分差走势图")
     OUT_DIR.mkdir(parents=True, exist_ok=True)

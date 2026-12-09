@@ -161,7 +161,12 @@ def main() -> int:
         print(f"  → 补战报 {target}")
         if run([sys.executable, "scripts/fetch_nba.py"],
                {"REPORT_GAME_DATE": target}):
-            did.append("战报")
+            # 12-10 起 fetch_nba 遇到「0 场已终场」会静默退出（不出空战报），
+            # 那种情况不能算补成功，否则看门狗会去重建站点、推一次空提交。
+            if published_report_date() >= target:
+                did.append("战报")
+            else:
+                print("  没有已终场的比赛，本期不出（不算失败）")
         else:
             failed.append("战报")
 
@@ -214,8 +219,13 @@ def main() -> int:
         gate = 16   # 周三、周六统一北京 16:00 出稿（12-10 用户定，原 18/14 分两档）
         if now.hour >= gate and not arch.exists():
             print(f"  → 补留洋 {start} — {end}")
-            if run([sys.executable, "scripts/ncaa_auto.py"]):
+            ok = run([sys.executable, "scripts/ncaa_auto.py"])
+            # 休赛期 ncaa_auto 会因「区间内没有比赛」静默退出，不留归档文件。
+            # 这时既不算补成功（否则白白重建站点 + 空提交），也不算失败。
+            if arch.exists():
                 did.append("留洋")
+            elif ok:
+                print("  区间内没有比赛（休赛期），本期不出")
             else:
                 failed.append("留洋")
 
