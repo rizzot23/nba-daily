@@ -1,7 +1,7 @@
 {
-  "game_date": "2026-12-07",
-  "generated_at": "2026-12-08T11:50:50+08:00",
-  "total_games": 4,
+  "game_date": "2026-12-08",
+  "generated_at": "2026-12-09T15:44:45+08:00",
+  "total_games": 2,
   "rating_scale": [
     "夯",
     "顶级",
@@ -11,27 +11,49 @@
     "拉完了"
   ],
   "rating_counts": {
-    "夯": 2,
+    "夯": 0,
     "顶级": 0,
     "人上人": 0,
     "NPC": 0,
-    "拉": 0,
-    "拉完了": 2
+    "拉": 2,
+    "拉完了": 0
   },
   "postseason": false,
-  "headline": "勇士 120-119 鹈鹕",
-  "lead": "今天 4 场，最胶着的是勇士 120-119 鹈鹕：交替领先 10 次，打平 10 次，直到终场分差都没超过 5 分。",
+  "headline": "凯尔特人 111-97 老鹰",
+  "lead": "今天 2 场，最胶着的是凯尔特人 111-97 老鹰：交替领先 1 次。",
   "focus": [
     {
-      "cn": "库里",
+      "cn": "文班亚马",
       "state": "played",
-      "team": "勇士",
-      "opp": "鹈鹕",
+      "team": "马刺",
+      "opp": "灰熊",
       "result": "胜",
-      "pts": "47",
-      "reb": "2",
+      "pts": "35",
+      "reb": "14",
+      "ast": "1",
+      "reason": "单节 20 分"
+    },
+    {
+      "cn": "塔图姆",
+      "state": "played",
+      "team": "凯尔特人",
+      "opp": "老鹰",
+      "result": "胜",
+      "pts": "33",
+      "reb": "10",
       "ast": "3",
-      "reason": "轰下 47 分 · 9 记三分"
+      "reason": ""
+    },
+    {
+      "cn": "库里",
+      "state": "idle",
+      "team": "勇士",
+      "opp": "",
+      "result": "",
+      "pts": "",
+      "reb": "",
+      "ast": "",
+      "reason": ""
     },
     {
       "cn": "东契奇",
@@ -67,28 +89,6 @@
       "reason": ""
     },
     {
-      "cn": "文班亚马",
-      "state": "idle",
-      "team": "马刺",
-      "opp": "",
-      "result": "",
-      "pts": "",
-      "reb": "",
-      "ast": "",
-      "reason": ""
-    },
-    {
-      "cn": "塔图姆",
-      "state": "idle",
-      "team": "凯尔特人",
-      "opp": "",
-      "result": "",
-      "pts": "",
-      "reb": "",
-      "ast": "",
-      "reason": ""
-    },
-    {
       "cn": "爱德华兹",
       "state": "idle",
       "team": "森林狼",
@@ -111,214 +111,162 @@
       "reason": ""
     }
   ],
-  "breakouts": [
-    {
-      "cn": "斯科蒂·巴恩斯",
-      "reason": "砍下 54 分",
-      "rank": 0,
-      "pts": "54",
-      "reb": "7",
-      "ast": "7",
-      "team": "猛龙",
-      "opp": "黄蜂",
-      "result": "胜"
-    }
-  ],
-  "records": [
-    {
-      "cn": "赛季首次连胜",
-      "who": "",
-      "team": "篮网",
-      "kind": "球队",
-      "game": "篮网 118-91 公牛",
-      "source": "Nets win consecutive games for first time this season with 118-91 victory over Bulls"
-    }
-  ],
+  "breakouts": [],
+  "records": [],
   "cover": {
-    "date": "2026年12月7日",
-    "away": "勇士",
-    "away_score": 120,
-    "away_color": "fdb927",
-    "home": "鹈鹕",
-    "home_score": 119,
-    "home_color": "0a2240",
-    "footer": "全联盟 4 场|今日最胶着"
+    "date": "2026年12月8日",
+    "away": "凯尔特人",
+    "away_score": 111,
+    "away_color": "008348",
+    "home": "老鹰",
+    "home_score": 97,
+    "home_color": "c8102e",
+    "footer": "全联盟 2 场|今日最胶着"
   },
   "best_action": {
-    "player": "普尔",
-    "kind": "alley",
-    "dist_ft": null,
-    "period": 4,
-    "clock_sec": 634.0,
-    "game": "勇士 120-119 鹈鹕"
+    "player": "塔图姆",
+    "kind": "three",
+    "dist_ft": 34,
+    "period": 2,
+    "clock_sec": 0.3,
+    "game": "凯尔特人 111-97 老鹰"
   },
   "tomorrow": {
-    "date": "2026-12-08",
-    "date_cn": "12月8日（周二）",
-    "days_ahead": 1,
-    "total": 2,
+    "date": "2026-12-10",
+    "date_cn": "12月10日（周四）",
+    "days_ahead": 2,
+    "total": 13,
     "postseason": false,
     "pick": {
-      "away": "凯尔特人",
-      "home": "老鹰",
-      "away_record": "15-8",
-      "home_record": "14-8",
-      "bj_date": "12月9日",
-      "bj_time": "08:00",
-      "national": [
-        "Prime Video"
-      ],
+      "away": "掘金",
+      "home": "勇士",
+      "away_record": "12-9",
+      "home_record": "12-10",
+      "bj_date": "12月11日",
+      "bj_time": "11:00",
+      "national": [],
       "stars": [
-        "塔图姆"
+        "库里"
       ],
       "postseason": false,
       "facts": [
-        "Prime Video 全美直播",
-        "NBA 杯 半决赛",
-        "两队战绩咬在一起（15胜8负 / 14胜8负）",
-        "塔图姆 出战"
+        "两队战绩咬在一起（12胜9负 / 12胜10负）",
+        "库里 出战"
       ],
-      "score": 203.4
+      "score": 125.5
     },
     "picks": [
       {
-        "away": "凯尔特人",
-        "home": "老鹰",
-        "away_record": "15-8",
-        "home_record": "14-8",
-        "bj_date": "12月9日",
-        "bj_time": "08:00",
-        "national": [
-          "Prime Video"
-        ],
+        "away": "掘金",
+        "home": "勇士",
+        "away_record": "12-9",
+        "home_record": "12-10",
+        "bj_date": "12月11日",
+        "bj_time": "11:00",
+        "national": [],
         "stars": [
-          "塔图姆"
+          "库里"
         ],
         "postseason": false,
         "facts": [
-          "Prime Video 全美直播",
-          "NBA 杯 半决赛",
-          "两队战绩咬在一起（15胜8负 / 14胜8负）",
-          "塔图姆 出战"
+          "两队战绩咬在一起（12胜9负 / 12胜10负）",
+          "库里 出战"
         ],
-        "score": 203.4
-      },
-      {
-        "away": "马刺",
-        "home": "灰熊",
-        "away_record": "19-5",
-        "home_record": "16-8",
-        "bj_date": "12月9日",
-        "bj_time": "10:30",
-        "national": [
-          "Prime Video"
-        ],
-        "stars": [
-          "文班亚马"
-        ],
-        "postseason": false,
-        "facts": [
-          "Prime Video 全美直播",
-          "NBA 杯 半决赛",
-          "两边都赢得多（19胜5负 / 16胜8负）",
-          "文班亚马 出战"
-        ],
-        "score": 186.2
+        "score": 125.5
       }
     ],
-    "watch": [],
-    "status": "play"
+    "watch": [
+      {
+        "away": "活塞",
+        "home": "76人",
+        "bj_date": "12月11日",
+        "bj_time": "08:00",
+        "national": [],
+        "core": true
+      },
+      {
+        "away": "爵士",
+        "home": "湖人",
+        "bj_date": "12月11日",
+        "bj_time": "11:00",
+        "national": [],
+        "core": true
+      },
+      {
+        "away": "火箭",
+        "home": "快船",
+        "bj_date": "12月11日",
+        "bj_time": "11:30",
+        "national": [],
+        "core": true
+      },
+      {
+        "away": "开拓者",
+        "home": "独行侠",
+        "bj_date": "12月11日",
+        "bj_time": "09:00",
+        "national": [],
+        "core": false
+      },
+      {
+        "away": "森林狼",
+        "home": "国王",
+        "bj_date": "12月11日",
+        "bj_time": "11:00",
+        "national": [],
+        "core": false
+      }
+    ],
+    "status": "idle",
+    "idle_date": "2026-12-09",
+    "idle_date_cn": "12月9日（周三）",
+    "reason": "",
+    "idle_days": 1
   },
   "games": [
     {
-      "away": "热火",
-      "home": "步行者",
-      "away_score": 110,
-      "home_score": 138,
-      "label": null,
-      "rating": {
-        "key": "F",
-        "name": "拉完了",
-        "reason": "赢 28 分，从头花到尾"
-      },
-      "series": null,
-      "overtimes": 0,
-      "hook": "步行者最多领先 32 分，最终赢 28 分。",
-      "drama": {
-        "lead_changes": 14,
-        "ties": 4,
-        "comeback": 7,
-        "close_seconds_q4": 0,
-        "score": 75.0,
-        "clutch": null
-      }
-    },
-    {
-      "away": "黄蜂",
-      "home": "猛龙",
+      "away": "凯尔特人",
+      "home": "老鹰",
       "away_score": 111,
-      "home_score": 117,
-      "label": "今日最功亏一篑",
+      "home_score": 97,
+      "label": "今日最胶着",
       "rating": {
-        "key": "S",
-        "name": "夯",
-        "reason": "末节咬了 8 分钟，最后只差 6 分"
+        "key": "D",
+        "name": "拉",
+        "reason": "赢 14 分，末节没缠斗"
       },
       "series": null,
       "overtimes": 0,
-      "hook": "全场交替领先 12 次、打平 11 次，猛龙最后阶段才拉开 6 分。",
+      "hook": "凯尔特人最多领先 22 分，最终赢 14 分。",
       "drama": {
-        "lead_changes": 12,
-        "ties": 11,
-        "comeback": 8,
-        "close_seconds_q4": 460,
-        "score": 141.5,
+        "lead_changes": 1,
+        "ties": 0,
+        "comeback": 2,
+        "close_seconds_q4": 0,
+        "score": 7.0,
         "clutch": null
       }
     },
     {
-      "away": "篮网",
-      "home": "公牛",
-      "away_score": 118,
+      "away": "马刺",
+      "home": "灰熊",
+      "away_score": 109,
       "home_score": 91,
       "label": "今日最平淡",
       "rating": {
-        "key": "F",
-        "name": "拉完了",
-        "reason": "赢 27 分，全程没缠斗"
+        "key": "D",
+        "name": "拉",
+        "reason": "赢 18 分，末节没缠斗"
       },
       "series": null,
       "overtimes": 0,
-      "hook": "篮网最多领先 37 分，最终赢 27 分。",
+      "hook": "马刺最多领先 20 分，最终赢 18 分。",
       "drama": {
-        "lead_changes": 6,
+        "lead_changes": 0,
         "ties": 0,
-        "comeback": 1,
+        "comeback": 0,
         "close_seconds_q4": 0,
-        "score": 25.0,
-        "clutch": null
-      }
-    },
-    {
-      "away": "勇士",
-      "home": "鹈鹕",
-      "away_score": 120,
-      "home_score": 119,
-      "label": "今日最胶着",
-      "rating": {
-        "key": "S",
-        "name": "夯",
-        "reason": "末节咬了 11 分钟，最后只差 1 分"
-      },
-      "series": null,
-      "overtimes": 0,
-      "hook": "勇士只赢 1 分，最后时刻才定胜负。",
-      "drama": {
-        "lead_changes": 10,
-        "ties": 10,
-        "comeback": 7,
-        "close_seconds_q4": 679,
-        "score": 178.7,
+        "score": 0.0,
         "clutch": null
       }
     }

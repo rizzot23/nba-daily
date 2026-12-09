@@ -1,0 +1,65 @@
+{
+  "no": 14,
+  "date": "2026-12-08",
+  "date_label": "2026 年 12 月 8 日 · 词库",
+  "mode": "lexicon",
+  "word": "pick-and-roll",
+  "theme": "战术",
+  "title": "pick-and-roll：挡拆",
+  "summary": "pick 在篮球里不是「挑」，是「挡住」；roll 是挡完转身往篮下走。",
+  "context_lead": "很多中文读者第一次看到 pick 会以为是「挑选」，其实这里取的是「别住、卡住」那层意思，和 pick a lock（撬锁）同源，都是「把某个东西别住」。",
+  "context_bullets": [
+    "roll 也不是滚动，是「挡完转身往里走」这个动作，身体像滚筒一样翻过去，所以叫 roll。",
+    "它还有一个兄弟叫 pick-and-pop：挡完不往里走，而是弹到外线接球投篮。pop 是「弹出去」。"
+  ],
+  "context_close": "半场进攻最常见的起手式。解说会说「they're running pick-and-roll every possession」，意思是每个回合都靠挡拆发起。",
+  "cn_link": [
+    "这个词是两岸译名差异最典型的一个：大陆叫「挡拆」——挡住、拆开；台湾叫「挡切」——挡住、切入。同一个战术，一个盯着防守被拆散，一个盯着自己切进去。",
+    "「拆」和「切」的差别不只是用字：说「拆」的人在看防守怎么被拆开，说「切」的人在看进攻怎么切进去。看球的角度不一样，词就跟着不一样。"
+  ],
+  "sec_cn": "中文里怎么叫它",
+  "quote": "They ran pick-and-roll until the defense switched, then attacked the mismatch.",
+  "quote_source": "词库例句（一球不落自写，非赛事原文）",
+  "other_quotes": [],
+  "meaning": "pick-and-roll = 挡拆：一个人用身体挡住防守人的路线（pick），挡完立刻转身顺下（roll），持球人借机突破或分球。",
+  "contrast_intro": "",
+  "contrast": [],
+  "extra": [],
+  "why_title": "mismatch、seal 是怎么用的",
+  "why": [
+    "mismatch 是「错位」，seal 是「把防守人卡在身后」。挡拆的成败常常就写在这两个词上：能不能逼出换防、顺下能不能把人卡住。"
+  ],
+  "examples": [
+    {
+      "tag": "解说",
+      "en": "Great roll — he sealed his man and got the lob.",
+      "cn": "顺下很漂亮：他把防守人卡在身后，接到高抛球。"
+    },
+    {
+      "tag": "口语",
+      "en": "Set the screen, then roll hard — don't stand there.",
+      "cn": "把人挡住，然后狠狠顺下——别站着不动。"
+    }
+  ],
+  "takeaway": "**pick 是别住人，roll 是翻进去。大陆叫挡拆，台湾叫挡切——一个看防守被拆，一个看自己切进。**",
+  "closing": "下一期换一个词。",
+  "source_note": "词库条目、释义与例句均为原创讲解，不引用赛事原文。",
+  "disclaimer": "本文内容基于公开篮球资料独立撰写，与 NBA 及任何转播平台无关联。",
+  "generated_at": "2026-12-09T15:44:46+08:00",
+  "_words_history": [
+    "每日英语-001 hold off（2026-11-07）",
+    "每日英语-002 snap（2026-11-11）",
+    "每日英语-003 shy of（2026-11-13）",
+    "每日英语-004 seal（2026-11-18）",
+    "每日英语-005 squander（2026-11-22）",
+    "每日英语-006 clinch（2026-11-24）",
+    "每日英语-007 for good（2026-12-01）",
+    "每日英语-008 coast to（2026-12-02）",
+    "每日英语-009 tune up（2026-12-03）",
+    "每日英语-010 spoil（2026-12-04）",
+    "每日英语-011 run into（2026-12-05）",
+    "每日英语-012 down the stretch（2026-12-06）",
+    "每日英语-013 alley-oop（2026-12-07）",
+    "014 pick-and-roll（2026-12-08）"
+  ]
+}

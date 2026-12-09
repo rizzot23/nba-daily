@@ -4,8 +4,29 @@
   <link>https://20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Tue, 08 Dec 2026 12:44:32 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 09 Dec 2026 07:44:52 GMT</lastBuildDate>
   <atom:link href="https://20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>文班首节20分，马刺挺进杯赛决赛</title>
+      <link>https://20120122.xyz/digest/007.html</link>
+      <guid isPermaLink="true">https://20120122.xyz/digest/007.html</guid>
+      <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+      <description>文班亚马砍下35分14篮板，马刺全程领先击败灰熊，晋级NBA杯决赛。</description>
+    </item>
+    <item>
+      <title>凯尔特人 111-97 老鹰</title>
+      <link>https://20120122.xyz/report/2026-12-08.html</link>
+      <guid isPermaLink="true">https://20120122.xyz/report/2026-12-08.html</guid>
+      <pubDate>Tue, 08 Dec 2026 00:00:00 GMT</pubDate>
+      <description>今天 2 场，最胶着的是凯尔特人 111-97 老鹰：交替领先 1 次。</description>
+    </item>
+    <item>
+      <title>pick-and-roll：挡拆</title>
+      <link>https://20120122.xyz/english/014.html</link>
+      <guid isPermaLink="true">https://20120122.xyz/english/014.html</guid>
+      <pubDate>Tue, 08 Dec 2026 00:00:00 GMT</pubDate>
+      <description>pick 在篮球里不是「挑」，是「挡住」；roll 是挡完转身往篮下走。</description>
+    </item>
     <item>
       <title>乔丹自掏两千万，为老球员兜底</title>
       <link>https://20120122.xyz/digest/006.html</link>
@@ -124,26 +145,5 @@
       <guid isPermaLink="true">https://20120122.xyz/digest/001.html</guid>
       <pubDate>Thu, 03 Dec 2026 00:00:00 GMT</pubDate>
       <description>一次冲突把 76 人打醒，残阵反而赢了掘金 16 分。</description>
-    </item>
-    <item>
-      <title>森林狼 124-122 快船</title>
-      <link>https://20120122.xyz/report/2026-12-02.html</link>
-      <guid isPermaLink="true">https://20120122.xyz/report/2026-12-02.html</guid>
-      <pubDate>Wed, 02 Dec 2026 00:00:00 GMT</pubDate>
-      <description>今天 11 场，最狠的一刻出在森林狼 124-122 快船：海兰德压哨投进反超球，他们一度落后 24 分。</description>
-    </item>
-    <item>
-      <title>coast to：不费劲就赢了</title>
-      <link>https://20120122.xyz/english/008.html</link>
-      <guid isPermaLink="true">https://20120122.xyz/english/008.html</guid>
-      <pubDate>Wed, 02 Dec 2026 00:00:00 GMT</pubDate>
-      <description>coast 的原意是「滑行」——顺着惯性一路滑到终点，这就是 coast to 的「轻松拿下」。</description>
-    </item>
-    <item>
-      <title>猛龙 114-119 火箭</title>
-      <link>https://20120122.xyz/report/2026-12-01.html</link>
-      <guid isPermaLink="true">https://20120122.xyz/report/2026-12-01.html</guid>
-      <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
-      <description>今天 8 场，最胶着的是猛龙 114-119 火箭：交替领先 13 次，打平 3 次，直到终场分差都没超过 5 分，火箭一度落后 10 分。</description>
     </item>
 </channel></rss>
