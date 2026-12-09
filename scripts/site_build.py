@@ -226,8 +226,10 @@ def published_at(a: dict) -> str:
                       str(a.get("date_label") or ""))
         if m:
             d = m.group(2)
-    if kind in ("report", "english"):
+    if kind in ("report", "english") and not a.get("offseason"):
         # 这两个栏目的 date 是美国比赛日，落到北京要 +1 天。
+        # 休赛期例外：那时没有比赛日，稿子里的 date 就是北京今天（讲的是
+        # 联盟新闻），再 +1 会整期跳到明天。
         # 留洋不换算：它是「比赛周区间」，区间右端已经是能看到的最后一晚，
         # 再 +1 天会把周报的排序位整体推到第二天（12-10 用户发现
         # 「留洋没排在最前」的另一半原因就在这里）。
@@ -285,6 +287,8 @@ def list_label(a: dict) -> tuple[str, str]:
         return lab, ""
     if kind == "english":
         # 「比赛日」三个字去掉：四个栏目日期栏只放日期，看着才齐（12-04 用户要求）
+        if a.get("offseason"):
+            return str(a.get("date") or ""), ""     # 休赛期存的是北京日期，不换算
         return beijing_date(a.get("date") or ""), ""
     # 战报：列表按北京时间（正文页仍写美国时间）
     return beijing_date(a.get("date") or ""), ""
@@ -597,6 +601,8 @@ def collect_english() -> list[dict]:
         out.append(article("english", no, title, date,
                            d.get("date_label") or date, desc, body,
                            at=at_of(d)))
+        # 休赛期的稿子 date 是北京日期（不是美国比赛日），日期换算要跳过
+        out[-1]["offseason"] = bool(d.get("offseason"))
     return out
 
 
@@ -1177,6 +1183,9 @@ def write_article_page(out: Path, arts: list[dict], i: int) -> None:
     # 和正文里的「今日」对不上；英语是按美国比赛日出的稿，换算成北京时间；
     # 文摘的 date 本来就是北京出稿日、留洋是比赛周区间，两者都原样用。
     if a["kind"] == "report":
+        meta_label = a["date_label"]
+    elif a["kind"] == "english" and a.get("offseason"):
+        # 休赛期稿的 date_label 已经是北京日期（「12 月 10 日 · 休赛期」），原样用
         meta_label = a["date_label"]
     elif a["kind"] == "english":
         meta_label = re.sub(r"\s*比赛日\s*$", "",

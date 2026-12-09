@@ -135,13 +135,18 @@ def main() -> int:
     now = bj_now()
     print(f"看门狗运行：{now:%Y-%m-%d %H:%M}（北京时间）")
 
+    # 休赛期（12-10 用户定）：一场比赛都没有，战报不补，英语改讲联盟新闻。
+    # 这时 complete_day() 会扫不到，不能像以前那样整条跳过 —— 那几天文摘和
+    # 英语还得照常出，跳过就等于连文摘一起停更。
+    off = False
     try:
         target = complete_day()
+        print(f"  目标比赛日：{target}")
     except Exception as e:
-        print(f"  扫不到比赛日，跳过：{e}")
-        set_output("changed", "false")
-        return 0
-    print(f"  目标比赛日：{target}")
+        off = True
+        target = now.date().isoformat()
+        print(f"  扫不到比赛日（休赛期）：{e}")
+        print(f"  → 按休赛期处理：目标日期 {target}，只补文摘与英语新闻期")
 
     did: list[str] = []
     # 12-06 踩过：英语稿子写出来了，但排版脚本抛 KeyError，退出码 1，
@@ -149,10 +154,10 @@ def main() -> int:
     # 所以失败的栏目单独记下来，写进 step summary 并让最后一步标红。
     failed: list[str] = []
 
-    # ① 战报：latest.json 是不是已经到这一天
+    # ① 战报：latest.json 是不是已经到这一天（休赛期没有比赛，不补）
     pub = published_report_date()
     print(f"  线上战报：{pub or '(读不到)'}")
-    if pub < target:
+    if not off and pub < target:
         print(f"  → 补战报 {target}")
         if run([sys.executable, "scripts/fetch_nba.py"],
                {"REPORT_GAME_DATE": target}):
@@ -171,13 +176,24 @@ def main() -> int:
     # 判据用 english_auto.done_for 而不是 has_date：词库期不占用比赛日
     # （12-10 用户：「今天并没有用到任何词」），用 has_date 会把 014 那种
     # 词库期当成「这一天已经出了」，补稿永远补不到。
-    want = target if now.hour <= 9 else prev_played(target)
-    if now.hour >= 6 and want and not ea.done_for(want):
-        print(f"  → 补英语 {want}（target {target}）")
-        if run([sys.executable, "scripts/english_auto.py", "--date", want]):
-            did.append("英语")
-        else:
-            failed.append("英语")
+    if off:
+        # 休赛期：每天一期，素材是联盟新闻。凌晨 0–5 点不补，理由同赛季内
+        # （这个点补出来，早上 6 点档就空转了）。
+        if now.hour >= 6 and not ea.done_for(target):
+            print(f"  → 补英语（休赛期新闻）{target}")
+            if run([sys.executable, "scripts/english_auto.py",
+                    "--offseason", "--date", target]):
+                did.append("英语")
+            else:
+                failed.append("英语")
+    else:
+        want = target if now.hour <= 9 else prev_played(target)
+        if now.hour >= 6 and want and not ea.done_for(want):
+            print(f"  → 补英语 {want}（target {target}）")
+            if run([sys.executable, "scripts/english_auto.py", "--date", want]):
+                did.append("英语")
+            else:
+                failed.append("英语")
 
     # ③ 文摘：今天有没有稿子（12:00 之后才要求 —— 12-09 起主档就是北京 12:00，
     # 更早去补只会撞上「候选全是短稿 / 盘口榜单」然后标红失败）

@@ -193,11 +193,109 @@ def collect_material(game_date: str) -> tuple[list[dict], str]:
     return out, join_material(out)
 
 
-def join_material(items: list[dict]) -> str:
+def join_material(items: list[dict], mode: str = "game") -> str:
+    """素材拼成给模型的文本。
+
+    mode="news" 是休赛期用的：那时没有比赛，一条素材就是一篇文章，
+    标题叫「新闻」而不是「比赛」，否则模型会照着模板编出比分。
+    """
+    def head(i: int, m: dict) -> str:
+        if mode == "news":
+            return f"【新闻{i+1}：{m.get('headline', '')}｜来源 {m['source']}】"
+        return f"【比赛{i+1}：{m['game']}｜来源 {m['source']}】"
+
     return "\n\n".join(
-        f"【比赛{i+1}：{m['game']}｜来源 {m['source']}】\n"
+        f"{head(i, m)}\n"
         f"标题：{m['headline']}\n导语：{m['description']}\n正文节选：{m['story']}"
         for i, m in enumerate(items))
+
+
+# ---------------------------------------------------------------- 休赛期
+# 12-10 用户定：休赛期不再讲「赛后稿」（那时根本没有比赛），改讲 ESPN 联盟新闻。
+# 所以要先分清赛季内 / 休赛期，而且这个判断要能自己开始、自己结束。
+
+OFF_GAP_DAYS = 7      # 连续 7 天没有一场 NBA 比赛，就按休赛期处理
+NEWS_DETAIL = "https://now.core.api.espn.com/v1/sports/news/{}"
+
+
+def days_since_last_game(today: date | None = None) -> int:
+    """最近一场 NBA 比赛（含季前赛）距今多少天；今天有赛就是 0。
+
+    不查赛季日历是有原因的：ESPN 的 season.endDate 是**名义**结束日
+    （2026-27 赛季写 2027-06-26），总决赛提前结束它也不会改；下赛季的
+    startDate 又要等到 9 月才建出来。拿它判休赛期会晚半个月才切换。
+    直接看赛程最实在：
+      · 赛季内任何一天，往前 1–2 天必有比赛；
+      · 一年里最长的空档是全明星周末，5–6 天，所以阈值放到 7 天才不误判；
+      · 季前赛一开打就有 events，休赛期自动结束，不用维护日期表。
+    """
+    t = today or bj_today()
+    for back in range(0, 11):
+        day = (t - timedelta(days=back)).isoformat()
+        try:
+            d = http_json(f"{ESPN}/scoreboard?dates={day.replace('-', '')}", 20)
+        except Exception:
+            continue
+        if d.get("events"):
+            return back
+    return 99
+
+
+def offseason_now(today: date | None = None) -> bool:
+    """今天算不算休赛期（连续 7 天没有任何比赛）。"""
+    return days_since_last_game(today) >= OFF_GAP_DAYS
+
+
+def collect_news_material(limit: int = 6) -> tuple[list[dict], str]:
+    """休赛期素材：ESPN 的联盟新闻，不是赛后稿。
+
+    site.api 的 /news 只给标题和导语（100 多字），摘不出能讲的英文原句，
+    正文得再拉一篇文章一个请求（now.core 那个接口才带 story 字段）。
+    只认 Story / Recap：Preview 是赛前前瞻，休赛期本来也没有。
+    """
+    feed = http_json(f"{ESPN}/news?limit=60", 25)
+    arts = [a for a in (feed.get("articles") or [])
+            if str(a.get("type") or "") in ("Story", "Recap")
+            and not a.get("premium")]
+    out: list[dict] = []
+    for a in arts:
+        if len(out) >= limit:
+            break
+        try:
+            j = http_json(NEWS_DETAIL.format(a["id"]), 25)
+        except Exception:
+            continue
+        h = (j.get("headlines") or [{}])[0]
+        story = re.sub(r"<[^>]+>", " ", str(h.get("story") or ""))
+        story = re.sub(r"\s+", " ", story).strip()
+        headline = str(h.get("headline") or a.get("headline") or "").strip()
+        if len(story) < 400 or not headline:
+            continue
+        out.append({
+            "game": headline,
+            "headline": headline[:200],
+            "description": str(h.get("description") or a.get("description") or "")[:300],
+            "story": story[:1800],
+            "source": "ESPN",
+            "sides": [],
+            "kind": "news",
+        })
+    if not out:
+        raise RuntimeError("休赛期没拉到任何联盟新闻素材")
+    return out, join_material(out, mode="news")
+
+
+def title_overlap(a: str, b: str) -> bool:
+    """两条标题是不是同一篇（休赛期避开文摘用）。
+
+    没有球队名可以对撞了，只能比实词：取 4 个字母以上的词，交集占较短那条
+    的六成以上就算同一篇。低于这个线的基本是「都提到 LeBron」这类巧合。
+    """
+    wa = {w for w in re.findall(r"[a-z0-9']{4,}", str(a).lower())}
+    wb = {w for w in re.findall(r"[a-z0-9']{4,}", str(b).lower())}
+    if not wa or not wb:
+        return False
+    return len(wa & wb) / min(len(wa), len(wb)) >= 0.6
 
 
 def latest_digest() -> dict:
@@ -454,9 +552,10 @@ def emit_lexicon(game_date: str, reason: str, force: bool = False) -> None:
     print(f"[完成] 每日篮球英语 {no:03d} 期（词库）已生成")
 
 
-SYSTEM_PROMPT = """你是 NBA 赛后报道的英语讲解编辑，为中文读者写「每日篮球英语」。铁律：
-1. 英文原句（quote）必须逐字出自用户给的当日赛后稿素材，不许改写、不许编造；
-   quote_source 写清来源（ESPN / AP + 比赛）。
+SYSTEM_PROMPT = """你是 NBA 报道的英语讲解编辑，为中文读者写「每日篮球英语」。铁律：
+1. 英文原句（quote）必须逐字出自用户给的当日素材，不许改写、不许编造；
+   quote_source 写清来源（ESPN / AP + 比赛，或休赛期的 ESPN 新闻标题）。
+   赛季内的素材是「比赛赛后稿」，休赛期的素材是「联盟新闻」，两者都以用户给的为准。
 2. 中文讲解、译文、例句全部自己写，不许整段翻译英文原句。
 3. 优先挑熟词生义或固定搭配（例如 clinch a spot、hold off、shy of），
    别挑生僻词，别讲语法书上的基础义。
@@ -470,7 +569,10 @@ SYSTEM_PROMPT = """你是 NBA 赛后报道的英语讲解编辑，为中文读�
    不要写「三分打」；efficiency、pace 这类词按中文篮球的说法写。
 10. 球员中文名**只能**用下面给的「当日球员译名对照」，一个字母都不许自己音译：
    Sengun 是「申京」不是「森贡」，Jokic 是「约基奇」不是「约季奇」。
-   对照里没有的球员就不写名字，或写英文全名，绝不猜中文写法。"""
+   对照里没有的球员就不写名字，或写英文全名，绝不猜中文写法。
+11. 休赛期（素材是新闻、不是赛后稿，标题写「休赛期」）额外三条：
+   不许编造任何比分、技术统计、场上回合和出场阵容；只写素材里明说的事实，
+   比如交易、签约、伤病、排名、奖项、言论；不确定的数字直接不写。"""
 
 
 def names_in_material(material: str, limit: int = 40) -> list[tuple[str, str]]:
@@ -493,20 +595,35 @@ def names_in_material(material: str, limit: int = 40) -> list[tuple[str, str]]:
 
 
 def build_prompt(game_date: str, material: str, words: list[str], no: int,
-                 avoid: str = "") -> str:
+                 avoid: str = "", mode: str = "game") -> str:
     # Windows 的 strftime 不支持 %-m / %-d（GNU 扩展），手工拼中文日期
     dt = datetime.strptime(game_date, "%Y-%m-%d")
     label = f"{dt.year} 年 {dt.month} 月 {dt.day} 日"
     avoid_line = f"\n=== 与今天其他栏目错开 ===\n{avoid}\n" if avoid else ""
     pairs = names_in_material(material)
     name_line = "；".join(f"{en} = {zh}" for en, zh in pairs) if pairs else "（无）"
-    return f"""比赛日：{game_date}（{label}）
+    # 休赛期只有一处要换：素材是新闻不是比赛，标题和引导语不能叫「比赛日」
+    news = mode == "news"
+    when_line = (f"日期：{game_date}（{label}，休赛期，最近没有比赛）" if news
+                 else f"比赛日：{game_date}（{label}）")
+    mat_title = ("=== 当日 ESPN 联盟新闻素材（英文原句只能从这里逐字摘）===" if news
+                 else "=== 当日 ESPN 赛后稿素材（英文原句只能从这里逐字摘）===")
+    date_label = f"{label} · 休赛期" if news else f"{label}比赛日"
+    lead_hint = ("2-3 句中文交代这条新闻的背景（谁、什么事、为什么现在提）" if news
+                 else "2-3 句中文串起当天比赛背景")
+    qs_hint = (f"ESPN，<新闻标题>（{game_date}）" if news
+               else f"ESPN / AP，<主队 vs 客队>赛后稿（{game_date}）")
+    note = (f"原句引自 {game_date} ESPN 新闻报道，仅作语言讲解引用，出处已标明；"
+            f"中文讲解、译文与例句均为原创。" if news
+            else f"原句引自 {game_date} ESPN / AP 赛后报道，仅作语言讲解引用，"
+                 f"出处已标明；中文讲解、译文与例句均为原创。")
+    return f"""{when_line}
 本期期号：{no:03d}
 {avoid_line}
 === 当天球员译名对照（中文提到这些人时只能用右边的写法）===
 {name_line}
 
-=== 当日 ESPN 赛后稿素材（英文原句只能从这里逐字摘）===
+{mat_title}
 {material}
 
 === 已讲词表（严禁重复）===
@@ -516,15 +633,15 @@ def build_prompt(game_date: str, material: str, words: list[str], no: int,
 {{
   "no": {no},
   "date": "{game_date}",
-  "date_label": "{label}比赛日",
+  "date_label": "{date_label}",
   "word": "本期词条（英文小写）",
   "title": "≤20 字中文标题",
   "summary": "一句话说这个词",
-  "context_lead": "2-3 句中文串起当天比赛背景",
+  "context_lead": "{lead_hint}",
   "context_bullets": ["素材里对应的事实1（中文）", "事实2", "事实3"],
   "context_close": "1 句中文引出本期词",
   "quote": "从上面素材逐字摘的英文原句",
-  "quote_source": "ESPN / AP，<主队 vs 客队>赛后稿（{game_date}）",
+  "quote_source": "{qs_hint}",
   "other_quotes": [{{"en": "素材里的短片段", "cn": "中文解释"}}],
   "meaning": "**词 + 常见搭配** = 中文意思。",
   "contrast_intro": "一句话引入",
@@ -535,7 +652,7 @@ def build_prompt(game_date: str, material: str, words: list[str], no: int,
   "examples": [{{"tag": "赛场", "en": "英文例句", "cn": "中文译文"}}, {{"tag": "日常", "en": "英文例句", "cn": "中文译文"}}, {{"tag": "易混", "en": "英文例句", "cn": "中文译文"}}],
   "takeaway": "**一句话记住**",
   "closing": "明天见。",
-  "source_note": "原句引自 {game_date} ESPN / AP 赛后报道，仅作语言讲解引用，出处已标明；中文讲解、译文与例句均为原创。",
+  "source_note": "{note}",
   "disclaimer": "本文内容基于公开赛事资料独立撰写，与 NBA 及任何转播平台无关联。"
 }}
 
@@ -896,15 +1013,34 @@ def main() -> None:
                     help="强制出词库期（不调模型，跳过新闻素材）")
     ap.add_argument("--force", action="store_true",
                     help="同一天已有稿也强制重出（人工重出用；云端跑永远不传）")
+    ap.add_argument("--offseason", action="store_true",
+                    help="强制按休赛期处理（讲联盟新闻；人工测试用）")
     args = ap.parse_args()
 
-    try:
-        game_date = pick_game_date(args.date, wait=not args.no_wait)
-    except Exception as e:
-        print(f"跳过：{e}")
-        set_output("generated", "false")
-        return
-    print(f"比赛日：{game_date}")
+    # 赛季内 / 休赛期的分叉（12-10 用户定：休赛期改讲联盟新闻）。
+    # 两条判据：① pick_game_date 近 9 天找不到比赛；② 虽然找到了旧比赛，
+    # 但最近一场已在 7 天前 —— 这两种都算休赛期，素材换成 ESPN 联盟新闻。
+    off = False
+    if args.offseason:
+        off = True
+        game_date = args.date or bj_today().isoformat()
+        print(f"手动指定休赛期：{game_date}")
+    else:
+        try:
+            game_date = pick_game_date(args.date, wait=not args.no_wait)
+            print(f"比赛日：{game_date}")
+        except Exception as e:
+            if args.date:
+                print(f"跳过：{e}")
+                set_output("generated", "false")
+                return
+            off = True
+            game_date = bj_today().isoformat()
+            print(f"休赛期（{e}），改讲联盟新闻，日期按北京今天 {game_date}")
+        if not off and not args.date and offseason_now():
+            off = True
+            game_date = bj_today().isoformat()
+            print(f"  连续 {days_since_last_game()} 天没有比赛 → 按休赛期处理（{game_date}）")
 
     # 指定日期＝人工要重出，跳过幂等判断；不指定（云端每天跑）就严格一日一期。
     if not args.date and done_for(game_date):
@@ -912,54 +1048,82 @@ def main() -> None:
         set_output("generated", "false")
         return
 
-    materials_list, materials = collect_material(game_date)
-    print(f"  赛后稿素材 {len(materials_list)} 篇 / {len(materials)} 字符")
+    if off:
+        # 休赛期：素材是联盟新闻（没有比赛，也就没有赛后稿）
+        try:
+            materials_list, materials = collect_news_material()
+        except Exception as e:
+            print(f"  联盟新闻素材抓不到：{e}")
+            emit_lexicon(game_date, "休赛期新闻素材抓不到", force=args.force)
+            return
+        print(f"  联盟新闻素材 {len(materials_list)} 篇 / {len(materials)} 字符")
+    else:
+        materials_list, materials = collect_material(game_date)
+        print(f"  赛后稿素材 {len(materials_list)} 篇 / {len(materials)} 字符")
 
-    # 12-05 用户定的节奏：新闻优先，素材不够才改讲词库。
-    # 12-09 放宽：门槛从 2 篇降到 1 篇。实证那天只抓到 1 篇赛后稿（1616 字，
-    # 足够写一期），却整期退成词库——「不足 2 篇」拦掉的是好素材，不是坏素材。
-    # 「比赛日是 3 天前或更早」才算没新东西：改成早上 6 点出稿后，正常节奏就是
-    # back=2（北京昨天上午结束的那批比赛），不能再用 back>1 判休赛。
-    back = (bj_today() - datetime.strptime(game_date, "%Y-%m-%d").date()).days
-    if args.lexicon or not materials_list or back > 3:
-        why = ("手动指定词库" if args.lexicon
-               else "当天没抓到赛后稿" if not materials_list
-               else f"最近一场是 {back} 天前，没有新比赛")
-        emit_lexicon(game_date, why, force=args.force)
-        return
+        # 12-05 用户定的节奏：新闻优先，素材不够才改讲词库。
+        # 12-09 放宽：门槛从 2 篇降到 1 篇。实证那天只抓到 1 篇赛后稿（1616 字，
+        # 足够写一期），却整期退成词库——「不足 2 篇」拦掉的是好素材，不是坏素材。
+        # 「比赛日是 3 天前或更早」才算没新东西：改成早上 6 点出稿后，正常节奏就是
+        # back=2（北京昨天上午结束的那批比赛），不能再用 back>1 判休赛。
+        back = (bj_today() - datetime.strptime(game_date, "%Y-%m-%d").date()).days
+        if args.lexicon or not materials_list or back > 3:
+            why = ("手动指定词库" if args.lexicon
+                   else "当天没抓到赛后稿" if not materials_list
+                   else f"最近一场是 {back} 天前，没有新比赛")
+            emit_lexicon(game_date, why, force=args.force)
+            return
 
-    # 和当天早上的文摘错开：同一场球不写两遍
+    # 和当天早上的文摘错开：赛季内判「同一场球」，休赛期判「同一篇报道」
     dg = latest_digest()
     dg_title = str(dg.get("source_title") or "").strip()
-    # 标题里常常只有球员名（「Klay Thompson passes Ray Allen」），队名在正文里，
-    # 所以把英文原段和中文解读一起拼进来对撞。
-    dg_pairs = " ".join(f"{x.get('en', '')} {x.get('cn', '')}"
-                        for x in (dg.get("pairs") or []) if isinstance(x, dict))
-    dg_blob = " ".join([str(dg.get(k) or "") for k in ("source_title", "title", "summary")]
-                       + [dg_pairs])
-    hits = [(m, digest_hit(m["sides"], dg_blob, dg_title)) for m in materials_list]
-    hits = [(m, t) for m, t in hits if t]
     avoid = ""
-    if hits and dg_title:
-        team = hits[0][1]
-        if len(hits) < len(materials_list):
-            drop = {id(m) for m, _ in hits}
-            materials_list = [m for m in materials_list if id(m) not in drop]
-            materials = join_material(materials_list)
-            avoid = (f"今天上午的 ESPN 文摘写的是 {team} 那场"
-                     f"（原标题：{dg_title}）。本期换一场写，不要再写这场比赛。")
-            print(f"  避开文摘：{team}（还剩 {len(materials_list)} 场可选）")
-        else:
-            avoid = (f"今天上午的 ESPN 文摘也写了 {team} 那场"
-                     f"（原标题：{dg_title}）。当天只剩这一场，可以写，"
-                     f"但要换个角度：别重复文摘讲过的情节和镜头，"
-                     f"另挑一句英文原句、讲另一个词。")
-            print(f"  只剩文摘写过的那场：{team}，改成换角度写")
+    if off:
+        # 休赛期没有球队名可对撞，只能比标题：实词重合六成以上算同一篇
+        if dg_title:
+            keep = [m for m in materials_list
+                    if not title_overlap(m["headline"], dg_title)]
+            if keep and len(keep) < len(materials_list):
+                materials_list = keep
+                materials = join_material(keep, mode="news")
+                avoid = (f"今天上午的 ESPN 文摘写的是《{dg_title}》。本期换一篇，"
+                         f"别再讲同一件事，也别引用同一段原文。")
+                print(f"  避开文摘：{dg_title}（还剩 {len(keep)} 篇可选）")
+            elif not keep:
+                avoid = (f"今天上午的 ESPN 文摘写的是《{dg_title}》，"
+                         f"今天能用的新闻只有这一条。可以写，但要换个角度："
+                         f"另挑一句英文原句、讲另一个词，别重复文摘讲过的事。")
+                print(f"  只剩文摘写过的那条：{dg_title}，改成换角度写")
+    else:
+        # 标题里常常只有球员名（「Klay Thompson passes Ray Allen」），队名在正文里，
+        # 所以把英文原段和中文解读一起拼进来对撞。
+        dg_pairs = " ".join(f"{x.get('en', '')} {x.get('cn', '')}"
+                            for x in (dg.get("pairs") or []) if isinstance(x, dict))
+        dg_blob = " ".join([str(dg.get(k) or "")
+                            for k in ("source_title", "title", "summary")] + [dg_pairs])
+        hits = [(m, digest_hit(m["sides"], dg_blob, dg_title)) for m in materials_list]
+        hits = [(m, t) for m, t in hits if t]
+        if hits and dg_title:
+            team = hits[0][1]
+            if len(hits) < len(materials_list):
+                drop = {id(m) for m, _ in hits}
+                materials_list = [m for m in materials_list if id(m) not in drop]
+                materials = join_material(materials_list)
+                avoid = (f"今天上午的 ESPN 文摘写的是 {team} 那场"
+                         f"（原标题：{dg_title}）。本期换一场写，不要再写这场比赛。")
+                print(f"  避开文摘：{team}（还剩 {len(materials_list)} 场可选）")
+            else:
+                avoid = (f"今天上午的 ESPN 文摘也写了 {team} 那场"
+                         f"（原标题：{dg_title}）。当天只剩这一场，可以写，"
+                         f"但要换个角度：别重复文摘讲过的情节和镜头，"
+                         f"另挑一句英文原句、讲另一个词。")
+                print(f"  只剩文摘写过的那场：{team}，改成换角度写")
     words = past_words()
     no = next_no()
     print(f"  本期期号 {no:03d} ｜ 已讲词 {len(words)} 个")
 
-    prompt = build_prompt(game_date, materials, words, no, avoid)
+    prompt = build_prompt(game_date, materials, words, no, avoid,
+                          mode="news" if off else "game")
     if args.dry_run:
         out = ROOT / ".workbuddy" / "tmp" / "english_prompt.txt"
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -979,6 +1143,11 @@ def main() -> None:
     # 优先读这个字段）。云端补跑的稿子就是靠它跳回最前的，别删。
     d["generated_at"] = datetime.now(timezone.utc).astimezone(
         timezone(timedelta(hours=8))).isoformat(timespec="seconds")
+    if off:
+        # 休赛期标记：date 是北京今天（没有比赛日），站点生成器要据此
+        # 跳过「美国比赛日 +1 天」的换算，否则整期会显示成明天。
+        d["offseason"] = True
+        d["mode"] = "news"
     d["_words_history"] = words + [f"{no:03d} {d['word']}（{game_date}）"]
     try:
         validate(d, materials, words)
