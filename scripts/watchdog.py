@@ -82,6 +82,27 @@ def ncaa_range(today):
     return None
 
 
+def prev_played(day: str) -> str | None:
+    """day 之前最近一个「有比赛且全部终场」的比赛日。
+
+    英语下午补稿用：那时 complete_day() 已经翻到新的一天（北京今天-1），
+    而早上 6 点档欠下的是再往前的那一批，所以往回退一天。
+    碰巧整天没排赛（NBA 偶尔如此，12-09 就没有）就继续往前找，最多 6 天。
+    """
+    from datetime import date as _date
+    d = _date.fromisoformat(day)
+    for back in range(1, 7):
+        cand = (d - timedelta(days=back)).isoformat()
+        try:
+            j = ea.http_json(f"{ea.ESPN}/scoreboard?dates={cand.replace('-', '')}", 20)
+        except Exception:
+            continue
+        evs = j.get("events") or []
+        if evs and all(ea.is_final(e) for e in evs):
+            return cand
+    return None
+
+
 def published_report_date() -> str:
     try:
         return str(json.loads((ROOT / "docs" / "latest.json").read_text(encoding="utf-8"))
@@ -139,19 +160,21 @@ def main() -> int:
         else:
             failed.append("战报")
 
-    # ② 英语：12-09 起主档改成「次日早上 6 点发前一天的比赛」。
-    # 全天可补，只挡凌晨 0–5 点（12-10 用户：「下午收工跑看门狗，词句没出也不会补吗」）。
-    # 原先只开 6–9 点，理由是「下午 target 会翻到新的一天」——实际不成立：
-    # 北京时间下午到晚上，美东还是凌晨到上午，当天的比赛没开打或没打完，
-    # complete_day() 仍停在昨天，补出来的正是该出的那一批，不会错位。
-    # 凌晨 0–5 点不补，是因为这个点补出来，早上 6 点档 target 没变，done_for
-    # 已是 True，那一档就白空转 —— 用户早上打开看不到新东西。宁可留给 6 点。
+    # ② 英语：12-09 起主档改成「早上 6 点发前一批比赛」。
+    # 补稿要按时刻分两种，否则会补错期（12-10 用户问出来的）：
+    #   北京 06:00 ＝ 美东前一天 17:00，当天还没开打 → target = 北京今天-2
+    #   北京 15:00 以后 ＝ 美东当天 02:00，昨天那批全终场 → target = 北京今天-1
+    # 所以下午直接拿 target 去补，补的是「另一批比赛」，而 6 点档真正欠下的
+    # 那期永远补不到（次早 target 已经是新的一天，done_for=True 空转）。
+    # 9 点以后往回退一天（无赛再往前找），补的才是早上那档欠的那一期。
+    # 凌晨 0–5 点不补：这个点补出来，6 点档 target 没变、已是「已出」而空转。
     # 判据用 english_auto.done_for 而不是 has_date：词库期不占用比赛日
     # （12-10 用户：「今天并没有用到任何词」），用 has_date 会把 014 那种
     # 词库期当成「这一天已经出了」，补稿永远补不到。
-    if now.hour >= 6 and not ea.done_for(target):
-        print(f"  → 补英语 {target}")
-        if run([sys.executable, "scripts/english_auto.py", "--date", target]):
+    want = target if now.hour <= 9 else prev_played(target)
+    if now.hour >= 6 and want and not ea.done_for(want):
+        print(f"  → 补英语 {want}（target {target}）")
+        if run([sys.executable, "scripts/english_auto.py", "--date", want]):
             did.append("英语")
         else:
             failed.append("英语")
