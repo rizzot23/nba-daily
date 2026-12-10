@@ -142,6 +142,9 @@ def site_files() -> list[pathlib.Path]:
                 # 抓单篇新闻正文的小工具（12-05 加）：本地人工补录留洋时用，
                 # 仓库里得有，否则换机器/重建仓库就没了
                 "scripts/fetch_news.py",
+                # 本机手动触发云端 workflow 的小工具（12-10 加：Actions 页面的
+                # 「Run workflow」按钮点不动，改用一条命令触发）
+                "scripts/remote_run.py", "scripts/catchup.py",
                 # 12-10 补：留洋与战报的 workflow 之前不在白名单里，
                 # 本机改了 cron 推上去不会生效（云端还是旧时间表）。
                 # 战报十档是核心节奏，留洋 12-10 刚统一到周三/周六 16:08，都别漏。
