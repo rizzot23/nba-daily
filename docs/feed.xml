@@ -4,7 +4,7 @@
   <link>https://20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Thu, 10 Dec 2026 05:00:54 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 10 Dec 2026 06:15:16 GMT</lastBuildDate>
   <atom:link href="https://20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>文班首节20分，马刺挺进杯赛决赛</title>
@@ -47,6 +47,13 @@
       <guid isPermaLink="true">https://20120122.xyz/report/2026-12-07.html</guid>
       <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
       <description>今天 4 场，最胶着的是勇士 120-119 鹈鹕：交替领先 10 次，打平 10 次，直到终场分差都没超过 5 分。</description>
+    </item>
+    <item>
+      <title>claw back：一分一分往回啃</title>
+      <link>https://20120122.xyz/english/015.html</link>
+      <guid isPermaLink="true">https://20120122.xyz/english/015.html</guid>
+      <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+      <description>落后时一点一点把比分追回来，有“硬啃”的画面感。</description>
     </item>
     <item>
       <title>alley-oop：空中接力</title>
@@ -138,12 +145,5 @@
       <guid isPermaLink="true">https://20120122.xyz/report/2026-12-03.html</guid>
       <pubDate>Thu, 03 Dec 2026 00:00:00 GMT</pubDate>
       <description>今天 3 场，最狠的一刻出在奇才 121-125 热火：克莱·汤普森剩 2.4 秒投进反超球，此后对手再没得分，他们一度落后 16 分。</description>
-    </item>
-    <item>
-      <title>tune up：不是调音，是练兵</title>
-      <link>https://20120122.xyz/english/009.html</link>
-      <guid isPermaLink="true">https://20120122.xyz/english/009.html</guid>
-      <pubDate>Thu, 03 Dec 2026 00:00:00 GMT</pubDate>
-      <description>大赛前拿一场比赛找状态、练手，英文就说 tune up for。</description>
     </item>
 </channel></rss>
