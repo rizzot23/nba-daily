@@ -1,0 +1,96 @@
+{
+  "no": 16,
+  "date": "2026-12-08",
+  "date_label": "2026 年 12 月 8 日比赛日",
+  "word": "let on",
+  "title": "let on：没说出口的那点心思",
+  "summary": "把自己的真实想法说出去、露出口风，通常用在否定句里。",
+  "context_lead": "今天这场 NBA Cup 半决赛，凯尔特人 111-97 拿下老鹰，塔图姆砍下 33 分，扔进赛季新高的 7 记三分，还抢了 10 个篮板。半场结束前他从中线附近压哨命中，把分差拉到 62-45，比赛基本就定了调。",
+  "context_bullets": [
+    "凯尔特人晋级 NBA Cup 决赛，周五在印第安纳波利斯的 Hinkle Fieldhouse 打灰熊和马刺之间的胜者。",
+    "那座球馆对凯尔特人高层 Brad Stevens 意义特殊，他当年带巴特勒大学就在那儿打过两场 NCAA 锦标赛冠军战。",
+    "主教练 Joe Mazzulla 赛后承认，把 Stevens 带回那块场地，对他自己的分量比大家想的更重。"
+  ],
+  "context_close": "Mazzulla 说的那句“我一直没跟人提过”，正好落在今天这个词上——let on。",
+  "quote": "Getting Stevens back to the gym where he holds so much history was more of a motivator than Celtics coach Joe Mazzulla initially let on.",
+  "quote_source": "AP，Hawks vs Celtics 赛后稿（2026-12-08）",
+  "other_quotes": [
+    {
+      "en": "I didn’t share that with anybody",
+      "cn": "Mazzulla 的原话：我没跟任何人说过这事——这就是没 let on。"
+    },
+    {
+      "en": "It was a unique opportunity, unique situation",
+      "cn": "塔图姆赛后谈这场球：机会难得，情况也特殊。"
+    }
+  ],
+  "meaning": "**let on** = 透露、露口风，把自己心里的事说出去。常见搭配：**not let on (that)**、**never let on**、**let on about sth**。",
+  "contrast_intro": "几个最常见的用法，看语气差别在哪儿：",
+  "contrast": [
+    {
+      "usage": "not let on (that) ...",
+      "cn": "没说出、没表现出（最常用，通常是否定）",
+      "example": "He knew about the trade but didn’t let on. 他早知道了那笔交易，但一个字没说。"
+    },
+    {
+      "usage": "never let on",
+      "cn": "从头到尾都没露口风",
+      "example": "She never let on that she was leaving. 她要走的事，谁都没告诉。"
+    },
+    {
+      "usage": "let on about sth",
+      "cn": "把某事说出去（英式口语更常见）",
+      "example": "Don’t let on about the surprise party. 惊喜派对的事别说漏嘴。"
+    }
+  ],
+  "extra": [
+    "这个词在句子里十有八九跟否定走：didn’t let on、never let on，正面说“他全说了”反而少用 let on。",
+    "英式口语里 let on 还能表示“假装”，比如 He let on to be a doctor（他自称是医生，其实是装的），跟“透露”是两个意思，得靠上下文分。"
+  ],
+  "why_title": "没用 reveal，是因为那词太正式、像新闻稿；也没用 admit，因为 admit 带“认错、承认”的味道，而 Mazzulla 并不是在认什么错。",
+  "why": [
+    "let on 更口语，带着“本来藏着、后来才被看出来”的意味，跟采访里那种轻描淡写的口气对得上。",
+    "reveal 太书面，用在教练闲聊的引语里会显得生硬。",
+    "admit 隐含“承认一件不太好的事”，这里说的其实是一份心意，不合适。"
+  ],
+  "examples": [
+    {
+      "tag": "赛场",
+      "en": "The coach didn’t let on that his star would sit out until an hour before tip-off.",
+      "cn": "直到开赛前一小时，教练才让人知道他的当家球星要休战。"
+    },
+    {
+      "tag": "日常",
+      "en": "I could tell something was up, but she never let on.",
+      "cn": "我看得出她有心事，可她一句都没说。"
+    },
+    {
+      "tag": "易混",
+      "en": "Someone let out the news before the team was ready to announce it.",
+      "cn": "球队还没准备官宣，就有人把消息漏了出去——let out 是“漏出去”，let on 是“自己说出来”。"
+    }
+  ],
+  "takeaway": "**let on 就是“嘴上没把门”——多半还配个 didn’t。**",
+  "closing": "明天见。",
+  "source_note": "原句引自 2026-12-08 ESPN / AP 赛后报道，仅作语言讲解引用，出处已标明；中文讲解、译文与例句均为原创。",
+  "disclaimer": "本文内容基于公开赛事资料独立撰写，与 NBA 及任何转播平台无关联。",
+  "generated_at": "2026-12-10T18:17:07+08:00",
+  "_words_history": [
+    "每日英语-001 hold off（2026-11-07）",
+    "每日英语-002 snap（2026-11-11）",
+    "每日英语-003 shy of（2026-11-13）",
+    "每日英语-004 seal（2026-11-18）",
+    "每日英语-005 squander（2026-11-22）",
+    "每日英语-006 clinch（2026-11-24）",
+    "每日英语-007 for good（2026-12-01）",
+    "每日英语-008 coast to（2026-12-02）",
+    "每日英语-009 tune up（2026-12-03）",
+    "每日英语-010 spoil（2026-12-04）",
+    "每日英语-011 run into（2026-12-05）",
+    "每日英语-012 down the stretch（2026-12-06）",
+    "每日英语-013 alley-oop（2026-12-07）",
+    "每日英语-014 pick-and-roll（2026-12-08）",
+    "每日英语-015 claw back（2026-12-07）",
+    "016 let on（2026-12-08）"
+  ]
+}
