@@ -19,6 +19,7 @@
 from __future__ import annotations
 
 import argparse
+import difflib
 import json
 import os
 import re
@@ -299,6 +300,84 @@ def parse_json(text: str) -> dict:
 
 # ------------------------------------------------------------------ 硬校验
 
+# 自动对齐的相似度下限：模型把「同一段」改动几个字时，按原文回填；
+# 换段、拼接两段、自己补句子，相似度会掉到 0.85 以下，那种不猜，交给重试。
+ALIGN_MIN = 0.85
+ALIGN_KEY_MIN = 0.90
+
+
+def align_pairs(d: dict, st: dict) -> int:
+    """把模型写歪的英文段**对齐回原文**，返回回填了几处。
+
+    12-10 的实证：模型抄第 2 段时改了几个字（比如把原文的某个词换成同义词），
+    逐字校验不过 → 整期作废，栏目整天断更；代价太大，而且模型每次输出不同，
+    靠「重跑一遍」只能碰运气。这里的做法是：用最长共同块在原句里定位，
+    按模型给的词数切出原文的同样长一段，回填成原文的真实片段。
+    只要改动是「同一段里换字」，回填就是对的；改动过大不猜（宁缺勿错）。
+
+    必须在 validate() 之前调用 —— validate 只看结果是否逐字命中，不看来源。
+    """
+    src = norm(st.get("text") or "")
+    b = src.split()
+    if not b:
+        return 0
+    src_low = src.lower()
+    bl = [t.lower() for t in b]
+    fixed = 0
+
+    for i, pair in enumerate(d.get("pairs") or [], 1):
+        if not isinstance(pair, dict):
+            continue
+        en = norm(pair.get("en") or "")
+        if en and en.lower() not in src_low:
+            a = en.split()
+            al = [t.lower() for t in a]
+            if len(a) >= 5:
+                sm = difflib.SequenceMatcher(None, al, bl, autojunk=False)
+                blocks = [x for x in sm.get_matching_blocks() if x.size]
+                if blocks:
+                    blk = max(blocks, key=lambda x: x.size)
+                    # 定位块本身要够长，否则「同段」这个前提不成立
+                    if blk.size >= max(6, len(a) // 2):
+                        off = blk.b - blk.a
+                        if 0 <= off and off + len(a) <= len(b):
+                            cand = b[off: off + len(a)]
+                            ratio = difflib.SequenceMatcher(
+                                None, al, [t.lower() for t in cand],
+                                autojunk=False).ratio()
+                            if ratio >= ALIGN_MIN:
+                                pair["en"] = " ".join(cand)
+                                print(f"  第 {i} 段英文与原文有出入，"
+                                      f"已按原文回填（相似度 {ratio:.0%}）")
+                                fixed += 1
+
+        # 关键表达同理：模型改了英文，它标的 keys 也跟着歪；在回填后的段落里
+        # 找最像的一段换掉，找不到就留给 validate 报错（触发重试）。
+        en_now = norm(pair.get("en") or "")
+        at = en_now.split()
+        for k in pair.get("keys") or []:
+            if not isinstance(k, dict):
+                continue
+            t = norm(k.get("text") or "")
+            if not t or t.lower() in en_now.lower():
+                continue
+            kt = t.split()
+            if not (2 <= len(kt) <= len(at)):
+                continue
+            best = None
+            for start in range(len(at) - len(kt) + 1):
+                r = difflib.SequenceMatcher(
+                    None, [w.lower() for w in kt],
+                    [w.lower() for w in at[start: start + len(kt)]],
+                    autojunk=False).ratio()
+                if r >= ALIGN_KEY_MIN and (best is None or r > best[0]):
+                    best = (r, start)
+            if best:
+                k["text"] = " ".join(at[best[1]: best[1] + len(kt)])
+                fixed += 1
+    return fixed
+
+
 def validate(d: dict, st: dict) -> None:
     required = ["title", "summary", "why", "source_title", "source_url",
                 "source_byline", "source_date", "pairs", "takeaway",
@@ -427,6 +506,9 @@ def main() -> int:
         cand["source_url"] = meta.get("url", "")
         cand["_source_words"] = st["words"]
         try:
+            # 先对齐再校验：模型「抄错几个字」是最常见的失败，能自动修就别整期作废
+            # （12-10 就是这么连丢三档的）。对齐不了才靠下面的重试。
+            align_pairs(cand, st)
             validate(cand, st)
             check_title_note(cand)
             d = cand

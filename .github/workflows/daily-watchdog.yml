@@ -32,6 +32,15 @@ on:
     - cron: "7 16 * * *"      # 北京次日 00:07
   workflow_dispatch:            # 手动点一次，立刻自检补漏
 
+  # 手机上的「Run workflow」按钮经常点不动（12-10 用户第三次反馈）。
+  # GitHub 手机 App 根本不支持触发 workflow，手机浏览器又常被内置 WebView
+  # （微信 / QQ）拦住 JS，所以给一个不依赖按钮的入口：
+  #   手机上新建一个 issue，标题里带「看门狗」三个字 → 这条 workflow 立刻跑
+  #   一次同样的自检补漏，跑完自动把 issue 关掉。
+  # 只认仓库所有者本人开的 issue，公开仓库不会被别人拿来刷运行。
+  issues:
+    types: [opened]
+
 # 和战报、英语、文摘、留洋共用同一个 concurrency group：
 # 几条 workflow 不会同时改 docs/ 撞 push。
 concurrency:
@@ -41,9 +50,15 @@ concurrency:
 permissions:
   contents: write
   pages: write
+  issues: write          # 触发用的 issue 跑完要自动关掉
 
 jobs:
   watch:
+    # issue 触发器只认「所有者本人 + 标题带看门狗」，其余 issue 一律不跑
+    if: >-
+      github.event_name != 'issues' ||
+      (github.event.issue.user.login == github.repository_owner &&
+       contains(github.event.issue.title, '看门狗'))
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -117,3 +132,16 @@ jobs:
         run: |
           echo "::error::看门狗补稿失败：${{ steps.watch.outputs.failed }}"
           exit 1
+
+      # 手机触发用的 issue 跑完就关掉，免得每次都要手动收拾
+      - name: 关闭触发用的 issue
+        if: always() && github.event_name == 'issues'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          curl -sS -X PATCH \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/issues/${{ github.event.issue.number }}" \
+            -d '{"state":"closed"}' >/dev/null
+          echo "已关闭触发用的 issue #${{ github.event.issue.number }}"
