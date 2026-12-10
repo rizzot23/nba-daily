@@ -399,6 +399,28 @@ def done_for(game_date: str) -> bool:
     return lex_at[:10] == bj_today().isoformat()
 
 
+def news_today() -> str:
+    """今天（北京）是不是已经出过一期新闻稿。返回那一期的文件名，没有就空串。
+
+    12-10 加：一天一期是栏目底线。12-10 就因为「早档被 schedule 吞掉、下午
+    才补」这件事，一天挂出了两期（015 补 12-07、016 补 12-08），栏目列表里
+    出现两个相同的日期。补稿该补哪一天由 watchdog.morning_day() 算准，
+    这里只兜最后一道：今天已经发过新闻稿就不再发第二期（词库期不算，
+    它只是占位，补出真新闻照样可以替换掉当天的空档）。
+    """
+    today = bj_today().isoformat()
+    for p in sorted(SAMPLES.glob("每日英语-*.json"), reverse=True):
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if str(d.get("mode") or "") == "lexicon":
+            continue
+        if str(d.get("generated_at") or "")[:10] == today:
+            return p.name
+    return ""
+
+
 # ---------------------------------------------------------------- 词库（不依赖新闻）
 
 def past_word_set() -> set[str]:
@@ -1047,6 +1069,12 @@ def main() -> None:
         print(f"  比赛日 {game_date} 已经出过期，今天不重复出稿")
         set_output("generated", "false")
         return
+    if not args.date and not args.force:
+        dup = news_today()
+        if dup:
+            print(f"  今天已经出过 {dup}（新闻期），一天只出一期，不再重复出稿")
+            set_output("generated", "false")
+            return
 
     if off:
         # 休赛期：素材是联盟新闻（没有比赛，也就没有赛后稿）

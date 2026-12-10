@@ -407,18 +407,40 @@ def main() -> int:
         return 0
 
     print("[3/5] 调 DeepSeek 选段 + 写中文解读")
-    raw = call_deepseek(prompt, get_key())
-    d = parse_json(raw)
-    d["no"] = no
-    # 12-05 用户定的：首页「最近更新」按真实出稿时间排（site_build.published_at
-    # 优先读这个字段）。补跑的稿子靠它跳回最前。
-    d["generated_at"] = datetime.now(timezone.utc).astimezone(
-        timezone(timedelta(hours=8))).isoformat(timespec="seconds")
-    d["source_id"] = meta.get("id", "")
-    d["source_url"] = meta.get("url", "")
-    d["_source_words"] = st["words"]
-    validate(d, st)
-    check_title_note(d)
+    # 12-10 加：校验不过就带上「哪里不过」重试两次。
+    # 实证：12-10 两档（12:53 / 14:14）都是同一篇稿，模型把第 2 段英文
+    # 改动了几个字，整期作废 —— 模型每次输出不一样，同一篇重跑一遍常常就对了。
+    # 整期作废的代价太大（栏目整天断更），所以给它两次改正机会；
+    # 三次还不过才真的不发（宁可缺，不能错）。
+    key = get_key()
+    d = None
+    note = ""
+    for attempt in range(1, 4):
+        raw = call_deepseek(prompt + note, key)
+        cand = parse_json(raw)
+        cand["no"] = no
+        # 12-05 用户定的：首页「最近更新」按真实出稿时间排（site_build.published_at
+        # 优先读这个字段）。补跑的稿子靠它跳回最前。
+        cand["generated_at"] = datetime.now(timezone.utc).astimezone(
+            timezone(timedelta(hours=8))).isoformat(timespec="seconds")
+        cand["source_id"] = meta.get("id", "")
+        cand["source_url"] = meta.get("url", "")
+        cand["_source_words"] = st["words"]
+        try:
+            validate(cand, st)
+            check_title_note(cand)
+            d = cand
+            break
+        except RuntimeError as e:
+            print(f"  第 {attempt} 次校验没过：{e}")
+            if attempt == 3:
+                raise
+            note = ("\n\n=== 上一版的问题（这一版必须改掉）===\n" + str(e) +
+                    "\npairs[].en 只能从上面 [P#] 段落里**整段复制**：一个字、一个标点、"
+                    "一个大小写都不能改，也不要自己拼接两段；中文解读放 pairs[].cn，"
+                    "不要混进 en 里。")
+            print("  → 带上问题重试一次")
+    assert d is not None
 
     dst = SAMPLES / f"ESPN文摘-{no:03d}.json"
     dst.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

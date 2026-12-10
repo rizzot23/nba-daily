@@ -603,6 +603,11 @@ def collect_english() -> list[dict]:
                            at=at_of(d)))
         # 休赛期的稿子 date 是北京日期（不是美国比赛日），日期换算要跳过
         out[-1]["offseason"] = bool(d.get("offseason"))
+    # 12-10 用户发现「顺序对、时间显示不对」：以前按期号排，碰上「词库期 +
+    # 次日补的新闻期」这种同一天两期，左边日期就会上下跳（12-09、12-08、
+    # 12-09…）。改成按**显示出来的那个日期**倒序，同一天再按期号倒序 ——
+    # 读到的日期一定是从新到旧，不会回头。
+    out.sort(key=lambda a: (list_label(a)[0], int(a["slug"])), reverse=True)
     return out
 
 

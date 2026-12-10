@@ -82,17 +82,21 @@ def ncaa_range(today):
     return None
 
 
-def prev_played(day: str) -> str | None:
-    """day 之前最近一个「有比赛且全部终场」的比赛日。
+def morning_day() -> str | None:
+    """今天早上 6 点档**该出的那一期**：北京今天-2 那个美国比赛日。
 
-    英语下午补稿用：那时 complete_day() 已经翻到新的一天（北京今天-1），
-    而早上 6 点档欠下的是再往前的那一批，所以往回退一天。
-    碰巧整天没排赛（NBA 偶尔如此，12-09 就没有）就继续往前找，最多 6 天。
+    口径来自时区，不是「target 减一天」：
+      · 北京 D 06:07 ＝ 美东 D-1 17:07，当天比赛一场没开打 → 早档拿到的
+        complete_day() 只能是 D-2；
+      · 北京 D 15:00 以后 ＝ 美东 D 02:00，D-1 那批全终场，target 才翻到 D-1。
+    所以不管几点补，早上欠下的永远是 D-2（这天没排赛再往前找）。
+    12-10 就是拿 target 再减一天算的：那时 target 本来就是 12-08（早档该出的
+    那期），减一天变成 12-07，于是 12-07 被重复出一期，一天挂出两期。
     """
     from datetime import date as _date
-    d = _date.fromisoformat(day)
-    for back in range(1, 7):
-        cand = (d - timedelta(days=back)).isoformat()
+    start = ea.bj_today() - timedelta(days=2)
+    for back in range(0, 9):
+        cand = (start - timedelta(days=back)).isoformat()
         try:
             j = ea.http_json(f"{ea.ESPN}/scoreboard?dates={cand.replace('-', '')}", 20)
         except Exception:
@@ -171,16 +175,14 @@ def main() -> int:
             failed.append("战报")
 
     # ② 英语：12-09 起主档改成「早上 6 点发前一批比赛」。
-    # 补稿要按时刻分两种，否则会补错期（12-10 用户问出来的）：
-    #   北京 06:00 ＝ 美东前一天 17:00，当天还没开打 → target = 北京今天-2
-    #   北京 15:00 以后 ＝ 美东当天 02:00，昨天那批全终场 → target = 北京今天-1
-    # 所以下午直接拿 target 去补，补的是「另一批比赛」，而 6 点档真正欠下的
-    # 那期永远补不到（次早 target 已经是新的一天，done_for=True 空转）。
-    # 9 点以后往回退一天（无赛再往前找），补的才是早上那档欠的那一期。
+    # 补的是「今天早上 6 点档该出的那一期」，口径见 morning_day()：
+    # 北京 06:00 时美东还是前一天 17:00，当天的比赛没开打，早档拿到的
+    # complete_day() 是「北京今天-2」；下午 target 翻到「今天-1」时，
+    # 早上那期还欠着，所以不能拿 target 再减一天（12-10 就是这么补错的）。
     # 凌晨 0–5 点不补：这个点补出来，6 点档 target 没变、已是「已出」而空转。
     # 判据用 english_auto.done_for 而不是 has_date：词库期不占用比赛日
-    # （12-10 用户：「今天并没有用到任何词」），用 has_date 会把 014 那种
-    # 词库期当成「这一天已经出了」，补稿永远补不到。
+    # （12-10 用户：「今天并没有用到任何词」），用 has_date 会把词库期
+    # 当成「这一天已经出了」，补稿永远补不到。
     if off:
         # 休赛期：每天一期，素材是联盟新闻。凌晨 0–5 点不补，理由同赛季内
         # （这个点补出来，早上 6 点档就空转了）。
@@ -192,9 +194,9 @@ def main() -> int:
             else:
                 failed.append("英语")
     else:
-        want = target if now.hour <= 9 else prev_played(target)
+        want = morning_day()
         if now.hour >= 6 and want and not ea.done_for(want):
-            print(f"  → 补英语 {want}（target {target}）")
+            print(f"  → 补英语 {want}（早档该出的那期；当前 target {target}）")
             if run([sys.executable, "scripts/english_auto.py", "--date", want]):
                 did.append("英语")
             else:
