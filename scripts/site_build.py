@@ -591,6 +591,12 @@ def collect_english() -> list[dict]:
             d = json.loads(jf.read_text(encoding="utf-8"))
         except Exception:
             continue
+        # 12-10 用户定：词库期只是占位，次日出真新闻期后就不该再占一个
+        # 「这一天」（否则 12-09 / 12-08 各出现两期，日期看着重复）。
+        # 只从栏目列表里摘掉；正文页和「全部词条索引」都留着 ——
+        # 老链接不失效，词条也还在，读者照样翻得到。
+        if str(d.get("superseded_by") or "").strip():
+            continue
         md = mf.read_text(encoding="utf-8")
         raw_title = first_line_md(md)
         title = re.sub(r"^每日(篮球)?英语\s*\d+\s*·\s*", "", raw_title) or raw_title

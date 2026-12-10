@@ -4,7 +4,7 @@
   <link>https://20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Thu, 10 Dec 2026 12:45:19 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 10 Dec 2026 12:52:11 GMT</lastBuildDate>
   <atom:link href="https://20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>他承认改了比赛，为了还赌债</title>
@@ -35,13 +35,6 @@
       <description>把自己的真实想法说出去、露出口风，通常用在否定句里。</description>
     </item>
     <item>
-      <title>pick-and-roll：挡拆</title>
-      <link>https://20120122.xyz/english/014.html</link>
-      <guid isPermaLink="true">https://20120122.xyz/english/014.html</guid>
-      <pubDate>Tue, 08 Dec 2026 00:00:00 GMT</pubDate>
-      <description>pick 在篮球里不是「挑」，是「挡住」；roll 是挡完转身往篮下走。</description>
-    </item>
-    <item>
       <title>乔丹自掏两千万，为老球员兜底</title>
       <link>https://20120122.xyz/digest/006.html</link>
       <guid isPermaLink="true">https://20120122.xyz/digest/006.html</guid>
@@ -68,13 +61,6 @@
       <guid isPermaLink="true">https://20120122.xyz/english/015.html</guid>
       <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
       <description>落后时一点一点把比分追回来，有“硬啃”的画面感。</description>
-    </item>
-    <item>
-      <title>alley-oop：空中接力</title>
-      <link>https://20120122.xyz/english/013.html</link>
-      <guid isPermaLink="true">https://20120122.xyz/english/013.html</guid>
-      <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
-      <description>一个从连环画里借来的词：先抛上去，再在空中接住扣进。</description>
     </item>
     <item>
       <title>NBA 杯四强出炉：文班对决新秀，绿军再遇老鹰</title>
@@ -145,5 +131,19 @@
       <guid isPermaLink="true">https://20120122.xyz/digest/002.html</guid>
       <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
       <description>克莱·汤普森三分命中数超越雷·阿伦，升至历史第三，回顾其高效射手之路。</description>
+    </item>
+    <item>
+      <title>中国球员留洋周报 · 2026 年 11 月 30 日 — 12 月 4 日</title>
+      <link>https://20120122.xyz/ncaa/2026-11-30_2026-12-04.html</link>
+      <guid isPermaLink="true">https://20120122.xyz/ncaa/2026-11-30_2026-12-04.html</guid>
+      <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
+      <description>19 人 · 18 场比赛</description>
+    </item>
+    <item>
+      <title>奇才 121-125 热火</title>
+      <link>https://20120122.xyz/report/2026-12-03.html</link>
+      <guid isPermaLink="true">https://20120122.xyz/report/2026-12-03.html</guid>
+      <pubDate>Thu, 03 Dec 2026 00:00:00 GMT</pubDate>
+      <description>今天 3 场，最狠的一刻出在奇才 121-125 热火：克莱·汤普森剩 2.4 秒投进反超球，此后对手再没得分，他们一度落后 16 分。</description>
     </item>
 </channel></rss>
