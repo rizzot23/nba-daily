@@ -4,7 +4,7 @@
   <link>https://20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Thu, 10 Dec 2026 19:29:58 GMT</lastBuildDate>
+  <lastBuildDate>Fri, 11 Dec 2026 06:11:53 GMT</lastBuildDate>
   <atom:link href="https://20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>赌城扩军，沃尔玛女继承人领跑</title>
@@ -12,6 +12,13 @@
       <guid isPermaLink="true">https://20120122.xyz/digest/009.html</guid>
       <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
       <description>NBA 扩军委员会建议批准沃尔顿·劳里家族 130 亿美元的拉斯维加斯球队竞标。</description>
+    </item>
+    <item>
+      <title>鹈鹕 116-121 篮网</title>
+      <link>https://20120122.xyz/report/2026-12-10.html</link>
+      <guid isPermaLink="true">https://20120122.xyz/report/2026-12-10.html</guid>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate>
+      <description>今天 13 场，最胶着的是鹈鹕 116-121 篮网：交替领先 29 次，打平 23 次，打到加时才分出胜负。</description>
     </item>
     <item>
       <title>他承认改了比赛，为了还赌债</title>
@@ -138,12 +145,5 @@
       <guid isPermaLink="true">https://20120122.xyz/digest/002.html</guid>
       <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
       <description>克莱·汤普森三分命中数超越雷·阿伦，升至历史第三，回顾其高效射手之路。</description>
-    </item>
-    <item>
-      <title>中国球员留洋周报 · 2026 年 11 月 30 日 — 12 月 4 日</title>
-      <link>https://20120122.xyz/ncaa/2026-11-30_2026-12-04.html</link>
-      <guid isPermaLink="true">https://20120122.xyz/ncaa/2026-11-30_2026-12-04.html</guid>
-      <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
-      <description>19 人 · 18 场比赛</description>
     </item>
 </channel></rss>
