@@ -4,8 +4,15 @@
   <link>https://20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Fri, 11 Dec 2026 14:29:04 GMT</lastBuildDate>
+  <lastBuildDate>Fri, 11 Dec 2026 20:42:17 GMT</lastBuildDate>
   <atom:link href="https://20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>马刺的杯赛奖金与人心</title>
+      <link>https://20120122.xyz/digest/010.html</link>
+      <guid isPermaLink="true">https://20120122.xyz/digest/010.html</guid>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <description>马刺重返NBA杯决赛，奖金背后是球队的互助文化。</description>
+    </item>
     <item>
       <title>赌城扩军，沃尔玛女继承人领跑</title>
       <link>https://20120122.xyz/digest/009.html</link>
@@ -138,12 +145,5 @@
       <guid isPermaLink="true">https://20120122.xyz/report/2026-12-04.html</guid>
       <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
       <description>今天 2 场，最胶着的是马刺 129-122 独行侠：交替领先 6 次，打平 8 次，直到终场分差都没超过 5 分。</description>
-    </item>
-    <item>
-      <title>spoil：把别人的好戏搅黄</title>
-      <link>https://20120122.xyz/english/010.html</link>
-      <guid isPermaLink="true">https://20120122.xyz/english/010.html</guid>
-      <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
-      <description>spoil 不只“宠坏”，在球场上更多指“搅局、给别人的好夜晚添堵”。</description>
     </item>
 </channel></rss>
