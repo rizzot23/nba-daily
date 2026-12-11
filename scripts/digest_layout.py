@@ -146,11 +146,20 @@ def render_html(d: dict) -> str:
         f'padding:10px 14px;margin:16px 0 8px;border-radius:3px;'
         f'font-size:14px;color:{DEEP};line-height:1.8;">{esc(d["summary"])}</div>',
         # 出处：文章标题 + 作者 + 日期 + 原文链接。署名是「适当引用」的必备项，别省。
-        f'<div style="font-size:12.5px;color:{DIM};line-height:1.9;margin:10px 0 4px;">'
-        f'原文：{esc(d["source_title"])}'
-        f'<span style="color:{FAINT}"> ｜ {esc(d["source_byline"])} ｜ {esc(d["source_date"])}</span><br>'
+        # 12-11 用户：标题那行太小太灰，不够醒目。改成一块浅灰卡片——小字标签
+        # 「原文 · ESPN」点明来源，英文标题用衬线体 18px 加粗，跟下面正文的英文
+        # 引用块同一套字体，读起来是一篇报道的抬头，而不是一行脚注。
+        f'<div style="margin:14px 0 8px;padding:11px 14px 10px;background:#f8f7fa;'
+        f'border:1px solid {LINE};border-radius:4px;">'
+        f'<div style="font-size:11px;color:{MAIN};letter-spacing:.12em;font-weight:bold;'
+        f'margin-bottom:5px;">原文 · ESPN</div>'
+        f'<div style="font-family:{SERIF};font-size:18px;font-weight:bold;color:{INK};'
+        f'line-height:1.5;letter-spacing:.2px;">{esc(d["source_title"])}</div>'
+        f'<div style="font-size:12.5px;color:{MID};line-height:1.85;margin-top:5px;">'
+        f'{esc(d["source_byline"])} ｜ {esc(d["source_date"])}</div>'
+        f'<div style="font-size:12px;line-height:1.75;margin-top:1px;">'
         f'<a href="{esc(d["source_url"])}" style="color:{MAIN};text-decoration:none;'
-        f'border-bottom:1px solid {RULE};">{esc(d["source_url"])}</a></div>',
+        f'border-bottom:1px solid {RULE};">{esc(d["source_url"])}</a></div></div>',
     ]
 
     # 标题解析：紧贴原文链接下方。ESPN 的标题本身就有一堆可讲的写法（省略冠词和
