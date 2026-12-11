@@ -536,7 +536,49 @@ def lexicon_entry(no: int, game_date: str, item: dict, words: list[str]) -> dict
     }
 
 
-def emit_lexicon(game_date: str, reason: str, force: bool = False) -> None:
+def issue_today() -> str:
+    """今天（北京）是不是已经出过任何一期（新闻期或词库期）。返回文件名，没有就空串。
+
+    12-11 用户定「每天早上固定补，如果出了就绕开补其他内容，保证每天都有内容」，
+    补位前先用它判断：今天已经有东西了就不再补，免得一天挂两期。
+    """
+    today = bj_today().isoformat()
+    for p in sorted(SAMPLES.glob("每日英语-*.json"), reverse=True):
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if str(d.get("generated_at") or "")[:10] == today:
+            return p.name
+    return ""
+
+
+def morning_game_date() -> str | None:
+    """早上 6 点档**该出的那个比赛日**：北京今天-2 起，往前找最近一个全部终场的。
+
+    口径来自时区：北京 D 06:07 ＝ 美东 D-1 17:07，D-1 那天的比赛（北京 D 上午
+    才打）还没开打，所以早档能拿到的最近一批只能是 D-2。
+
+    12-11 踩到的问题：schedule 把 06:07 拖到 19:29 才投递，那时「当前最近终场日」
+    已经翻到 12-10，脚本就把本该 12-12 早上出的那批提前用掉了（017 期）。
+    所以自动跑一律按这个口径取日，不看当前几点 —— 迟到只影响出稿时间，
+    不影响取哪一批比赛。
+    """
+    start = bj_today() - timedelta(days=2)
+    for back in range(0, 11):
+        day = (start - timedelta(days=back)).isoformat()
+        try:
+            d = http_json(f"{ESPN}/scoreboard?dates={day.replace('-', '')}", 20)
+        except Exception:
+            continue
+        evs = d.get("events") or []
+        if evs and all(is_final(e) for e in evs):
+            return day
+    return None
+
+
+def emit_lexicon(game_date: str, reason: str, force: bool = False,
+                 placeholder: bool = False) -> None:
     """出词库期：写 JSON + 排版，和新闻期走同一个排版脚本。
 
     12-10 加 force：done_for 只给「词库期占着的那一天」一次次日重试机会，
@@ -563,6 +605,9 @@ def emit_lexicon(game_date: str, reason: str, force: bool = False) -> None:
     words = past_words()
     print(f"  本期期号 {no:03d} ｜ 词库：{item['word']}（{item['cn']}）")
     d = lexicon_entry(no, game_date, item, words)
+    if placeholder:
+        # 空场日补位：date 存的是北京今天（不是比赛日），站点不做 +1 天换算
+        d["placeholder"] = True
     dst = SAMPLES / f"每日英语-{no:03d}.json"
     dst.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"[写入] {dst}")
@@ -1048,26 +1093,39 @@ def main() -> None:
         game_date = args.date or bj_today().isoformat()
         print(f"手动指定休赛期：{game_date}")
     else:
-        try:
+        if args.date:
             game_date = pick_game_date(args.date, wait=not args.no_wait)
             print(f"比赛日：{game_date}")
-        except Exception as e:
-            if args.date:
-                print(f"跳过：{e}")
-                set_output("generated", "false")
-                return
+        else:
+            # 自动跑认「早档该出的那一期」，不看当前时刻：schedule 迟到十几小时
+            # 再跑时，用「当前最近终场日」会把下一批比赛提前消费掉
+            # （12-11 的 017 就是这么出的，本该 12-12 早上发）。
+            game_date = morning_game_date()
+            if game_date:
+                print(f"比赛日：{game_date}（早档该出的那一期）")
+        if not game_date:
             off = True
             game_date = bj_today().isoformat()
-            print(f"休赛期（{e}），改讲联盟新闻，日期按北京今天 {game_date}")
-        if not off and not args.date and offseason_now():
+            print(f"休赛期（近 11 天没有全部终场的比赛），改讲联盟新闻，"
+                  f"日期按北京今天 {game_date}")
+        elif not args.date and offseason_now():
             off = True
             game_date = bj_today().isoformat()
             print(f"  连续 {days_since_last_game()} 天没有比赛 → 按休赛期处理（{game_date}）")
 
     # 指定日期＝人工要重出，跳过幂等判断；不指定（云端每天跑）就严格一日一期。
-    if not args.date and done_for(game_date):
-        print(f"  比赛日 {game_date} 已经出过期，今天不重复出稿")
-        set_output("generated", "false")
+    if not args.date and not args.force and done_for(game_date):
+        # 12-11 用户定：「早上固定补，如果出了就绕开补其他的内容，保证每天都有
+        # 固定栏目内容出」。早档那期已经出过就不再空转，也不把下一批提前消费，
+        # 改补一期词库占位（不占比赛日，第二天照常出新闻期）。
+        have = issue_today()
+        if have:
+            print(f"  早档那期（{game_date}）已出，今天也已有 {have}，今天不再出稿")
+            set_output("generated", "false")
+            return
+        print(f"  早档那期（{game_date}）已出，今天还没有内容 → 补一期词库占位")
+        emit_lexicon(bj_today().isoformat(), "早档那期已出，补位",
+                     force=args.force, placeholder=True)
         return
     if not args.date and not args.force:
         dup = news_today()

@@ -92,19 +92,11 @@ def morning_day() -> str | None:
     所以不管几点补，早上欠下的永远是 D-2（这天没排赛再往前找）。
     12-10 就是拿 target 再减一天算的：那时 target 本来就是 12-08（早档该出的
     那期），减一天变成 12-07，于是 12-07 被重复出一期，一天挂出两期。
+
+    12-11 起直接复用 english_auto.morning_game_date()：这条口径以前在两边
+    各写了一份，改一处忘一处的风险太大。
     """
-    from datetime import date as _date
-    start = ea.bj_today() - timedelta(days=2)
-    for back in range(0, 9):
-        cand = (start - timedelta(days=back)).isoformat()
-        try:
-            j = ea.http_json(f"{ea.ESPN}/scoreboard?dates={cand.replace('-', '')}", 20)
-        except Exception:
-            continue
-        evs = j.get("events") or []
-        if evs and all(ea.is_final(e) for e in evs):
-            return cand
-    return None
+    return ea.morning_game_date()
 
 
 def published_report_date() -> str:

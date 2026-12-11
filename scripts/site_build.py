@@ -226,10 +226,11 @@ def published_at(a: dict) -> str:
                       str(a.get("date_label") or ""))
         if m:
             d = m.group(2)
-    if kind in ("report", "english") and not a.get("offseason"):
+    if kind in ("report", "english") and not (a.get("offseason") or a.get("placeholder")):
         # 这两个栏目的 date 是美国比赛日，落到北京要 +1 天。
         # 休赛期例外：那时没有比赛日，稿子里的 date 就是北京今天（讲的是
-        # 联盟新闻），再 +1 会整期跳到明天。
+        # 联盟新闻），再 +1 会整期跳到明天。词库占位期同理（12-11 加：
+        # 空场日补位的那期 date 存的是北京今天，不是比赛日）。
         # 留洋不换算：它是「比赛周区间」，区间右端已经是能看到的最后一晚，
         # 再 +1 天会把周报的排序位整体推到第二天（12-10 用户发现
         # 「留洋没排在最前」的另一半原因就在这里）。
@@ -287,8 +288,9 @@ def list_label(a: dict) -> tuple[str, str]:
         return lab, ""
     if kind == "english":
         # 「比赛日」三个字去掉：四个栏目日期栏只放日期，看着才齐（12-04 用户要求）
-        if a.get("offseason"):
-            return str(a.get("date") or ""), ""     # 休赛期存的是北京日期，不换算
+        if a.get("offseason") or a.get("placeholder"):
+            # 休赛期 / 词库占位期存的是北京日期，不换算
+            return str(a.get("date") or ""), ""
         return beijing_date(a.get("date") or ""), ""
     # 战报：列表按北京时间（正文页仍写美国时间）
     return beijing_date(a.get("date") or ""), ""
@@ -607,8 +609,9 @@ def collect_english() -> list[dict]:
         out.append(article("english", no, title, date,
                            d.get("date_label") or date, desc, body,
                            at=at_of(d)))
-        # 休赛期的稿子 date 是北京日期（不是美国比赛日），日期换算要跳过
+        # 休赛期 / 词库占位期的稿子 date 是北京日期（不是美国比赛日），日期换算要跳过
         out[-1]["offseason"] = bool(d.get("offseason"))
+        out[-1]["placeholder"] = bool(d.get("placeholder"))
     # 12-10 用户发现「顺序对、时间显示不对」：以前按期号排，碰上「词库期 +
     # 次日补的新闻期」这种同一天两期，左边日期就会上下跳（12-09、12-08、
     # 12-09…）。改成按**显示出来的那个日期**倒序，同一天再按期号倒序 ——
@@ -1195,8 +1198,9 @@ def write_article_page(out: Path, arts: list[dict], i: int) -> None:
     # 文摘的 date 本来就是北京出稿日、留洋是比赛周区间，两者都原样用。
     if a["kind"] == "report":
         meta_label = a["date_label"]
-    elif a["kind"] == "english" and a.get("offseason"):
-        # 休赛期稿的 date_label 已经是北京日期（「12 月 10 日 · 休赛期」），原样用
+    elif a["kind"] == "english" and (a.get("offseason") or a.get("placeholder")):
+        # 休赛期稿 / 词库占位期的 date_label 已经是北京日期
+        # （「12 月 10 日 · 休赛期」「12 月 12 日 · 词库」），原样用
         meta_label = a["date_label"]
     elif a["kind"] == "english":
         meta_label = re.sub(r"\s*比赛日\s*$", "",
