@@ -1654,7 +1654,11 @@ def lf_normalize(out: pathlib.Path) -> int:
     """
     n = 0
     for p in out.rglob("*"):
-        if not p.is_file() or p.suffix.lower() not in LF_EXTS:
+        if not p.is_file():
+            continue
+        # CNAME 没有后缀，不在 LF_EXTS 里，但它在站点根、Pages 直接读——
+        # Windows 落成 CRLF 后，site_push 每次都比出「有改动」（12-11 发现）。
+        if p.suffix.lower() not in LF_EXTS and p.name != "CNAME":
             continue
         raw = p.read_bytes()
         if b"\r\n" in raw:

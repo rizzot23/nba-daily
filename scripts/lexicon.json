@@ -464,8 +464,8 @@
       "examples": [
         {
           "tag": "解说",
-          "en": "He sold the contact, but the officials aren't buying it tonight.",
-          "cn": "他把接触演得很像，可惜今晚裁判不买账。"
+          "en": "He sold the contact, but the officials aren't buying it this time.",
+          "cn": "他把接触演得很像，可惜这一次裁判不买账。"
         },
         {
           "tag": "赛场",
@@ -487,7 +487,7 @@
       "cn": "手感检验",
       "theme": "解说腔",
       "summary": "连进几个之后，故意投一个不讲理的，看自己到底有多烫。",
-      "meaning": "heat check = 手感检验：连续命中、手感发烫时，故意投一个难度很高、平时不会投的球，用来「测测自己今天到底多热」。",
+      "meaning": "heat check = 手感检验：连续命中、手感发烫时，故意投一个难度很高、平时不会投的球，用来「测测自己到底有多热」。",
       "origin": [
         "heat 是热度。英语里形容射手状态好用 hot——「he's hot」「he's on fire」。热到一定程度，人会好奇：我到底有多热？",
         "于是就有了这个半开玩笑的仪式：明明该打战术，偏偏在三分线外两步拔起来投一个。进了，解说会笑；不进，解说也会笑，因为大家都懂这是在「检验」。",
@@ -517,7 +517,7 @@
       ],
       "note": "thirty feet 大约是 9 米，NBA 三分线最远 7.24 米，所以说「三十英尺」就是在强调「这球根本不该投」。",
       "why_title": "为什么用英尺说距离",
-      "takeaway": "**heat check 是球员在问自己：我今天到底有多烫。**"
+      "takeaway": "**heat check 是球员在问自己：我此刻到底有多烫。**"
     },
     {
       "word": "garbage time",
@@ -538,8 +538,8 @@
       "examples": [
         {
           "tag": "解说",
-          "en": "The starters are done for the night — this is garbage time.",
-          "cn": "主力今晚收工了，接下来是垃圾时间。"
+          "en": "The starters are done for this game — this is garbage time.",
+          "cn": "主力这场收工了，接下来是垃圾时间。"
         },
         {
           "tag": "赛场",
@@ -575,8 +575,8 @@
       "examples": [
         {
           "tag": "解说",
-          "en": "He's bricking everything from deep tonight.",
-          "cn": "他今晚外线怎么投怎么铁。"
+          "en": "He's bricking everything from deep.",
+          "cn": "他外线怎么投怎么铁。"
         },
         {
           "tag": "赛场",
@@ -639,7 +639,7 @@
       "origin": [
         "这动作是欧洲球员带进 NBA 的：1980 年代末南斯拉夫的 Marciulionis、后来的 Divac、Kukoc 都在用，美国解说看着新鲜，就按来路叫成了「欧洲步」。",
         "严格说它的老家不止欧洲，南美球员也早就在用；但命名这件事从来不看谁最早，只看谁先被看见。",
-        "Ginobili、Wade、Harden 把它变成了常规武器。今天的规则对它其实很宽容——那两步在慢镜头里常常介于走步与不走步之间，所以裁判的尺度也是这词的一部分。"
+        "Ginobili、Wade、Harden 把它变成了常规武器。如今的规则对它其实很宽容——那两步在慢镜头里常常介于走步与不走步之间，所以裁判的尺度也是这词的一部分。"
       ],
       "cn_link": [
         "两岸都直接译「欧洲步」，没有第二种叫法。这在篮球术语里很少见——大部分词都有「大陆一个、台湾一个」的分歧，唯独这个动作，中文世界意见统一。",
@@ -824,7 +824,7 @@
       "origin": [
         "sky 是天，hook 是钩子。合起来就是「在天上勾一下」——不是夸张，是真的：起跳之后手臂伸到最高点才出手，球从两三米高的地方划一道弧线落下。",
         "贾巴尔（Kareem Abdul-Jabbar）把这招练成了无解武器，靠它拿到历史得分王。他自己说过一句话：这球不是投进去的，是「放进去」的——因为没人能封到那个高度。",
-        "今天几乎没人再用它：节奏太慢，需要背身要位、需要队友清空一侧。它属于那个「中锋背身单打一整节」的年代。"
+        "如今几乎没人再用它：节奏太慢，需要背身要位、需要队友清空一侧。它属于那个「中锋背身单打一整节」的年代。"
       ],
       "cn_link": [
         "大陆叫「天勾」，台湾叫「天钩」，一字之差。贾巴尔的名字两岸译法也不同：大陆「贾巴尔」，台湾「贾霸」——「霸」这个字比「巴尔」更像在说一个人的地位。",
@@ -1500,8 +1500,8 @@
       "examples": [
         {
           "tag": "解说",
-          "en": "He's out here dropping dimes tonight — eight assists already.",
-          "cn": "他今晚一直在送妙传——已经八次助攻了。"
+          "en": "He's out here dropping dimes — eight assists already.",
+          "cn": "他一直在送妙传——已经八次助攻了。"
         },
         {
           "tag": "赛场",

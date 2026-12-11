@@ -489,6 +489,65 @@ def pick_lexicon(done: set[str], no: int = 0) -> dict | None:
     return items[no % len(items)]
 
 
+# 词库期正文不写「今天 / 今晚 / 昨天」这类相对时间（12-11 用户要求）。
+# 原因：词库期常被当成补位稿用，`date` 存的是**出稿当天**而不是比赛日，
+# 页面却会长期留在归档和「全部词条索引」里；正文写「今天」，隔一天再点开
+# 就不知道指哪天，也会让「这一期讲的是某天的球」这种误读成立。
+# 换成不指向具体日期的说法，词条就能在任何一天读。
+_RELTIME_CN = [
+    ("今天上午", "那场球的上半场"),
+    ("今天晚上", "这个晚上"),
+    ("今天", "如今"),
+    ("今日", "如今"),
+    ("今晚", "这一场"),
+    ("昨晚", "前一晚"),
+    ("昨天", "前一天"),
+    ("明天", "之后"),
+    ("本周", "这一周"),
+    ("上周", "前一周"),
+    ("前天", "前两天"),
+]
+# 英文例句里出现这些词，中文译文必然带「今晚/今天」，一并盯住（只告警，
+# 不自动改英文——英文句子改一个字就可能不通，留给人工改源数据）。
+_RELTIME_EN = re.compile(r"\b(tonight|today|yesterday|tomorrow|last night|this week)\b", re.I)
+
+
+def scrub_reltime(d: dict) -> tuple[dict, list[str], list[str]]:
+    """把词库期正文里的相对时间换成中性说法，返回 (改后的 d, 中文命中, 英文命中)。
+
+    只扫会进正文的中文字段，`en`（英文例句本体）不动。
+    """
+    cn_hits: list[str] = []
+
+    def fix_text(s: str) -> str:
+        for a, b in _RELTIME_CN:
+            if a in s:
+                cn_hits.append(a)
+                s = s.replace(a, b)
+        return s
+
+    def fix_value(v):
+        if isinstance(v, str):
+            return fix_text(v)
+        if isinstance(v, list):
+            return [fix_value(x) for x in v]
+        if isinstance(v, dict):
+            return {k: (x if k == "en" else fix_value(x)) for k, x in v.items()}
+        return v
+
+    fields = ("title", "summary", "context_lead", "context_bullets", "context_close",
+              "cn_link", "sec_cn", "meaning", "why_title", "why", "examples",
+              "takeaway", "quote_source", "source_note", "closing")
+    for k in fields:
+        if k in d:
+            d[k] = fix_value(d[k])
+    en_hits = [m.group(0) for m in _RELTIME_EN.finditer(
+        " ".join([str(d.get("quote") or "")]
+                 + [str(e.get("en") or "") for e in (d.get("examples") or [])
+                    if isinstance(e, dict)]))]
+    return d, cn_hits, en_hits
+
+
 def lexicon_entry(no: int, game_date: str, item: dict, words: list[str]) -> dict:
     """把一条词库条目填成 daily_english.py 认的 schema。
 
@@ -499,7 +558,7 @@ def lexicon_entry(no: int, game_date: str, item: dict, words: list[str]) -> dict
     label = f"{dt.year} 年 {dt.month} 月 {dt.day} 日"
     origin = [str(x) for x in (item.get("origin") or []) if str(x).strip()]
     ex = [e for e in (item.get("examples") or []) if isinstance(e, dict) and e.get("en")]
-    return {
+    d = {
         "no": no,
         "date": game_date,
         "date_label": f"{label} · 词库",
@@ -534,6 +593,15 @@ def lexicon_entry(no: int, game_date: str, item: dict, words: list[str]) -> dict
             timezone(timedelta(hours=8))).isoformat(timespec="seconds"),
         "_words_history": words + [f"{no:03d} {item['word']}（{game_date}）"],
     }
+    # 12-11：词库期正文不带日期锚点（这一期可能是补位稿，date 是出稿当天，
+    # 页面却会长期留在归档里）。中文自动换成中性说法，英文例句只告警。
+    d, cn_hits, en_hits = scrub_reltime(d)
+    if cn_hits:
+        print(f"  ⚠ 词库正文含相对时间，已换成中性说法：{'、'.join(sorted(set(cn_hits)))}")
+    if en_hits:
+        print(f"  ⚠ 词库英文例句含相对时间（译文会带「今晚/今天」，建议改源数据）："
+              f"{'、'.join(sorted(set(en_hits)))}")
+    return d
 
 
 def issue_today() -> str:
