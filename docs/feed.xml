@@ -4,7 +4,7 @@
   <link>https://20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Fri, 11 Dec 2026 06:11:53 GMT</lastBuildDate>
+  <lastBuildDate>Fri, 11 Dec 2026 11:30:03 GMT</lastBuildDate>
   <atom:link href="https://20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>赌城扩军，沃尔玛女继承人领跑</title>
@@ -19,6 +19,13 @@
       <guid isPermaLink="true">https://20120122.xyz/report/2026-12-10.html</guid>
       <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate>
       <description>今天 13 场，最胶着的是鹈鹕 116-121 篮网：交替领先 29 次，打平 23 次，打到加时才分出胜负。</description>
+    </item>
+    <item>
+      <title>squeak past：咬到最后的险胜</title>
+      <link>https://20120122.xyz/english/017.html</link>
+      <guid isPermaLink="true">https://20120122.xyz/english/017.html</guid>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate>
+      <description>squeak past 不是球鞋吱吱响，是说赢得很惊险，像从门缝里挤过去。</description>
     </item>
     <item>
       <title>他承认改了比赛，为了还赌债</title>
@@ -138,12 +145,5 @@
       <guid isPermaLink="true">https://20120122.xyz/english/010.html</guid>
       <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
       <description>spoil 不只“宠坏”，在球场上更多指“搅局、给别人的好夜晚添堵”。</description>
-    </item>
-    <item>
-      <title>克莱三分超雷·阿伦，历史第三</title>
-      <link>https://20120122.xyz/digest/002.html</link>
-      <guid isPermaLink="true">https://20120122.xyz/digest/002.html</guid>
-      <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
-      <description>克莱·汤普森三分命中数超越雷·阿伦，升至历史第三，回顾其高效射手之路。</description>
     </item>
 </channel></rss>

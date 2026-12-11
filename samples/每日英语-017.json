@@ -1,0 +1,96 @@
+{
+  "no": 17,
+  "date": "2026-12-10",
+  "date_label": "2026 年 12 月 10 日比赛日",
+  "word": "squeak past",
+  "title": "squeak past：咬到最后的险胜",
+  "summary": "squeak past 不是球鞋吱吱响，是说赢得很惊险，像从门缝里挤过去。",
+  "context_lead": "今天联盟 12 场球，画风差距大到离谱。迈阿密那边一节就把比赛打花，萨克拉门托和犹他则在最后一分钟里把悬念拉满。",
+  "context_bullets": [
+    "公牛 106-101 拿下魔术，吉迪 18 分 8 篮板，最后 44.9 秒那记 7 尺抛投把分差拉到 4 分，魔术四连胜被终结，主场战绩掉到 1-7。",
+    "热火 139-89 大胜骑士，50 分是队史第二大分差，也是当天最悬殊的一场。",
+    "国王第四节还落后 14 分，靠 小达里厄斯·阿卡夫 末节 18 分完成 109-106 逆转，拿到赛季第 3 胜。"
+  ],
+  "context_close": "同一天既有 50 分的大胜，也有咬到最后一攻才分出胜负的比赛——后者才是 squeak past 的舞台。",
+  "quote": "Josh Giddey scores 18 as the Bulls squeak past the Magic 106-101, ending Orlando's 4-game win streak",
+  "quote_source": "ESPN / AP，Orlando Magic vs Chicago Bulls 赛后稿（2026-12-10）",
+  "other_quotes": [
+    {
+      "en": "his floater in the final minute helped the Chicago Bulls beat the Orlando Magic 106-101",
+      "cn": "最后时刻那记抛投，帮公牛 106-101 拿下魔术；floater 就是抛投。"
+    },
+    {
+      "en": "snapped Orlando's four-game winning streak",
+      "cn": "终结了魔术的四连胜。"
+    },
+    {
+      "en": "converted from 7 feet to give Chicago a 103-99 advantage with 44.9 seconds left",
+      "cn": "从 7 尺外把球打进，剩 44.9 秒时让公牛 103-99 领先。"
+    }
+  ],
+  "meaning": "**squeak past** = 险胜、勉强挤过去。squeak 本义是「吱吱作响」，画面感就是侧着身子从窄门缝里蹭过去——赢是赢了，但一路别扭，分差极小。",
+  "contrast_intro": "同样是「赢」，英文里按赢得难不难分得很细。",
+  "contrast": [
+    {
+      "usage": "squeak past + 对手",
+      "cn": "险胜某队，比分咬得很紧",
+      "example": "We squeaked past them 98-96 in the last game of the trip. 客场之旅最后一战，我们 98-96 险胜他们。"
+    },
+    {
+      "usage": "squeak out a win / squeak by",
+      "cn": "艰难挤出一场胜利 / 险胜（口语，和 squeak past 基本同义）",
+      "example": "They squeaked out a win after trailing by 12 in the fourth. 他们第四节落后 12 分，最后还是硬挤出了一场胜利。"
+    }
+  ],
+  "extra": [
+    "名词形式是 squeaker，专指比分极接近的比赛：奇才 106-105 赢步行者，就是典型的 one-point squeaker。",
+    "体育写稿里「险胜」的常见说法还有 edge、escape with a win，都比 beat 多一层「差点没拿下」的意思。"
+  ],
+  "why_title": "为什么不用 edge？edge 也对，但它是报道里的书面动词，画面感不如 squeak past；标题里 squeak 自带「吱呀一声挤过去」的紧张感。",
+  "why": [
+    "squeak 是熟词生义：平时指门轴、球鞋的吱吱声，动词化后就变成「勉强挤过去」，正好形容分差极小的胜利。",
+    "赛后稿标题要省字又要出画面，squeak past 比 beat、defeat 信息量大得多，读者一眼就知道这场有多悬。",
+    "它自带「差点翻车」的意味，和 blow out、rout 这类大胜词刚好站在天平两端。"
+  ],
+  "examples": [
+    {
+      "tag": "赛场",
+      "en": "Our team squeaked past a shorthanded opponent and honestly deserved to lose.",
+      "cn": "我们球队险胜一支残阵对手，说实话我们配不上这场胜利。"
+    },
+    {
+      "tag": "日常",
+      "en": "I squeaked past the exam by three points.",
+      "cn": "我考试只多出三分，勉强过了线。"
+    },
+    {
+      "tag": "易混",
+      "en": "The cat sneaked past the sleeping dog without a sound.",
+      "cn": "猫一声不响地从睡着的狗身边溜了过去——sneak past 是「偷偷溜过」，跟输赢没关系。"
+    }
+  ],
+  "takeaway": "**比分咬到最后一球才赢下来，就叫 squeak past——赢了，但一路都在挤门缝。**",
+  "closing": "明天见。",
+  "source_note": "原句引自 2026-12-10 ESPN / AP 赛后报道，仅作语言讲解引用，出处已标明；中文讲解、译文与例句均为原创。",
+  "disclaimer": "本文内容基于公开赛事资料独立撰写，与 NBA 及任何转播平台无关联。",
+  "generated_at": "2026-12-11T19:30:03+08:00",
+  "_words_history": [
+    "每日英语-001 hold off（2026-11-07）",
+    "每日英语-002 snap（2026-11-11）",
+    "每日英语-003 shy of（2026-11-13）",
+    "每日英语-004 seal（2026-11-18）",
+    "每日英语-005 squander（2026-11-22）",
+    "每日英语-006 clinch（2026-11-24）",
+    "每日英语-007 for good（2026-12-01）",
+    "每日英语-008 coast to（2026-12-02）",
+    "每日英语-009 tune up（2026-12-03）",
+    "每日英语-010 spoil（2026-12-04）",
+    "每日英语-011 run into（2026-12-05）",
+    "每日英语-012 down the stretch（2026-12-06）",
+    "每日英语-013 alley-oop（2026-12-07）",
+    "每日英语-014 pick-and-roll（2026-12-08）",
+    "每日英语-015 claw back（2026-12-07）",
+    "每日英语-016 let on（2026-12-08）",
+    "017 squeak past（2026-12-10）"
+  ]
+}
