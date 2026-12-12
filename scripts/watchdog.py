@@ -187,12 +187,28 @@ def main() -> int:
                 failed.append("英语")
     else:
         want = morning_day()
-        if now.hour >= 6 and want and not ea.done_for(want):
-            print(f"  → 补英语 {want}（早档该出的那期；当前 target {target}）")
-            if run([sys.executable, "scripts/english_auto.py", "--date", want]):
-                did.append("英语")
-            else:
-                failed.append("英语")
+        if now.hour >= 6 and want:
+            if not ea.done_for(want):
+                print(f"  → 补英语 {want}（早档该出的那期；当前 target {target}）")
+                if run([sys.executable, "scripts/english_auto.py", "--date", want]):
+                    did.append("英语")
+                else:
+                    failed.append("英语")
+            elif not ea.issue_today():
+                # 12-12 用户定：早档那期已出、但今天北京还没有任何一期，也要兜住
+                # ——06:07 那档被 schedule 丢掉时，看门狗按「比赛日已出」直接放过，
+                # 当天英语栏目就整天空着（12-12 实测）。
+                # 不传 --date，走 english_auto 的自动模式：它自己按 morning_game_date
+                # 判出「已出且今天无内容」→ 补一期词库占位（占位不占比赛日，第二天
+                # 照常出新闻期），一天只会有一期。
+                print(f"  → 早档那期（{want}）已出，但今天还没有任何一期：补一期词库占位")
+                if run([sys.executable, "scripts/english_auto.py"]):
+                    if ea.issue_today():
+                        did.append("英语")
+                    else:
+                        print("  自动模式没写出新稿（今天仍无内容，但不算失败）")
+                else:
+                    failed.append("英语")
 
     # ③ 文摘：今天有没有稿子（12:00 之后才要求 —— 12-09 起主档就是北京 12:00，
     # 更早去补只会撞上「候选全是短稿 / 盘口榜单」然后标红失败）
