@@ -4,7 +4,7 @@
   <link>https://20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Fri, 11 Dec 2026 20:42:17 GMT</lastBuildDate>
+  <lastBuildDate>Sat, 12 Dec 2026 03:44:28 GMT</lastBuildDate>
   <atom:link href="https://20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>马刺的杯赛奖金与人心</title>
@@ -12,6 +12,13 @@
       <guid isPermaLink="true">https://20120122.xyz/digest/010.html</guid>
       <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
       <description>马刺重返NBA杯决赛，奖金背后是球队的互助文化。</description>
+    </item>
+    <item>
+      <title>马刺 84-94 凯尔特人</title>
+      <link>https://20120122.xyz/report/2026-12-11.html</link>
+      <guid isPermaLink="true">https://20120122.xyz/report/2026-12-11.html</guid>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+      <description>今天 1 场，最胶着的是马刺 84-94 凯尔特人：交替领先 5 次，打平 1 次，第 4 节还剩 5:56 才把分差拉开到 5 分以上。</description>
     </item>
     <item>
       <title>赌城扩军，沃尔玛女继承人领跑</title>
@@ -138,12 +145,5 @@
       <guid isPermaLink="true">https://20120122.xyz/digest/003.html</guid>
       <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
       <description>NBA 公布 2026 年杯赛决赛地板，设计致敬 Hinkle Fieldhouse。</description>
-    </item>
-    <item>
-      <title>马刺 129-122 独行侠</title>
-      <link>https://20120122.xyz/report/2026-12-04.html</link>
-      <guid isPermaLink="true">https://20120122.xyz/report/2026-12-04.html</guid>
-      <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
-      <description>今天 2 场，最胶着的是马刺 129-122 独行侠：交替领先 6 次，打平 8 次，直到终场分差都没超过 5 分。</description>
     </item>
 </channel></rss>
