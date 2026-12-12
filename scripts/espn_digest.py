@@ -50,6 +50,17 @@ def bj_today() -> date:
     return (datetime.now(timezone.utc) + timedelta(hours=8)).date()
 
 
+def bj_now() -> datetime:
+    return datetime.now(timezone.utc).astimezone(timezone(timedelta(hours=8)))
+
+
+# 文摘是「中午 12:07 出当天这期」的栏目（12-12 用户定）。GitHub 的 schedule
+# 会积压：12-11 白天的三档一条都没触发，全被拖到 12-12 凌晨 04:41 才投递，
+# 那一跑看到「北京今天还没有文摘」就把当天这期出掉了，白天三档反而全秒退。
+# 所以 11:00 之前跑到一律不写稿 —— 迟到的投递空转，额度留给白天的档和看门狗。
+DIGEST_FROM_HOUR = 11
+
+
 def get_key() -> str:
     k = os.environ.get("DEEPSEEK_API_KEY", "").strip()
     if k:
@@ -457,6 +468,13 @@ def main() -> int:
     ap.add_argument("--force", action="store_true", help="今天已经出过稿也再出一期")
     args = ap.parse_args()
 
+    # --force / --id / --dry-run 都是人工操作，不受时段闸门限制
+    if not (args.force or args.force_id or args.dry_run):
+        now = bj_now()
+        if now.hour < DIGEST_FROM_HOUR:
+            print(f"现在是北京 {now:%H:%M}，文摘按中午出稿，{DIGEST_FROM_HOUR}:00 之前不写稿。")
+            print("  这多半是 GitHub 积压的迟到投递；当天这期等 12:07 起的档或看门狗来补。")
+            return 0
     if not args.force:
         today = bj_today().isoformat()
         done = [p.name for p in SAMPLES.glob("ESPN文摘-*.json")
