@@ -1,0 +1,99 @@
+{
+  "no": 19,
+  "date": "2026-12-11",
+  "date_label": "2026 年 12 月 11 日比赛日",
+  "word": "settle for",
+  "title": "settle for：只能收下银牌",
+  "summary": "settle for 不是「输」，是「想要更好的，最后只能接受这个」。",
+  "context_lead": "NBA Cup 决赛在 巴特勒 大学校园里的 Hinkle Fieldhouse 开打，凯尔特人 94-84 拿下马刺，成为这项赛事的第四届冠军。塔图姆 14 分 18 篮板 7 助攻，捧走赛事 MVP；文班亚马空砍 30 分 14 篮板。",
+  "context_bullets": [
+    "凯尔特人本季防守全联盟最狠，这场从头到尾没给马刺松过口。",
+    "保罗·乔治 22 分、德里克·怀特 19 分、沙伊尔曼 14 分，绿军火力点铺得很开。",
+    "马刺上一届也是倒在最后一步，这回文班亚马拿到 30 分 14 篮板，还是没能把奖杯带回圣安东尼奥。"
+  ],
+  "context_close": "AP 的稿子写马刺时用了一个很妙的词，跟他们的黑白球衣正好撞上——",
+  "quote": "Wembanyama finished with 30 points and 14 rebounds for the Spurs, as the team with the silver-and-black colors settled for silver once again.",
+  "quote_source": "AP，Celtics vs Spurs 赛后稿（2026-12-11）",
+  "other_quotes": [
+    {
+      "en": "clamped down on San Antonio all night long",
+      "cn": "整晚把马刺锁死——clamp down on 就是「死死咬住、不给空间」。"
+    },
+    {
+      "en": "the team with the NBA's stingiest defense this season",
+      "cn": "本季防守最“抠门”的球队，stingy 用在防守上就是一分都不肯多给。"
+    }
+  ],
+  "meaning": "**settle for sth** = 勉强接受、将就着收下（心里其实想要更好的）。**settle for silver** = 只能拿银牌、屈居亚军。",
+  "contrast_intro": "settle 本身是「安顿下来」，接不同的小词，意思差得挺远：",
+  "contrast": [
+    {
+      "usage": "settle for + 名词",
+      "cn": "将就、退而求其次地接受",
+      "example": "We wanted a championship, but we'll settle for the experience. 我们想要的是冠军，最后只能拿经验安慰自己。"
+    },
+    {
+      "usage": "settle on + 名词",
+      "cn": "在几个选项里定下来（没有将就的意思）",
+      "example": "The coaching staff settled on a bigger starting lineup. 教练组最终定了一套更高的首发。"
+    },
+    {
+      "usage": "settle down",
+      "cn": "安定下来、冷静下来",
+      "example": "He settled down after the first few possessions. 打了几个回合之后他就稳住了。"
+    }
+  ],
+  "extra": [
+    "settle for 天生带一点不甘心，所以体育稿里常跟 second、silver、less 这类词搭配。",
+    "这句里 silver-and-black colors 是马刺的黑白配色，settled for silver 是银牌，同一个 silver 出现两次，属于记者故意埋的双关，翻成中文很难保住。"
+  ],
+  "why_title": "为什么不写「输掉决赛」：settle for 的重心不在输赢，而在「本来够得着，最后只能接受这个结果」。",
+  "why": [
+    "用 lose 太平，只交代比分；settle for 交代的是心态。",
+    "用 accept 太中性，没有「退而求其次」的那层不甘。",
+    "标题里带出 silver，正好扣住原文的双关，比单纯说「亚军」有味道。"
+  ],
+  "examples": [
+    {
+      "tag": "赛场",
+      "en": "They came in wanting gold and settled for bronze. 他们是冲着金牌来的，最后只拿到铜牌。",
+      "cn": "冲金却只拿铜，语气里的落差全在 settle for。"
+    },
+    {
+      "tag": "日常",
+      "en": "Don't settle for a seat in the last row — go early. 别将就坐最后一排了，早点去。",
+      "cn": "劝人别降低标准时，这句最顺口。"
+    },
+    {
+      "tag": "易混",
+      "en": "She settled on the blue one, not because it was cheaper. 她最后定了蓝色的那双，不是因为便宜。",
+      "cn": "这里是「挑定」，不是「将就」，别和 settle for 搞混。"
+    }
+  ],
+  "takeaway": "**settle for = 想要的没拿到，先收下这个。**",
+  "closing": "明天见。",
+  "source_note": "原句引自 2026-12-11 AP 赛后报道，仅作语言讲解引用，出处已标明；中文讲解、译文与例句均为原创。",
+  "disclaimer": "本文内容基于公开赛事资料独立撰写，与 NBA 及任何转播平台无关联。",
+  "generated_at": "2026-12-13T06:42:57+08:00",
+  "_words_history": [
+    "每日英语-001 hold off（2026-11-07）",
+    "每日英语-002 snap（2026-11-11）",
+    "每日英语-003 shy of（2026-11-13）",
+    "每日英语-004 seal（2026-11-18）",
+    "每日英语-005 squander（2026-11-22）",
+    "每日英语-006 clinch（2026-11-24）",
+    "每日英语-007 for good（2026-12-01）",
+    "每日英语-008 coast to（2026-12-02）",
+    "每日英语-009 tune up（2026-12-03）",
+    "每日英语-010 spoil（2026-12-04）",
+    "每日英语-011 run into（2026-12-05）",
+    "每日英语-012 down the stretch（2026-12-06）",
+    "每日英语-013 alley-oop（2026-12-07）",
+    "每日英语-014 pick-and-roll（2026-12-08）",
+    "每日英语-015 claw back（2026-12-07）",
+    "每日英语-016 let on（2026-12-08）",
+    "每日英语-017 squeak past（2026-12-10）",
+    "每日英语-018 dagger（2026-12-12）",
+    "019 settle for（2026-12-11）"
+  ]
+}
