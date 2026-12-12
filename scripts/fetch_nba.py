@@ -990,6 +990,16 @@ def build_lead(games):
     margin = abs(hs - as_)
     dr = head.get("drama") or {}
 
+    # 「最」得先有比较对象。整天只有一场时无从比较，直接说这场比赛本身；
+    # 两场时降一档说「更」，别让一场球背上「全联盟最」的帽子；
+    # 三场以上照旧用「最」。
+    n = len(played)
+    deg = "" if n == 1 else ("更" if n == 2 else "最")
+    if n == 1:
+        start = f"今天 1 场，{away_cn} {as_}-{hs} {home_cn}："
+    else:
+        start = f"今天 {n} 场，"
+
     facts = []
     lc = dr.get("lead_changes") or 0
     ties = dr.get("ties") or 0
@@ -1013,10 +1023,12 @@ def build_lead(games):
             extra = "，他们" + "、".join(tail_bits)
         else:
             extra = f"，全场交替领先 {lc} 次" if lc else ""
-        return (
-            f"今天 {len(played)} 场，最狠的一刻出在{away_cn} {as_}-{hs} {home_cn}："
-            f"{clutch['detail']}{extra}。"
-        )
+        # 一场时 start 里已经带上了比分，punctuate 不再重复
+        if n == 1:
+            head_line = start
+        else:
+            head_line = f"{start}{deg}狠的一刻出在{away_cn} {as_}-{hs} {home_cn}："
+        return f"{head_line}{clutch['detail']}{extra}。"
 
     if lc:
         facts.append(f"交替领先 {lc} 次")
@@ -1042,10 +1054,10 @@ def build_lead(games):
     # 头条现在会靠加时加成上位，未必是全天激烈度最高的那场。
     # 「今日最胶着」徽章仍按激烈度单独发，导语再说「最胶着的是」会自己打脸。
     peak = max(((g.get("drama") or {}).get("score") or 0) for g in played)
-    opener = "最胶着的是" if (dr.get("score") or 0) >= peak else "最值得看的是"
-    return (
-        f"今天 {len(played)} 场，{opener}{away_cn} {as_}-{hs} {home_cn}：{tail}。"
-    )
+    if n == 1:
+        return f"{start}{tail}。"
+    opener = f"{deg}胶着的是" if (dr.get("score") or 0) >= peak else f"{deg}值得看的是"
+    return f"{start}{opener}{away_cn} {as_}-{hs} {home_cn}：{tail}。"
 
 
 # 「今日炸裂」是给固定名单之外的人留的临时入口。
