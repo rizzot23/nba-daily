@@ -4,8 +4,15 @@
   <link>https://20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Sat, 12 Dec 2026 06:32:30 GMT</lastBuildDate>
+  <lastBuildDate>Sat, 12 Dec 2026 11:47:36 GMT</lastBuildDate>
   <atom:link href="https://20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>dagger：匕首（杀死比赛的一球）</title>
+      <link>https://20120122.xyz/english/018.html</link>
+      <guid isPermaLink="true">https://20120122.xyz/english/018.html</guid>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <description>不是武器，是那记让对手彻底没脾气的关键球。</description>
+    </item>
     <item>
       <title>马刺的杯赛奖金与人心</title>
       <link>https://20120122.xyz/digest/010.html</link>
@@ -138,12 +145,5 @@
       <guid isPermaLink="true">https://20120122.xyz/english/011.html</guid>
       <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
       <description>run into 不只是「撞上」，更是「碰上麻烦」。</description>
-    </item>
-    <item>
-      <title>NBA 杯决赛地板致敬老球馆</title>
-      <link>https://20120122.xyz/digest/003.html</link>
-      <guid isPermaLink="true">https://20120122.xyz/digest/003.html</guid>
-      <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
-      <description>NBA 公布 2026 年杯赛决赛地板，设计致敬 Hinkle Fieldhouse。</description>
     </item>
 </channel></rss>
