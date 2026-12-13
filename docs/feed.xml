@@ -4,8 +4,15 @@
   <link>https://20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Sat, 12 Dec 2026 22:42:58 GMT</lastBuildDate>
+  <lastBuildDate>Sun, 13 Dec 2026 05:36:18 GMT</lastBuildDate>
   <atom:link href="https://20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>黄蜂 96-90 奇才</title>
+      <link>https://20120122.xyz/report/2026-12-12.html</link>
+      <guid isPermaLink="true">https://20120122.xyz/report/2026-12-12.html</guid>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
+      <description>今天 8 场，最胶着的是黄蜂 96-90 奇才：交替领先 6 次，打平 8 次，直到终场分差都没超过 5 分，黄蜂一度落后 23 分。</description>
+    </item>
     <item>
       <title>dagger：匕首（杀死比赛的一球）</title>
       <link>https://20120122.xyz/english/018.html</link>
@@ -138,12 +145,5 @@
       <guid isPermaLink="true">https://20120122.xyz/english/012.html</guid>
       <pubDate>Sun, 06 Dec 2026 00:00:00 GMT</pubDate>
       <description>最后几分钟比分咬得最紧、每回合都要命的那段，英文解说叫 down the stretch。</description>
-    </item>
-    <item>
-      <title>老鹰末节翻盘，76人关键球金身告破</title>
-      <link>https://20120122.xyz/digest/004.html</link>
-      <guid isPermaLink="true">https://20120122.xyz/digest/004.html</guid>
-      <pubDate>Sun, 06 Dec 2026 00:00:00 GMT</pubDate>
-      <description>老鹰NBA杯八强战逆转76人，威金斯末节18分，76人关键球13连胜终结。</description>
     </item>
 </channel></rss>
