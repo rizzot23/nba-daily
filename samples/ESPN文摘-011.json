@@ -1,0 +1,76 @@
+{
+  "no": 11,
+  "date": "2026-12-13",
+  "date_label": "2026 年 12 月 13 日",
+  "title": "骑士挨嘘，米切尔说别慌",
+  "summary": "骑士主场四连败遭球迷嘘声，米切尔和阿特金森表态球队会走出低谷。",
+  "why": "连败、嘘声、新援挣扎、更衣室小摩擦——这篇把一支被寄予厚望的球队如何应对危机写得很具体，适合想了解球队心理和轮换调整的球迷。",
+  "source_title": "Cavaliers shrug off boos, have 'no doubt' they will overcome slump",
+  "source_url": "https://www.espn.com/nba/story/_/id/50767516/cavs-shrug-boos-no-doubt-overcome-slump",
+  "source_byline": "Anthony Slater",
+  "source_date": "2026-12-13",
+  "source_id": "50767516",
+  "title_note": {
+    "read": "标题说骑士对嘘声不以为意，并坚信能走出低迷；用现在时 shrug off 和 have 突出当下的态度，省略了主语 they 和具体战绩。",
+    "points": [
+      {
+        "text": "shrug off",
+        "kind": "搭配",
+        "note": "字面「耸肩甩开」，引申为不把嘘声当回事，比 ignore 更有画面感。"
+      },
+      {
+        "text": "have 'no doubt'",
+        "kind": "语气",
+        "note": "引号强调球员原话，have no doubt 比 believe 更绝对，传递信心。"
+      },
+      {
+        "text": "overcome slump",
+        "kind": "词义",
+        "note": "slump 指状态低迷期，overcome 强调克服，搭配常见于体育报道。"
+      }
+    ]
+  },
+  "pairs": [
+    {
+      "en": "CLEVELAND -- In the closing minutes of a fourth consecutive home loss, the 10-15 Cleveland Cavaliers were booed by their departing fans, a verbal sign of the outward frustration encircling the struggling team. After a decent first half, the Cavaliers let the visiting Golden State Warriors gather control in the third quarter and run away with a 116-106 win. Cleveland was outscored by 16 points in the second half.",
+      "cn": "这段交代了骑士主场四连败的现场：比赛尾声，部分球迷提前离场时送上嘘声，这是球队困境的外化信号。上半场还打得不错，但第三节被勇士掌控节奏，最终输球，下半场净负 16 分。值得记的表达：**booed by their departing fans** 画面感很强，把「嘘声」和「离场」连在一起；**run away with** 表示轻松拿下比赛；**outscored by** 是体育报道里说净胜/净负的常用结构。",
+      "keys": [
+        {
+          "text": "departing fans",
+          "note": "指提前离场的球迷，暗示不满情绪。"
+        },
+        {
+          "text": "run away with",
+          "note": "轻松赢得比赛，强调拉开差距。"
+        },
+        {
+          "text": "outscored by",
+          "note": "净负多少分，常用被动结构。"
+        }
+      ]
+    },
+    {
+      "en": "\"It sucks,\" star guard Donovan Mitchell said. \"It feels horrible. We've gotten booed a thousand times. It's not fun. But this is why we go to work -- to figure these things out. We will.\"",
+      "cn": "米切尔用很直白的话回应嘘声：难受、不舒服，被嘘了无数次，但这正是工作的意义——解决问题，而且他相信球队能做到。这段话的价值在于它没有回避情绪，而是把嘘声当成职业的一部分。表达点：**It sucks** 口语里表示「糟透了」，比 it's bad 更真实；**figure these things out** 意思是把问题搞清楚、找到办法；**We will** 是省略句，完整是 we will figure it out，简短有力。",
+      "keys": [
+        {
+          "text": "It sucks",
+          "note": "口语「糟透了」，表达沮丧情绪。"
+        },
+        {
+          "text": "figure these things out",
+          "note": "把问题弄明白并解决。"
+        },
+        {
+          "text": "We will",
+          "note": "省略句，回应前句，表示「我们会的」。"
+        }
+      ]
+    }
+  ],
+  "takeaway": "**嘘声是信号，信心是回应。**",
+  "source_note": "本文节选并解读 ESPN 原文（Cavaliers shrug off boos, have 'no doubt' they will overcome slump，Anthony Slater，2026-12-13），版权归原作者所有；中文解读为原创。",
+  "disclaimer": "与 ESPN、NBA 及任何转播平台无关联。",
+  "generated_at": "2026-12-13T14:23:12+08:00",
+  "_source_words": 611
+}
