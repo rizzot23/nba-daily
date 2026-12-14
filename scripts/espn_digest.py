@@ -42,6 +42,15 @@ MAX_PAIRS = 3
 MAX_WORDS = 180          # 英文累计词数上限
 MAX_RATIO = 0.18         # 占全文比例上限（比「不超过 15%」留一点余量给模型）
 
+# 收尾档「降门槛」（12-14 用户定）：22 点之后那档看门狗是当天最后一次机会，
+# 与其空手收工，不如接受短稿。12-14 白天就是这么丢的——ESPN 当天只发了三篇
+# 230–280 词的短讯，18% 预算只有 42–49 词，全被 70 词门槛挡在门外，两档看门狗
+# 连续标红。降门槛只降「值不值得摘」，不碰 18% 比例上限（版权口径，别动）。
+LOWBAR_MIN_BUDGET = 36   # 默认 70 → 收尾档 36（全文约 200 词即可）
+LOWBAR_MAX_WORDS = 110   # 长稿在收尾档也压到 110 词，摘得更短
+MIN_PAIR_WORDS = 25      # 单段英文下限
+LOWBAR_MIN_PAIR_WORDS = 18
+
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace", line_buffering=True)
 
@@ -149,11 +158,14 @@ def used_ids() -> set[str]:
     return out
 
 
-def pick(cands: list[dict], used: set[str], force_id: str | None) -> tuple[dict, dict]:
+def pick(cands: list[dict], used: set[str], force_id: str | None,
+         lowbar: bool = False) -> tuple[dict, dict]:
     """选一篇「值得读」的：比赛报道 / 人物特写优先，榜单、工具介绍、盘口这类直接否掉。
 
     榜单类文章（mock draft、trade grades、trade tracker）整篇是列表，摘一段读者也
     接不上前后文，做成文摘没有意义。
+
+    lowbar=True 是收尾档的让步：门槛从 70 词降到 36 词、上限压到 110 词。
     """
     reject = re.compile(
         r"mock draft|trade builder|trade tracker|trade grades|power ranking|"
@@ -163,6 +175,8 @@ def pick(cands: list[dict], used: set[str], force_id: str | None) -> tuple[dict,
         r"history|record|return|rally|rallies|erupt|lead|carries|stuns|edge|surge|"
         r"lifts|fuels|sparks|dominat|clutch|comes back|overtime|buzzer", re.I)
 
+    cap = LOWBAR_MAX_WORDS if lowbar else MAX_WORDS
+    floor = LOWBAR_MIN_BUDGET if lowbar else 70
     ids = [force_id] if force_id else [c["id"] for c in cands if c["id"] not in used]
     best = None
     for aid in ids[:10]:
@@ -174,9 +188,9 @@ def pick(cands: list[dict], used: set[str], force_id: str | None) -> tuple[dict,
         if not st:
             continue
         # 词数预算按原文长度算：短稿只能摘一段，长稿最多 180 词。
-        # 低于 70 词就没有摘录价值了（一两句话撑不起一期），直接跳过。
-        st["budget"] = min(MAX_WORDS, int(st["words"] * MAX_RATIO))
-        if st["budget"] < 70:
+        # 低于 floor 就没有摘录价值了（一两句话撑不起一期），直接跳过。
+        st["budget"] = min(cap, int(st["words"] * MAX_RATIO))
+        if st["budget"] < floor:
             print(f"  跳过 {aid}（全文只有 {st['words']} 词，可摘预算 {st['budget']} 词）")
             continue
         score = 0
@@ -203,13 +217,17 @@ def pick(cands: list[dict], used: set[str], force_id: str | None) -> tuple[dict,
 
 # ------------------------------------------------------------------ 写稿
 
-SYSTEM_PROMPT = """你是篮球报道的双语编辑，为中文读者做「ESPN 文摘」：摘几段英文原文，再用中文讲清楚这段在说什么。
+RULE3 = "3. 每段英文 2–4 句、约 60–90 词，总共最多 3 段、不超过 180 词。宁可少而准。"
+RULE3_LOW = ("3. 本期是收尾补位的短稿：**只摘 1 段**、2–3 句、约 30–50 词，不要摘第二段；"
+             "中文解读压到 3–4 句。宁可少而准。")
+
+SYSTEM_PROMPT = f"""你是篮球报道的双语编辑，为中文读者做「ESPN 文摘」：摘几段英文原文，再用中文讲清楚这段在说什么。
 
 铁律（违者整期作废）：
 1. 你只能从用户给的段落里**原样复制**英文句子，一个字都不许改、不许拼接不同段落、不许自己编英文。
 2. 中文部分是「解读」不是「翻译」：说清这段的背景、人物、在比赛里的意思，再点出 1–3 个值得记的表达。
    禁止逐句对译（不要出现「第一句…第二句…」或把每句英文都翻一遍）。
-3. 每段英文 2–4 句、约 60–90 词，总共最多 3 段、不超过 180 词。宁可少而准。
+{RULE3}
 4. 中文里不要引入原文没有的数字、比分、人名、纪录。原文没写的事就不写。
 5. 标题用中文自拟，不要直译原文标题。
 6. 语气像跟球迷朋友讲一篇文章，不要媒体腔、不要 AI 腔、不要「本文将」。
@@ -219,11 +237,30 @@ SYSTEM_PROMPT = """你是篮球报道的双语编辑，为中文读者做「ESPN
 8. 只输出 JSON，字段照模板，不多不少，JSON 外面不要任何文字。"""
 
 
-def build_prompt(no: int, meta: dict, st: dict) -> str:
+def system_prompt(lowbar: bool) -> str:
+    """收尾档换掉第 3 条铁律：只摘 1 段、更短。"""
+    return SYSTEM_PROMPT.replace(RULE3, RULE3_LOW) if lowbar else SYSTEM_PROMPT
+
+
+def build_prompt(no: int, meta: dict, st: dict, lowbar: bool = False) -> str:
     paras = "\n".join(f"[P{i}] {p}" for i, p in enumerate(st["paragraphs"], 1))
     today = bj_today()
     label = f"{today.year} 年 {today.month} 月 {today.day} 日"
     budget = st.get("budget", MAX_WORDS)
+    if lowbar:
+        # 短稿的预算本来就窄（36–50 词），建议区间要压在预算之内，
+        # 否则模型照着「30–50 词」给，很容易踩线超预算白跑一轮重试。
+        lo = max(LOWBAR_MIN_PAIR_WORDS, budget - 16)
+        hi = max(lo + 6, budget - 3)
+        budget_rule = (f"英文原文累计不得超过 {budget} 词，**只摘 1 段**（2–3 句、约 {lo}–{hi} 词）。\n"
+                       f"这一段把一个意思讲清就够，宁可少摘，不要凑数——超出预算整期作废。")
+        en_hint = f"从上面段落里逐字复制的英文（2-3 句，{lo}-{hi} 词）"
+        cn_hint = "中文解读：这段在说什么 + 为什么重要 + 一两个表达点（100-150 字，可含 **加粗**）"
+    else:
+        budget_rule = (f"英文原文累计不得超过 {budget} 词。每段 45–90 词（2–4 句），能用 2 段就别用 3 段，\n"
+                       f"只能用 1 段也行。宁可少摘，不要凑数——超出预算整期作废。")
+        en_hint = "从上面段落里逐字复制的英文（2-4 句，45-90 词）"
+        cn_hint = "中文解读：这段在说什么 + 为什么重要 + 一两个表达点（150-250 字，可含 **加粗**）"
     return f"""本期期号：{no:03d}
 出稿日期：{today.isoformat()}（{label}，北京时间）
 
@@ -236,8 +273,7 @@ def build_prompt(no: int, meta: dict, st: dict) -> str:
 {paras}
 
 === 词数预算（硬上限）===
-英文原文累计不得超过 {budget} 词。每段 45–90 词（2–4 句），能用 2 段就别用 3 段，
-只能用 1 段也行。宁可少摘，不要凑数——超出预算整期作废。
+{budget_rule}
 
 === 输出 JSON 模板（照抄结构）===
 {{
@@ -264,8 +300,8 @@ def build_prompt(no: int, meta: dict, st: dict) -> str:
   }},
   "pairs": [
     {{
-      "en": "从上面段落里逐字复制的英文（2-4 句，45-90 词）",
-      "cn": "中文解读：这段在说什么 + 为什么重要 + 一两个表达点（150-250 字，可含 **加粗**）",
+      "en": "{en_hint}",
+      "cn": "{cn_hint}",
       "keys": [
         {{"text": "英文原段里的一个表达（逐字，3-30 字符）", "note": "中文说明，≤40 字"}}
       ]
@@ -279,10 +315,10 @@ def build_prompt(no: int, meta: dict, st: dict) -> str:
 只输出 JSON。"""
 
 
-def call_deepseek(prompt: str, key: str) -> str:
+def call_deepseek(prompt: str, key: str, lowbar: bool = False) -> str:
     body = json.dumps({
         "model": MODEL,
-        "messages": [{"role": "system", "content": SYSTEM_PROMPT},
+        "messages": [{"role": "system", "content": system_prompt(lowbar)},
                      {"role": "user", "content": prompt}],
         "temperature": 0.6,
         "max_tokens": 3000,
@@ -389,7 +425,7 @@ def align_pairs(d: dict, st: dict) -> int:
     return fixed
 
 
-def validate(d: dict, st: dict) -> None:
+def validate(d: dict, st: dict, lowbar: bool = False) -> None:
     required = ["title", "summary", "why", "source_title", "source_url",
                 "source_byline", "source_date", "pairs", "takeaway",
                 "source_note", "disclaimer"]
@@ -398,14 +434,16 @@ def validate(d: dict, st: dict) -> None:
         raise RuntimeError(f"JSON 缺字段：{missing}")
 
     pairs = d["pairs"]
-    if not isinstance(pairs, list) or not (1 <= len(pairs) <= MAX_PAIRS):
-        raise RuntimeError(f"摘录段数必须是 1–{MAX_PAIRS} 段，现在是 {len(pairs)}")
+    max_pairs = 2 if lowbar else MAX_PAIRS
+    min_pair = LOWBAR_MIN_PAIR_WORDS if lowbar else MIN_PAIR_WORDS
+    if not isinstance(pairs, list) or not (1 <= len(pairs) <= max_pairs):
+        raise RuntimeError(f"摘录段数必须是 1–{max_pairs} 段，现在是 {len(pairs)}")
 
     hay = norm(st["text"]).lower()
     total = 0
     for i, pair in enumerate(pairs, 1):
         en = norm(pair.get("en") or "")
-        if words(en) < 25:
+        if words(en) < min_pair:
             raise RuntimeError(f"第 {i} 段英文太短（{words(en)} 词），可能没复制对")
         if en.lower() not in hay:
             raise RuntimeError(f"第 {i} 段英文没在原文里逐字找到，拒绝发布：{en[:60]}…")
@@ -466,6 +504,8 @@ def main() -> int:
     ap.add_argument("--id", dest="force_id", help="指定 ESPN article id")
     ap.add_argument("--no-layout", action="store_true", help="只写 JSON，不排版")
     ap.add_argument("--force", action="store_true", help="今天已经出过稿也再出一期")
+    ap.add_argument("--lowbar", action="store_true",
+                    help="收尾档兜底：候选门槛 70→36 词，只摘 1 段、更短（看门狗 22 点后传）")
     args = ap.parse_args()
 
     # --force / --id / --dry-run 都是人工操作，不受时段闸门限制
@@ -491,11 +531,13 @@ def main() -> int:
         raise SystemExit("列表为空，跳过")
 
     print("[2/5] 选文并拉全文")
-    meta, st = pick(cands, used, args.force_id)
+    if args.lowbar:
+        print(f"  收尾档：候选门槛 {LOWBAR_MIN_BUDGET} 词、上限 {LOWBAR_MAX_WORDS} 词（正常档 70 / {MAX_WORDS}）")
+    meta, st = pick(cands, used, args.force_id, lowbar=args.lowbar)
     print(f"  → {st['title']}｜{st['byline']}｜{st['published']}｜{st['words']} 词")
 
     no = next_no()
-    prompt = build_prompt(no, meta, st)
+    prompt = build_prompt(no, meta, st, args.lowbar)
     if args.dry_run:
         out = ROOT / ".workbuddy" / "tmp" / "digest_prompt.txt"
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -513,9 +555,11 @@ def main() -> int:
     d = None
     note = ""
     for attempt in range(1, 4):
-        raw = call_deepseek(prompt + note, key)
+        raw = call_deepseek(prompt + note, key, args.lowbar)
         cand = parse_json(raw)
         cand["no"] = no
+        if args.lowbar:
+            cand["lowbar"] = True
         # 12-05 用户定的：首页「最近更新」按真实出稿时间排（site_build.published_at
         # 优先读这个字段）。补跑的稿子靠它跳回最前。
         cand["generated_at"] = datetime.now(timezone.utc).astimezone(
@@ -527,7 +571,7 @@ def main() -> int:
             # 先对齐再校验：模型「抄错几个字」是最常见的失败，能自动修就别整期作废
             # （12-10 就是这么连丢三档的）。对齐不了才靠下面的重试。
             align_pairs(cand, st)
-            validate(cand, st)
+            validate(cand, st, args.lowbar)
             check_title_note(cand)
             d = cand
             break

@@ -214,8 +214,17 @@ def main() -> int:
     # 更早去补只会撞上「候选全是短稿 / 盘口榜单」然后标红失败）
     today = now.date().isoformat()
     if now.hour >= 12 and not has_date("ESPN文摘-*.json", today):
-        print(f"  → 补文摘 {today}")
-        if run([sys.executable, "scripts/espn_digest.py"]):
+        # 22 点之后是当天最后一次机会（22:13 那档）：降门槛兜底——候选门槛
+        # 70→36 词、只摘 1 段。12-14 白天 ESPN 只发了三篇 230–280 词短讯，
+        # 两档看门狗都被 70 词门槛挡死、连续标红，宁可出短稿也别空手收工。
+        # 只给「定时档」：手动触发（workflow_dispatch / issue / 本地）是用户主动
+        # 要看正常质量的稿，不降门槛（12-14 用户定）。
+        # 次日 00:07 那档也不参与：跨日后 bj_today() 已翻页，出了会抢第二天额度
+        # （12-12 凌晨抢跑就是这病）。
+        lowbar = now.hour >= 22 and os.environ.get("GITHUB_EVENT_NAME") == "schedule"
+        print(f"  → 补文摘 {today}" + ("（收尾档：降门槛、短稿）" if lowbar else ""))
+        cmd = [sys.executable, "scripts/espn_digest.py"] + (["--lowbar"] if lowbar else [])
+        if run(cmd):
             did.append("文摘")
         else:
             failed.append("文摘")
