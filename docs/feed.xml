@@ -4,8 +4,15 @@
   <link>https://20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Sun, 13 Dec 2026 22:14:39 GMT</lastBuildDate>
+  <lastBuildDate>Mon, 14 Dec 2026 04:32:14 GMT</lastBuildDate>
   <atom:link href="https://20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>快船 106-111 马刺</title>
+      <link>https://20120122.xyz/report/2026-12-13.html</link>
+      <guid isPermaLink="true">https://20120122.xyz/report/2026-12-13.html</guid>
+      <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+      <description>今天 6 场，最胶着的是快船 106-111 马刺：交替领先 3 次，打平 8 次，打到加时才分出胜负，马刺一度落后 24 分。</description>
+    </item>
     <item>
       <title>骑士挨嘘，米切尔说别慌</title>
       <link>https://20120122.xyz/digest/011.html</link>
@@ -138,12 +145,5 @@
       <guid isPermaLink="true">https://20120122.xyz/english/015.html</guid>
       <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
       <description>落后时一点一点把比分追回来，有“硬啃”的画面感。</description>
-    </item>
-    <item>
-      <title>NBA 杯四强出炉：文班对决新秀，绿军再遇老鹰</title>
-      <link>https://20120122.xyz/digest/005.html</link>
-      <guid isPermaLink="true">https://20120122.xyz/digest/005.html</guid>
-      <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
-      <description>NBA 杯八强战结束，四强对阵确定，文班亚马与弗拉格的对决成为焦点。</description>
     </item>
 </channel></rss>
