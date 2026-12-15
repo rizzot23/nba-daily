@@ -1,0 +1,115 @@
+name: 一球不落 访问日报（每天邮件）
+
+# 每天北京时间 00:17 起，把「前一天（北京时间 00:00–24:00）」的访问统计发到邮箱。
+# 数据来源：GoatCounter 导出 API（需要 Individual pageviews + token 的 Export 权限）。
+# 幂等：发过的日期记在 samples/archive/visit-report-sent.json，后面几档看到已发就秒退。
+# GitHub 的 schedule 是尽力而为，所以排 3 档（00:17 主档，02:47 / 05:17 兜底）；
+# 全部丢档时，当天中午前手动点一次 workflow_dispatch 也能补发。
+on:
+  schedule:
+    # UTC 比北京慢 8 小时：16:17 UTC = 北京次日 00:17
+    - cron: "17 16 * * *"   # 北京 00:17（主档）
+    - cron: "47 18 * * *"   # 北京 02:47（兜底）
+    - cron: "17 21 * * *"   # 北京 05:17（兜底）
+  workflow_dispatch:
+    inputs:
+      date:
+        description: '统计日期 YYYY-MM-DD（留空=北京昨天）'
+        required: false
+        default: ''
+      test:
+        description: '只发测试邮件，不记为已发送（true / false）'
+        required: false
+        default: 'false'
+
+# 和其它每天出稿的 workflow 共用同一个 concurrency group：
+# 避免同时改仓库时 push 冲突（本 workflow 只回写已发送状态文件）。
+concurrency:
+  group: daily-report
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TZ: Asia/Shanghai
+      GOATCOUNTER_SITE: ${{ secrets.GOATCOUNTER_SITE }}
+      GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
+      MAIL_PASS: ${{ secrets.MAIL_PASS }}
+      MAIL_FROM: ${{ secrets.MAIL_FROM || 'rizzot@163.com' }}
+      MAIL_TO: ${{ secrets.MAIL_TO || 'rizzot@163.com' }}
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 配置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 检查必要的 Secret
+        id: check
+        run: |
+          missing=""
+          [ -z "$GOATCOUNTER_SITE" ] && missing="$missing GOATCOUNTER_SITE"
+          [ -z "$GOATCOUNTER_TOKEN" ] && missing="$missing GOATCOUNTER_TOKEN"
+          [ -z "$MAIL_PASS" ] && missing="$missing MAIL_PASS"
+          if [ -n "$missing" ]; then
+            echo "::error::缺少 GitHub Secret：$missing"
+            exit 1
+          fi
+
+      - name: 拉数并发送访问日报
+        id: send
+        run: |
+          ARGS=""
+          if [ -n "${{ github.event.inputs.date }}" ]; then
+            ARGS="$ARGS --date ${{ github.event.inputs.date }}"
+          fi
+          if [ "${{ github.event.inputs.test }}" = "true" ]; then
+            ARGS="$ARGS --test"
+          else
+            ARGS="$ARGS --send"
+          fi
+          echo "参数：$ARGS"
+          python scripts/visit_report.py $ARGS
+
+      - name: 回写已发送状态
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ ! -f samples/archive/visit-report-sent.json ]; then
+            echo "无状态文件（测试邮件或未发送），跳过提交"
+            exit 0
+          fi
+          git add samples/archive/visit-report-sent.json
+          if git diff --staged --quiet; then
+            echo "无变化，跳过提交"
+            exit 0
+          fi
+          git config user.name "nba-report-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git commit -m "访问日报：$(date '+%Y-%m-%d') 已发送"
+
+          for i in 1 2 3; do
+            if git push; then
+              echo "推送成功（第 $i 次尝试）"
+              exit 0
+            fi
+            echo "第 $i 次推送被拒，拉取远端后重试"
+            if ! git pull --rebase --autostash origin "$GITHUB_REF_NAME"; then
+              echo "变基失败，放弃本次状态回写（下一档可能会重发，最多一次）"
+              git rebase --abort 2>/dev/null || true
+              exit 1
+            fi
+            sleep 5
+          done
+          echo "连续三次推送失败，状态未回写"
+          exit 1

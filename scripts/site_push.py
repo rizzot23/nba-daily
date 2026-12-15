@@ -150,7 +150,10 @@ def site_files() -> list[pathlib.Path]:
                 # 战报十档是核心节奏，留洋 12-10 刚统一到周三/周六 16:08，都别漏。
                 ".github/workflows/ncaa-auto.yml",
                 ".github/workflows/daily-report.yml",
-                ".github/workflows/daily-watchdog.yml"):
+                ".github/workflows/daily-watchdog.yml",
+                # 12-15 加的访问日报：拉 GoatCounter 导出、发 163 邮件
+                "scripts/visit_report.py",
+                ".github/workflows/visit-report.yml"):
         p = ROOT / rel
         if p.exists():
             out.append(p)
