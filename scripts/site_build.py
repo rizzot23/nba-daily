@@ -45,6 +45,13 @@ LF_EXTS = {".html", ".htm", ".xml", ".txt", ".json", ".css", ".js"}
 # 线上正式域名：canonical / og:url / sitemap / robots 都用它。
 # main() 读到 site.config.json 的 base_url 时会覆盖。
 SITE_BASE = "https://20120122.xyz"
+# GoatCounter 前端埋点（2026-12-15 用户定）：无 Cookie，只统计执行了 JS 的浏览器访问。
+# 全站统一从 <head> 注入；历史战报页等不重写的页面由 build 末尾的 inject_analytics 补上，
+# 判断标记是 data-goatcounter，重复重建不会叠加。
+GOATCOUNTER_CODE = "20120122"
+ANALYTICS_SNIPPET = (
+    f'<script data-goatcounter="https://{GOATCOUNTER_CODE}.goatcounter.com/count" '
+    f'async src="https://gc.zgo.at/count.js"></script>')
 
 COL = {
     "report":  {"name": "战报", "short": "战报", "full": "NBA 数据战报", "color": "#c2410c",
@@ -369,6 +376,7 @@ def page(title: str, active: str, content: str, prefix: str = "",
 <link rel="alternate icon" href="{prefix}favicon.ico">
 <link rel="apple-touch-icon" href="{prefix}assets/apple-touch-icon.png">
 <link rel="stylesheet" href="{prefix}assets/style.css?v={CSS_VER}">
+{ANALYTICS_SNIPPET}
 {ld_html}
 </head>
 <body>
@@ -1628,6 +1636,12 @@ def main() -> int:
         (out / "CNAME").write_text(host + "\n", encoding="utf-8")
         print(f"  · 域名绑定 CNAME → {host}")
 
+    # 历史战报页是复制/回取的原文件、没走 page() 外壳；统一扫一遍补齐埋点，
+    # 否则那几十篇归档页永远统计不到。
+    inj = inject_analytics(out)
+    if inj:
+        print(f"  · 补加访问统计脚本：{inj} 个页面")
+
     # 换行统一成 LF（见 lf_normalize 注释）：不做这步，Windows 上重建一次
     # 全站文件字节就变，push 会把几十个「没改」的页面重传。
     fixed = lf_normalize(out)
@@ -1642,6 +1656,21 @@ def main() -> int:
     if args.publish:
         do_publish(out)
     return 0
+
+
+def inject_analytics(out: pathlib.Path) -> int:
+    """给输出目录里所有 HTML 补 GoatCounter 埋点（幂等，已有就跳过）。"""
+    n = 0
+    for p in out.rglob("*.html"):
+        if not p.is_file():
+            continue
+        s = p.read_text(encoding="utf-8")
+        if "data-goatcounter" in s or "</head>" not in s:
+            continue
+        s = s.replace("</head>", ANALYTICS_SNIPPET + "\n</head>", 1)
+        p.write_text(s, encoding="utf-8", newline="\n")
+        n += 1
+    return n
 
 
 def lf_normalize(out: pathlib.Path) -> int:
