@@ -4,7 +4,7 @@
   <link>https://20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Tue, 15 Dec 2026 14:24:55 GMT</lastBuildDate>
+  <lastBuildDate>Tue, 15 Dec 2026 17:02:44 GMT</lastBuildDate>
   <atom:link href="https://20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>新秀夜，他让库里成了背景板</title>
@@ -19,6 +19,13 @@
       <guid isPermaLink="true">https://20120122.xyz/report/2026-12-14.html</guid>
       <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
       <description>今天 11 场，最狠的一刻出在篮网 108-106 活塞：兰德尔压哨投进反超球，他们一度落后 12 分。</description>
+    </item>
+    <item>
+      <title>压哨球，才叫 at the buzzer</title>
+      <link>https://20120122.xyz/english/022.html</link>
+      <guid isPermaLink="true">https://20120122.xyz/english/022.html</guid>
+      <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
+      <description>at the buzzer 就是「压哨」——出手到进筐，篮板上的灯正好亮起、蜂鸣器响。</description>
     </item>
     <item>
       <title>非洲球场，别只踢球</title>
@@ -138,12 +145,5 @@
       <guid isPermaLink="true">https://20120122.xyz/report/2026-12-08.html</guid>
       <pubDate>Tue, 08 Dec 2026 00:00:00 GMT</pubDate>
       <description>今天 2 场，最胶着的是凯尔特人 111-97 老鹰：交替领先 1 次。</description>
-    </item>
-    <item>
-      <title>let on：没说出口的那点心思</title>
-      <link>https://20120122.xyz/english/016.html</link>
-      <guid isPermaLink="true">https://20120122.xyz/english/016.html</guid>
-      <pubDate>Tue, 08 Dec 2026 00:00:00 GMT</pubDate>
-      <description>把自己的真实想法说出去、露出口风，通常用在否定句里。</description>
     </item>
 </channel></rss>

@@ -1,0 +1,107 @@
+{
+  "no": 22,
+  "date": "2026-12-14",
+  "date_label": "2026 年 12 月 14 日比赛日",
+  "word": "at the buzzer",
+  "title": "压哨球，才叫 at the buzzer",
+  "summary": "at the buzzer 就是「压哨」——出手到进筐，篮板上的灯正好亮起、蜂鸣器响。",
+  "context_lead": "12 月 14 日这天联盟打了不少场球，布鲁克林做客底特律这场一直咬到最后。两队都是背靠背第二晚、前一天刚输球，比赛拖到了最后一球。篮网握有最后一攻，兰德尔在篮下接到界外发球，转身就投。",
+  "context_bullets": [
+    "篮网 108-106 客场赢活塞，兰德尔拿下 25 分 11 篮板，最后一球是他接叶戈尔·杰明界外发球后转身跳投命中。",
+    "活塞还剩 4.2 秒时落后 4 分，戴龙·夏普在发球前对以赛亚·乔犯规，乔罚进一球；詹金斯在剩 1.8 秒时投进三分。",
+    "篮网最近五场赢了四场，且这场少了背靠背第二晚轮休的特雷·墨菲；活塞在 10 胜 4 负的开局之后打出 5 胜 6 负。"
+  ],
+  "context_close": "这一球，赛后稿标题只用了三个词交代时间点——at the buzzer。",
+  "quote": "Julius Randle's turnaround jumper at the buzzer gives Nets a 108-106 win over Pistons",
+  "quote_source": "AP，Pistons vs Nets 赛后稿（2026-12-14）",
+  "other_quotes": [
+    {
+      "en": "hit a turnaround jumper as time expired to give the Brooklyn Nets a 108-106 win over the Detroit Pistons",
+      "cn": "同一场球，导语里换了另一种说法：as time expired，意思一样，都指时间走完的那一刻。"
+    },
+    {
+      "en": "took an inbounds pass from Egor Demin in the paint, then turned and drained a 15-footer over John Collins for the win",
+      "cn": "这是那记压哨球的完整过程：接界外发球、篮下转身、在科林斯头上投进 15 尺跳投。"
+    },
+    {
+      "en": "Daniss Jenkins hit a 3-pointer with 1.8 seconds left",
+      "cn": "还剩 1.8 秒投进三分，球迷嘴上会叫「准压哨」，但英文稿子老实写 with 1.8 seconds left，不叫 buzzer。"
+    }
+  ],
+  "meaning": "**at the buzzer** = 压哨（在终场或单节结束的蜂鸣器响、篮板灯亮的那一刻出手并命中）。常见搭配：hit a shot at the buzzer、a 3 at the buzzer、beat the buzzer（在灯亮之前把球投出去）。",
+  "contrast_intro": "同样说「关键时刻的球」，英文稿子里的几个说法分工很清楚：",
+  "contrast": [
+    {
+      "usage": "buzzer-beater",
+      "cn": "名词，指「压哨球」那一投本身",
+      "example": "Randle's turnaround was the buzzer-beater of the night. → 兰德尔那记转身跳投是当晚的压哨球。"
+    },
+    {
+      "usage": "as time expired",
+      "cn": "时间走完，偏中性的书面说法，常见于导语",
+      "example": "He hit a jumper as time expired. → 他在时间走完的一刻投进跳投。"
+    },
+    {
+      "usage": "with 1.8 seconds left",
+      "cn": "还剩几秒，不是压哨，只是「关键时刻」",
+      "example": "Jenkins hit a 3 with 1.8 seconds left. → 詹金斯在还剩 1.8 秒时投进三分。"
+    }
+  ],
+  "extra": [
+    "buzzer 本意是「蜂鸣器」；篮板后红灯亮、蜂鸣器响，这一球进不进，才算压哨的判定标准。",
+    "搭配上主语一般是球员或投篮：hit / make / knock down a shot at the buzzer，也可以说 beat the buzzer（在响之前出手）。",
+    "只有时间到、灯亮时命中才用 at the buzzer；剩几秒的进球，稿子会写 with X seconds left，别混。"
+  ],
+  "why_title": "中文习惯把这球笼统叫「绝杀」，但「绝杀」范围更大：剩 3 秒投进的制胜球也是绝杀，却不是压哨。at the buzzer 卡的是时间点——蜂鸣器响的那一刻，跟分差是 2 分还是 20 分没关系，所以标题写「灯亮球进」比「绝杀」准。",
+  "why": [
+    "它强调时间点，不强调戏剧性；半场结束前一记普通的两分，只要是灯亮时进筐，也叫 at the buzzer。",
+    "英文赛后稿写压哨有两个常规说法：at the buzzer 更口语、更球迷化；as time expired 更书面、常见于导语。",
+    "buzzer-beater 是名词，at the buzzer 是状语——先分清词性，造句才不会别扭。"
+  ],
+  "examples": [
+    {
+      "tag": "赛场",
+      "en": "He caught the inbounds pass, spun and buried a fadeaway at the buzzer.",
+      "cn": "他接住界外发球，转身后仰，压哨命中。"
+    },
+    {
+      "tag": "日常",
+      "en": "I finished my paper at the buzzer — the deadline was 11:59 p.m. and I hit submit at 11:58.",
+      "cn": "我拖到最后一刻才交论文，截止时间是晚上 11:59，我 11:58 点的提交。"
+    },
+    {
+      "tag": "易混",
+      "en": "He hit a 3 with 1.8 seconds left, but it wasn't at the buzzer.",
+      "cn": "他在还剩 1.8 秒时投进三分，但这不算压哨球。"
+    }
+  ],
+  "takeaway": "**at the buzzer = 灯亮球进**：时间走完那一刻命中才配这个词；剩下几秒的进球，老实写 with X seconds left。",
+  "closing": "明天见。",
+  "source_note": "原句引自 2026-12-14 ESPN / AP 赛后报道，仅作语言讲解引用，出处已标明；中文讲解、译文与例句均为原创。",
+  "disclaimer": "本文内容基于公开赛事资料独立撰写，与 NBA 及任何转播平台无关联。",
+  "generated_at": "2026-12-16T01:02:43+08:00",
+  "_words_history": [
+    "每日英语-001 hold off（2026-11-07）",
+    "每日英语-002 snap（2026-11-11）",
+    "每日英语-003 shy of（2026-11-13）",
+    "每日英语-004 seal（2026-11-18）",
+    "每日英语-005 squander（2026-11-22）",
+    "每日英语-006 clinch（2026-11-24）",
+    "每日英语-007 for good（2026-12-01）",
+    "每日英语-008 coast to（2026-12-02）",
+    "每日英语-009 tune up（2026-12-03）",
+    "每日英语-010 spoil（2026-12-04）",
+    "每日英语-011 run into（2026-12-05）",
+    "每日英语-012 down the stretch（2026-12-06）",
+    "每日英语-013 alley-oop（2026-12-07）",
+    "每日英语-014 pick-and-roll（2026-12-08）",
+    "每日英语-015 claw back（2026-12-07）",
+    "每日英语-016 let on（2026-12-08）",
+    "每日英语-017 squeak past（2026-12-10）",
+    "每日英语-018 dagger（2026-12-12）",
+    "每日英语-019 settle for（2026-12-11）",
+    "每日英语-020 go-ahead（2026-12-12）",
+    "每日英语-021 turnover（2026-12-13）",
+    "022 at the buzzer（2026-12-14）"
+  ]
+}
