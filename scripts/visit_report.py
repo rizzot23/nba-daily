@@ -16,7 +16,7 @@
   GOATCOUNTER_SITE   站点代码，如 20120122（对应 20120122.goatcounter.com）
   GOATCOUNTER_TOKEN  GoatCounter 后台 → API 里生成的 token（需 Export 权限）
   MAIL_FROM          发件人，rizzot@163.com
-  MAIL_TO            收件人，rizzot@163.com
+  MAIL_TO            收件人，多个用英文逗号分隔；默认 rizzot@163.com,zhangzheng6@cmbc.com.cn
   MAIL_PASS          163 客户端授权码（不是登录密码）
 """
 from __future__ import annotations
@@ -771,11 +771,25 @@ def mark_sent(day: str) -> None:
     STATE.write_text(json.dumps(st, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+DEFAULT_MAIL_TO = "rizzot@163.com,zhangzheng6@cmbc.com.cn"
+
+
+def recipients(raw: str | None = None) -> list[str]:
+    """解析收件人列表：逗号 / 分号 / 空白分隔，去空去重并保持顺序。"""
+    raw = os.environ.get("MAIL_TO", DEFAULT_MAIL_TO) if raw is None else raw
+    out: list[str] = []
+    for part in re.split(r"[,;\s]+", raw or ""):
+        part = part.strip()
+        if part and part not in out:
+            out.append(part)
+    return out or [DEFAULT_MAIL_TO.split(",", 1)[0]]
+
+
 def build_message(d: dict, subject: str, banner: str = "") -> EmailMessage:
     msg = EmailMessage()
     msg["Subject"] = subject
     msg["From"] = os.environ.get("MAIL_FROM", "rizzot@163.com")
-    msg["To"] = os.environ.get("MAIL_TO", "rizzot@163.com")
+    msg["To"] = ", ".join(recipients())
     msg.set_content(render_text(d))
     msg.add_alternative(render_html(d, banner=banner), subtype="html")
     return msg

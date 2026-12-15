@@ -41,7 +41,7 @@ jobs:
       GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
       MAIL_PASS: ${{ secrets.MAIL_PASS }}
       MAIL_FROM: ${{ secrets.MAIL_FROM || 'rizzot@163.com' }}
-      MAIL_TO: ${{ secrets.MAIL_TO || 'rizzot@163.com' }}
+      MAIL_TO: ${{ secrets.MAIL_TO || 'rizzot@163.com,zhangzheng6@cmbc.com.cn' }}
 
     steps:
       - name: 检出代码
