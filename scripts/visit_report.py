@@ -535,9 +535,19 @@ def render_html(d: dict, banner: str = "") -> str:
 
 # ------------------------------------------------------------------ 拉数（GoatCounter 导出 API）
 
+def _site_code() -> str:
+    """规范化站点代码：容忍填成完整网址 / 带 .goatcounter.com / 带空格。"""
+    s = os.environ.get("GOATCOUNTER_SITE", "").strip()
+    s = re.sub(r"^https?://", "", s, flags=re.I).strip("/")
+    s = s.split("/")[0]
+    if s.lower().endswith(".goatcounter.com"):
+        s = s[:-len(".goatcounter.com")]
+    return s
+
+
 def _api(method: str, path: str, body: dict | None = None) -> tuple[int, bytes, dict]:
-    site = os.environ["GOATCOUNTER_SITE"]
-    token = os.environ["GOATCOUNTER_TOKEN"]
+    site = _site_code()
+    token = os.environ["GOATCOUNTER_TOKEN"].strip()
     url = f"https://{site}.goatcounter.com/api/v0/{path.lstrip('/')}"
     data = json.dumps(body).encode("utf-8") if body is not None else None
     req = urllib.request.Request(url, data=data, method=method, headers={
@@ -566,7 +576,7 @@ def _api(method: str, path: str, body: dict | None = None) -> tuple[int, bytes, 
             raise RuntimeError(
                 "GoatCounter 导出接口限流（429，每小时只能导出一次），稍后再试即可。"
                 f" 响应：{msg}") from None
-        raise RuntimeError(f"GoatCounter API {e.code}：{msg}") from None
+        raise RuntimeError(f"GoatCounter API {e.code}（{method} {url}）：{msg}") from None
 
 
 def _download_export(site: str, token: str, export_id: int) -> bytes:
@@ -723,8 +733,8 @@ def _summarize(all_rows: list[dict], day: str, day_prev: str) -> dict:
 
 
 def fetch_day(day: str) -> dict:
-    site = os.environ["GOATCOUNTER_SITE"]
-    token = os.environ["GOATCOUNTER_TOKEN"]
+    site = _site_code()
+    token = os.environ["GOATCOUNTER_TOKEN"].strip()
     print(f"  请求 GoatCounter 导出（站点 {site}）…")
     status, body, _ = _api("POST", "export", {"format": "csv"})
     info = json.loads(body.decode("utf-8") or "{}")
