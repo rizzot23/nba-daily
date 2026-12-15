@@ -1288,27 +1288,56 @@ def main() -> None:
 
     key = get_key()
     print("  调 DeepSeek 写稿…")
-    raw = call_deepseek(prompt, key)
-    d = parse_json(raw)
-    d = localize_names(d)
-    d["no"] = no
-    d["date"] = game_date
-    # 12-05 用户定的：首页「最近更新」按真实出稿时间排（site_build.published_at
-    # 优先读这个字段）。云端补跑的稿子就是靠它跳回最前的，别删。
-    d["generated_at"] = datetime.now(timezone.utc).astimezone(
-        timezone(timedelta(hours=8))).isoformat(timespec="seconds")
-    if off:
-        # 休赛期标记：date 是北京今天（没有比赛日），站点生成器要据此
-        # 跳过「美国比赛日 +1 天」的换算，否则整期会显示成明天。
-        d["offseason"] = True
-        d["mode"] = "news"
-    d["_words_history"] = words + [f"{no:03d} {d['word']}（{game_date}）"]
-    try:
-        validate(d, materials, words)
-    except RuntimeError as e:
-        # 模型写飞了（原句对不上素材 / 词条撞车）就别硬发，直接改讲词库。
-        # 这样栏目不会因为校验不过而断更，也不会把编造的原句发出去。
-        print(f"  新闻稿校验没过：{e}")
+    # 12-15 加：校验不过就带上「哪里不过」重试两次（跟文摘 12-10 对齐）。
+    # 当天实证：模型漏写第 1 条例句的 cn 字段，一次失败就降级成词库期，
+    # 6 篇赛后稿白拉了。模型每次输出不一样，带问题重试常常就对了；
+    # 三次还不过才降级词库（宁可换轨，不能把编造的原句发出去）。
+    d = None
+    note = ""
+    for attempt in range(1, 4):
+        raw = call_deepseek(prompt + note, key)
+        try:
+            cand = parse_json(raw)
+        except Exception as e:
+            print(f"  第 {attempt} 次 JSON 解析失败：{e}")
+            if attempt == 3:
+                break
+            note = ("\n\n=== 上一版的问题（这一版必须改掉）===\n"
+                    f"上一次输出不是合法 JSON：{e}\n"
+                    "只输出一个 JSON 对象，字段照模板，JSON 外面不要任何文字。")
+            print("  → 带上问题重试一次")
+            continue
+        cand = localize_names(cand)
+        cand["no"] = no
+        cand["date"] = game_date
+        # 12-05 用户定的：首页「最近更新」按真实出稿时间排（site_build.published_at
+        # 优先读这个字段）。云端补跑的稿子就是靠它跳回最前的，别删。
+        cand["generated_at"] = datetime.now(timezone.utc).astimezone(
+            timezone(timedelta(hours=8))).isoformat(timespec="seconds")
+        if off:
+            # 休赛期标记：date 是北京今天（没有比赛日），站点生成器要据此
+            # 跳过「美国比赛日 +1 天」的换算，否则整期会显示成明天。
+            cand["offseason"] = True
+            cand["mode"] = "news"
+        cand["_words_history"] = words + [
+            f"{no:03d} {cand.get('word', '')}（{game_date}）"]
+        try:
+            validate(cand, materials, words)
+            d = cand
+            break
+        except RuntimeError as e:
+            print(f"  第 {attempt} 次校验没过：{e}")
+            if attempt == 3:
+                break
+            note = ("\n\n=== 上一版的问题（这一版必须改掉）===\n" + str(e) +
+                    "\nquote 必须从上面素材里逐字复制一整句（不改写、不拼接）；"
+                    "examples 每条的 en 和 cn 都要写全；word 不能是已讲过的词；"
+                    "中文球员名只能用对照表里的写法。")
+            print("  → 带上问题重试一次")
+
+    if d is None:
+        # 模型写飞了（原句对不上素材 / 词条撞车）且重试三次仍不过，就别硬发，
+        # 改讲词库：栏目不断更，也不会把编造的原句发出去。
         emit_lexicon(game_date, "新闻稿校验没过", force=args.force)
         return
 
