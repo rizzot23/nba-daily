@@ -11,6 +11,7 @@
     python scripts/remote_run.py english    # 每日篮球英语（今天已出会秒退）
     python scripts/remote_run.py ncaa       # 留洋周报（周三/周六）
     python scripts/remote_run.py report [2026-12-08]   # 战报，可指定比赛日
+    python scripts/remote_run.py visit [2026-12-15] [test]  # 访问日报（test=只发测试邮件）
 
 做三件事：读 git 凭据（只在内存里，不打印）→ 触发 → 轮询到结束并打印各步骤结论。
 """
@@ -33,6 +34,7 @@ WF = {
     "english": "english-auto.yml",
     "ncaa": "ncaa-auto.yml",
     "report": "daily-report.yml",
+    "visit": "visit-report.yml",
 }
 
 
@@ -82,6 +84,11 @@ def main() -> int:
     inputs: dict = {}
     if key == "report" and len(sys.argv) > 2:
         inputs["game_date"] = sys.argv[2].strip()
+    if key == "visit":
+        if len(sys.argv) > 2 and sys.argv[2].strip():
+            inputs["date"] = sys.argv[2].strip()
+        if len(sys.argv) > 3 and sys.argv[3].strip().lower() in ("test", "1", "true"):
+            inputs["test"] = "true"
 
     owner, repo = repo_of()
     tok = token_of()
