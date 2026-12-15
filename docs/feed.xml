@@ -4,7 +4,7 @@
   <link>https://20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Mon, 14 Dec 2026 13:46:49 GMT</lastBuildDate>
+  <lastBuildDate>Tue, 15 Dec 2026 02:40:29 GMT</lastBuildDate>
   <atom:link href="https://20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>非洲球场，别只踢球</title>
@@ -19,6 +19,13 @@
       <guid isPermaLink="true">https://20120122.xyz/report/2026-12-13.html</guid>
       <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
       <description>今天 6 场，最胶着的是快船 106-111 马刺：交替领先 3 次，打平 8 次，打到加时才分出胜负，马刺一度落后 24 分。</description>
+    </item>
+    <item>
+      <title>turnover：失误</title>
+      <link>https://20120122.xyz/english/021.html</link>
+      <guid isPermaLink="true">https://20120122.xyz/english/021.html</guid>
+      <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+      <description>turn over 是「翻过去」，球权翻到对方手里，就是一次失误。</description>
     </item>
     <item>
       <title>骑士挨嘘，米切尔说别慌</title>
@@ -138,12 +145,5 @@
       <guid isPermaLink="true">https://20120122.xyz/ncaa/2026-12-05_2026-12-08.html</guid>
       <pubDate>Tue, 08 Dec 2026 00:00:00 GMT</pubDate>
       <description>19 人 · 19 场比赛</description>
-    </item>
-    <item>
-      <title>勇士 120-119 鹈鹕</title>
-      <link>https://20120122.xyz/report/2026-12-07.html</link>
-      <guid isPermaLink="true">https://20120122.xyz/report/2026-12-07.html</guid>
-      <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
-      <description>今天 4 场，最胶着的是勇士 120-119 鹈鹕：交替领先 10 次，打平 10 次，直到终场分差都没超过 5 分。</description>
     </item>
 </channel></rss>

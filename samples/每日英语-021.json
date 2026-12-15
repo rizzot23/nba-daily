@@ -1,0 +1,72 @@
+{
+  "no": 21,
+  "date": "2026-12-13",
+  "date_label": "2026 年 12 月 13 日 · 词库",
+  "mode": "lexicon",
+  "word": "turnover",
+  "theme": "失误与判罚",
+  "title": "turnover：失误",
+  "summary": "turn over 是「翻过去」，球权翻到对方手里，就是一次失误。",
+  "context_lead": "turn over 本义是「翻转、移交」。球权从一个队「翻」到另一个队手上，账就记在丢球的人头上。",
+  "context_bullets": [
+    "中文读者最容易误会的是把它当成「转身」——转身是 spin，和这个完全无关。真正的画面是：球还在你手里，但下一次进攻已经不属于你了。",
+    "统计表上的 TO 就是 turnover 的缩写。解说常说「they turned it over on three straight possessions」，意思是连续三个回合把球送出去了。"
+  ],
+  "context_close": "解说最常说的是「careless turnover」（低级失误）和「live-ball turnover」（活球失误，被断了直接被打反击，最伤）。",
+  "cn_link": [
+    "中文译「失误」，是个笼统的词，把所有丢球方式都装进一个筐里。台湾球评更爱说「掉球」「被抄」——「掉球」偏自己手滑，「被抄」偏对手抢断，责任分得比「失误」清楚。",
+    "粤语里干脆直接借英文，说「turn 波」：「又 turn 波啦」。一个词被三种中文各切一刀，切出来的形状都不一样。"
+  ],
+  "sec_cn": "中文里怎么叫它",
+  "quote": "Two turnovers in the last minute cost them the game.",
+  "quote_source": "词库例句（一球不落自写，非赛事原文）",
+  "other_quotes": [],
+  "meaning": "turnover = 失误，把球权交还给对手。传球被断、运球出界、走步、二十四秒违例，全都记成 turnover。",
+  "contrast_intro": "",
+  "contrast": [],
+  "extra": [],
+  "why_title": "live-ball 和 dead-ball 差在哪",
+  "why": [
+    "dead-ball turnover 是死球失误（比如走步、出界），球停下来重新发；live-ball turnover 才是要命的那种，因为对手能直接跑起来。"
+  ],
+  "examples": [
+    {
+      "tag": "解说",
+      "en": "That's a live-ball turnover — the defense is going the other way with numbers.",
+      "cn": "这是活球失误：防守方已经带球反击，前场人数还占优。"
+    },
+    {
+      "tag": "口语",
+      "en": "We can't keep giving them extra possessions.",
+      "cn": "不能再一直白送他们进攻回合了。"
+    }
+  ],
+  "takeaway": "**turnover 不是转身，是球权翻到对面去了。**",
+  "closing": "下一期换一个词。",
+  "source_note": "词库条目、释义与例句均为原创讲解，不引用赛事原文。",
+  "disclaimer": "本文内容基于公开篮球资料独立撰写，与 NBA 及任何转播平台无关联。",
+  "generated_at": "2026-12-15T10:40:28+08:00",
+  "_words_history": [
+    "每日英语-001 hold off（2026-11-07）",
+    "每日英语-002 snap（2026-11-11）",
+    "每日英语-003 shy of（2026-11-13）",
+    "每日英语-004 seal（2026-11-18）",
+    "每日英语-005 squander（2026-11-22）",
+    "每日英语-006 clinch（2026-11-24）",
+    "每日英语-007 for good（2026-12-01）",
+    "每日英语-008 coast to（2026-12-02）",
+    "每日英语-009 tune up（2026-12-03）",
+    "每日英语-010 spoil（2026-12-04）",
+    "每日英语-011 run into（2026-12-05）",
+    "每日英语-012 down the stretch（2026-12-06）",
+    "每日英语-013 alley-oop（2026-12-07）",
+    "每日英语-014 pick-and-roll（2026-12-08）",
+    "每日英语-015 claw back（2026-12-07）",
+    "每日英语-016 let on（2026-12-08）",
+    "每日英语-017 squeak past（2026-12-10）",
+    "每日英语-018 dagger（2026-12-12）",
+    "每日英语-019 settle for（2026-12-11）",
+    "每日英语-020 go-ahead（2026-12-12）",
+    "021 turnover（2026-12-13）"
+  ]
+}
