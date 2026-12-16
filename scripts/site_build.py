@@ -1223,9 +1223,9 @@ def write_archive(out: Path, kind: str, arts: list[dict],
     <p>{esc(c['desc'])} {esc(extra)}</p>
     {'<a class="archive-link" href="words.html">全部词条索引 →</a>' if kind == 'english' else ''}
   </div>
+  {latest_card}
   {stand_entry}
   {lead}
-  {latest_card}
   {hist_head}
   {list_html}
   {pager_html(page_no, total)}
