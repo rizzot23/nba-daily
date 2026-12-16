@@ -4,8 +4,15 @@
   <link>https://20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Tue, 15 Dec 2026 17:02:44 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 16 Dec 2026 03:05:39 GMT</lastBuildDate>
   <atom:link href="https://20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>利拉德右小腿再现血栓，复出悬而未决</title>
+      <link>https://20120122.xyz/digest/014.html</link>
+      <guid isPermaLink="true">https://20120122.xyz/digest/014.html</guid>
+      <pubDate>Wed, 16 Dec 2026 00:00:00 GMT</pubDate>
+      <description>ESPN 解答利拉德第二次血栓风波：联盟审查、病史、球队影响与交易选项。</description>
+    </item>
     <item>
       <title>新秀夜，他让库里成了背景板</title>
       <link>https://20120122.xyz/digest/013.html</link>
@@ -138,12 +145,5 @@
       <guid isPermaLink="true">https://20120122.xyz/digest/007.html</guid>
       <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
       <description>文班亚马砍下35分14篮板，马刺全程领先击败灰熊，晋级NBA杯决赛。</description>
-    </item>
-    <item>
-      <title>凯尔特人 111-97 老鹰</title>
-      <link>https://20120122.xyz/report/2026-12-08.html</link>
-      <guid isPermaLink="true">https://20120122.xyz/report/2026-12-08.html</guid>
-      <pubDate>Tue, 08 Dec 2026 00:00:00 GMT</pubDate>
-      <description>今天 2 场，最胶着的是凯尔特人 111-97 老鹰：交替领先 1 次。</description>
     </item>
 </channel></rss>
