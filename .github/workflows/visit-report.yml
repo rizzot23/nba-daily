@@ -3,14 +3,28 @@ name: 一球不落 访问日报（每天邮件）
 # 每天北京时间 00:17 起，把「前一天（北京时间 00:00–24:00）」的访问统计发到邮箱。
 # 数据来源：GoatCounter 导出 API（需要 Individual pageviews + token 的 Export 权限）。
 # 幂等：发过的日期记在 samples/archive/visit-report-sent.json，后面几档看到已发就秒退。
-# GitHub 的 schedule 是尽力而为，所以排 3 档（00:17 主档，02:47 / 05:17 兜底）；
-# 全部丢档时，当天中午前手动点一次 workflow_dispatch 也能补发。
+# 触发来源三路：
+#   1) schedule 3 档（00:17 主档，02:47 / 05:17 兜底）—— GitHub 的 schedule 不可靠，
+#      2026-12-16 实证三档全被攒到 15:43 / 16:49 / 17:30 才投递；
+#   2) workflow_run：其它每天出稿的 workflow（战报/看门狗/英语/文摘/留洋）跑完就顺手
+#      检查一次，北京 00:20 后若昨天还没发就补发 —— 相当于借它们的运行当「触发器」；
+#   3) workflow_dispatch：手动补发 / 测试。
+# 预检步骤先查 sent.json，已发或未到 00:20 时整单秒退（不 checkout、不装 Python）。
 on:
   schedule:
     # UTC 比北京慢 8 小时：16:17 UTC = 北京次日 00:17
     - cron: "17 16 * * *"   # 北京 00:17（主档）
     - cron: "47 18 * * *"   # 北京 02:47（兜底）
     - cron: "17 21 * * *"   # 北京 05:17（兜底）
+  workflow_run:
+    # 名单必须和对方 workflow 的 name 完全一致；改了那边的名字要同步改这里。
+    workflows:
+      - "一球不落 每日战报"
+      - "一球不落 看门狗（补漏）"
+      - "一球不落 每日篮球英语（每天下午）"
+      - "一球不落 ESPN 文摘（每天上午）"
+      - "一球不落 留洋周报（周三 + 周六）"
+    types: [completed]
   workflow_dispatch:
     inputs:
       date:
@@ -44,18 +58,53 @@ jobs:
       MAIL_TO: ${{ secrets.MAIL_TO || 'rizzot@163.com,zhangzheng6@cmbc.com.cn' }}
 
     steps:
+      - name: 预检（是否还需发送）
+        id: pre
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" = "workflow_run" ]; then
+            hm=$(date +%H%M)
+            if [ "$hm" -lt "0020" ]; then
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              echo "补发触发（来自「${{ github.event.workflow_run.name }}」），但北京 $(date +%H:%M) 未到 00:20，跳过"
+              exit 0
+            fi
+          fi
+          if [ "${{ github.event.inputs.test }}" = "true" ]; then
+            echo "测试邮件：不做预检"
+            exit 0
+          fi
+          day="${{ github.event.inputs.date }}"
+          if [ -z "$day" ]; then
+            day=$(date -d 'yesterday' +%F)
+          fi
+          echo "目标日期：$day（事件：${{ github.event_name }}）"
+          body=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github.raw" \
+            "https://api.github.com/repos/${{ github.repository }}/contents/samples/archive/visit-report-sent.json?ref=main" || true)
+          if printf '%s' "$body" | grep -q "\"$day\""; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "预检：$day 的访问日报已发送过，整单跳过"
+          else
+            echo "预检：$day 尚未发送，继续拉数发信"
+          fi
+
       - name: 检出代码
+        if: success() && steps.pre.outputs.skip != 'true'
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
       - name: 配置 Python
+        if: success() && steps.pre.outputs.skip != 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
       - name: 检查必要的 Secret
         id: check
+        if: success() && steps.pre.outputs.skip != 'true'
         run: |
           missing=""
           [ -z "$GOATCOUNTER_SITE" ] && missing="$missing GOATCOUNTER_SITE"
@@ -68,6 +117,7 @@ jobs:
 
       - name: 拉数并发送访问日报
         id: send
+        if: success() && steps.pre.outputs.skip != 'true'
         run: |
           ARGS=""
           if [ -n "${{ github.event.inputs.date }}" ]; then
@@ -82,6 +132,7 @@ jobs:
           python scripts/visit_report.py $ARGS
 
       - name: 回写已发送状态
+        if: success() && steps.pre.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
