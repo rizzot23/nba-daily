@@ -4,7 +4,7 @@
   <link>https://20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Wed, 16 Dec 2026 03:05:39 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 16 Dec 2026 06:58:00 GMT</lastBuildDate>
   <atom:link href="https://20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>利拉德右小腿再现血栓，复出悬而未决</title>
@@ -12,6 +12,13 @@
       <guid isPermaLink="true">https://20120122.xyz/digest/014.html</guid>
       <pubDate>Wed, 16 Dec 2026 00:00:00 GMT</pubDate>
       <description>ESPN 解答利拉德第二次血栓风波：联盟审查、病史、球队影响与交易选项。</description>
+    </item>
+    <item>
+      <title>马刺 117-113 骑士</title>
+      <link>https://20120122.xyz/report/2026-12-15.html</link>
+      <guid isPermaLink="true">https://20120122.xyz/report/2026-12-15.html</guid>
+      <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
+      <description>今天 2 场，更胶着的是马刺 117-113 骑士：交替领先 20 次，打平 15 次，直到终场分差都没超过 5 分。</description>
     </item>
     <item>
       <title>新秀夜，他让库里成了背景板</title>
@@ -138,12 +145,5 @@
       <guid isPermaLink="true">https://20120122.xyz/digest/008.html</guid>
       <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate>
       <description>前 NBA 球员 Malik Beasley 在联邦法院认罪，承认操纵自己比赛数据帮赌客赢钱。</description>
-    </item>
-    <item>
-      <title>文班首节20分，马刺挺进杯赛决赛</title>
-      <link>https://20120122.xyz/digest/007.html</link>
-      <guid isPermaLink="true">https://20120122.xyz/digest/007.html</guid>
-      <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-      <description>文班亚马砍下35分14篮板，马刺全程领先击败灰熊，晋级NBA杯决赛。</description>
     </item>
 </channel></rss>
