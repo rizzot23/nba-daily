@@ -1137,6 +1137,29 @@ def tomorrow_block(info: dict | None) -> str:
 </section>"""
 
 
+def latest_report_card(a: dict) -> str:
+    """战报栏目页第一页：最新一期单独做成通栏大卡片。
+
+    之前最新一期和往期混在同一条列表里，只差日期新旧，一眼看不出哪份是刚出的。
+    这里把它抽出来放大：标签、日期与场次数、比分标题、摘要、阅读按钮，
+    下面再用「往期战报」小标题把历史列表隔开（12-16 用户定）。
+    """
+    d_main, _ = list_label(a)
+    n = int(a.get("games") or 0)
+    meta = " · ".join(x for x in (d_main, f"共 {n} 场" if n else "") if x)
+    desc = list_desc(a)
+    return (
+        f'<a class="latest-report" href="{esc(a["slug"])}.html">'
+        '<span class="lr-head">'
+        '<span class="lr-badge">最新战报</span>'
+        f'<span class="lr-meta">{esc(meta)}</span>'
+        '</span>'
+        f'<span class="lr-title">{esc(a["title"])}</span>'
+        + (f'<span class="lr-desc">{esc(desc)}</span>' if desc else "")
+        + '<span class="lr-cta">阅读本期战报 <span aria-hidden="true">→</span></span>'
+        '</a>')
+
+
 def write_archive(out: Path, kind: str, arts: list[dict],
                   standings_ready: bool = False) -> None:
     c = COL[kind]
@@ -1151,8 +1174,19 @@ def write_archive(out: Path, kind: str, arts: list[dict],
     next_info = next((a.get("tomorrow") for a in arts if a.get("tomorrow")), None)
     for page_no in range(1, total + 1):
         chunk = arts[(page_no - 1) * size: page_no * size]
+        # 战报第一页：最新一期走大卡片，其余才进「往期战报」列表（只影响渲染，分页条数不变）
+        latest_card = ""
+        hist_head = ""
+        list_chunk = chunk
+        if kind == "report" and page_no == 1 and chunk:
+            latest_card = latest_report_card(chunk[0])
+            list_chunk = chunk[1:]
+            rest = len(arts) - 1
+            if rest:
+                hist_head = ('<div class="hist-head"><h2>往期战报</h2>'
+                             f'<span>共 {rest} 期</span></div>')
         rows = []
-        for a in chunk:
+        for a in list_chunk:
             d_sub = list_desc(a)
             sub = f'<span class="sub">{esc(d_sub)}</span>' if d_sub else ""
             d_main, d_aside = list_label(a)
@@ -1176,6 +1210,12 @@ def write_archive(out: Path, kind: str, arts: list[dict],
                 '</span>'
                 '<span class="se-arrow" aria-hidden="true">查看排名 →</span>'
                 '</a>')
+        if rows:
+            list_html = '<ul class="entry-list">' + "".join(rows) + "</ul>"
+        elif latest_card:
+            list_html = ""
+        else:
+            list_html = '<ul class="entry-list"><li class="empty">暂无稿件。</li></ul>'
         body = f"""<main class="archive wrap" id="main" style="--col-color:{c['color']}">
   <div class="archive-head">
     <p class="archive-kicker">COLUMN / {kind.upper()}</p>
@@ -1185,7 +1225,9 @@ def write_archive(out: Path, kind: str, arts: list[dict],
   </div>
   {stand_entry}
   {lead}
-  <ul class="entry-list">{''.join(rows) if rows else '<li class="empty">暂无稿件。</li>'}</ul>
+  {latest_card}
+  {hist_head}
+  {list_html}
   {pager_html(page_no, total)}
 </main>"""
         name = "index.html" if page_no == 1 else f"p{page_no}.html"

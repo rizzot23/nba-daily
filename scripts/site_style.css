@@ -1375,3 +1375,111 @@ img { max-width: 100%; }
   .stand-note { font-size: 11.5px; }
   .se-arrow { font-size: 12.5px; }
 }
+/* ---------- 战报栏目页：最新一期大卡片 + 往期列表（12-16） ----------
+   上面两张浅卡片（排名入口、明日重点）都是左侧栏目色细线，这张放大做主角：
+   暖橙渐变底、实心「最新战报」徽章、大号比分标题 + 实心阅读按钮。 */
+.latest-report {
+  display: block;
+  margin-top: 16px;
+  padding: 20px 24px 20px;
+  background: linear-gradient(135deg, #fff2e3 0%, #fff9f3 58%, #ffffff 100%);
+  border: 1px solid #f0d3b8;
+  border-radius: 3px;
+  transition: border-color .2s var(--ease), box-shadow .2s var(--ease), transform .2s var(--ease);
+}
+.latest-report:hover {
+  border-color: #ddab80;
+  box-shadow: 0 8px 20px -14px rgba(194, 65, 12, .5);
+  transform: translateY(-1px);
+}
+.lr-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-bottom: 10px;
+}
+.lr-badge {
+  display: inline-block;
+  padding: 2px 8px 1px;
+  background: var(--report);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .09em;
+  line-height: 1.65;
+  border-radius: 2px;
+}
+.lr-meta {
+  font-family: var(--serif-num);
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  letter-spacing: .02em;
+}
+.lr-title {
+  display: block;
+  font-size: clamp(24px, 3.4vw, 31px);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -.02em;
+  color: var(--ink);
+}
+.lr-desc {
+  display: block;
+  max-width: 760px;
+  margin-top: 7px;
+  font-size: 14.5px;
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+.lr-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 8px 15px 7px;
+  background: var(--report);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  line-height: 1.5;
+  border-radius: 2px;
+  transition: background .2s var(--ease);
+}
+.latest-report:hover .lr-cta { background: #a6370a; }
+.lr-cta span { transition: transform .2s var(--ease); }
+.latest-report:hover .lr-cta span { transform: translateX(3px); }
+
+/* 「往期战报」小标题：把历史列表跟上面的大卡片隔开 */
+.hist-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 26px 0 4px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.hist-head h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  color: var(--ink);
+}
+.hist-head span { font-size: 12px; color: var(--ink-faint); }
+
+@media (max-width: 760px) {
+  .latest-report { margin-top: 14px; padding: 16px 16px 15px; }
+  .lr-head { margin-bottom: 8px; }
+  .lr-title { font-size: 22px; }
+  .lr-desc { font-size: 13.5px; margin-top: 6px; }
+  .lr-cta { margin-top: 12px; padding: 8px 14px 7px; font-size: 13px; }
+  .hist-head { margin-top: 20px; }
+}
+@media (max-width: 430px) {
+  .lr-title { font-size: 20.5px; }
+  .lr-meta { font-size: 12px; }
+  .lr-badge { font-size: 11px; }
+}
