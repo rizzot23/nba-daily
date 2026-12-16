@@ -4,7 +4,7 @@
   <link>https://20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Wed, 16 Dec 2026 14:42:19 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 16 Dec 2026 22:11:10 GMT</lastBuildDate>
   <atom:link href="https://20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>利拉德右小腿再现血栓，复出悬而未决</title>
@@ -19,6 +19,13 @@
       <guid isPermaLink="true">https://20120122.xyz/report/2026-12-15.html</guid>
       <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
       <description>今天 2 场，更胶着的是马刺 117-113 骑士：交替领先 20 次，打平 15 次，直到终场分差都没超过 5 分。</description>
+    </item>
+    <item>
+      <title>skid：不是打滑，是连败</title>
+      <link>https://20120122.xyz/english/023.html</link>
+      <guid isPermaLink="true">https://20120122.xyz/english/023.html</guid>
+      <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
+      <description>skid 在篮球里指连败，尤其是一段怎么都止不住的连续输球。</description>
     </item>
     <item>
       <title>新秀夜，他让库里成了背景板</title>
@@ -138,12 +145,5 @@
       <guid isPermaLink="true">https://20120122.xyz/english/017.html</guid>
       <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate>
       <description>squeak past 不是球鞋吱吱响，是说赢得很惊险，像从门缝里挤过去。</description>
-    </item>
-    <item>
-      <title>他承认改了比赛，为了还赌债</title>
-      <link>https://20120122.xyz/digest/008.html</link>
-      <guid isPermaLink="true">https://20120122.xyz/digest/008.html</guid>
-      <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate>
-      <description>前 NBA 球员 Malik Beasley 在联邦法院认罪，承认操纵自己比赛数据帮赌客赢钱。</description>
     </item>
 </channel></rss>

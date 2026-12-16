@@ -1,0 +1,107 @@
+{
+  "no": 23,
+  "date": "2026-12-15",
+  "date_label": "2026 年 12 月 15 日比赛日",
+  "word": "skid",
+  "title": "skid：不是打滑，是连败",
+  "summary": "skid 在篮球里指连败，尤其是一段怎么都止不住的连续输球。",
+  "context_lead": "马刺在克利夫兰最后三分钟翻盘，以 117-113 赢下骑士，文班亚马第四节独得 19 分、全场 39 分，马刺五连胜、战绩 22-5。骑士最近九场输了八场，主场五连败，这是他们在 Rocket Arena 自 2020-21 赛季末七连败以来最长的主场连败。另一场约基奇拿到 30 分后在第四节被驱逐，掘金 120-111 送给开拓者四连败。",
+  "context_bullets": [
+    "马刺 117-113 骑士：文班亚马 39 分（第四节 19 分）12 篮板，卡斯尔 23 分 14 助攻（赛季新高），马刺五连胜，战绩 22-5。",
+    "骑士最近九场输了八场，主场五连败；这是他们在 Rocket Arena 自 2020-21 赛季末七连败以来最长的主场连败。",
+    "掘金 120-111 开拓者：约基奇 30 分后在第四节与莫兰特冲突被驱逐，穆雷 20 分，开拓者四连败；阿夫迪亚 25 分。"
+  ],
+  "context_close": "骑士这种“越输越停不下来”的连败，英文里用一个很形象的词——skid。",
+  "quote": "It is Cleveland's longest skid at Rocket Arena since it dropped seven straight near the end of the 2020-21 campaign.",
+  "quote_source": "AP，Cavaliers vs Spurs 赛后稿（2026-12-15）",
+  "other_quotes": [
+    {
+      "en": "handed the Trail Blazers their fourth straight loss",
+      "cn": "给开拓者送上四连败；straight 在这里是“连续”。"
+    },
+    {
+      "en": "have lost eight of their last nine, and five straight at home",
+      "cn": "最近九场输了八场，主场五连败。"
+    },
+    {
+      "en": "the comeback attempt stalled",
+      "cn": "反扑势头停了下来；stall 是熄火、停滞。"
+    }
+  ],
+  "meaning": "**skid** 在体育报道里指“连败、一段连续输球的颓势”，常见搭配：losing skid、four-game skid、on a skid、end/stop a skid。",
+  "contrast_intro": "别把 skid 和 streak 混着用。",
+  "contrast": [
+    {
+      "usage": "losing skid / four-game skid",
+      "cn": "连败（连续输球的场次）",
+      "example": "The Trail Blazers are in a four-game skid after losing to Denver. 输给掘金后，开拓者正处在四连败中。"
+    },
+    {
+      "usage": "winning streak",
+      "cn": "连胜（连续赢球）",
+      "example": "The Spurs are on a five-game winning streak. 马刺正处在五连胜中。"
+    },
+    {
+      "usage": "end a skid",
+      "cn": "终结连败",
+      "example": "The Cavaliers need a win to end their home skid. 骑士需要一场胜利来终结主场连败。"
+    }
+  ],
+  "extra": [
+    "skid 本义是“打滑、车轮打滑”，引申为“失控下滑”，所以体育里常用来形容一段停不下来的连败。",
+    "“某队在某场馆的最长连败”可以说 the longest skid at + 场馆，素材里就是 Cleveland's longest skid at Rocket Arena。"
+  ],
+  "why_title": "为什么标题不用 losing streak？",
+  "why": [
+    "losing streak 更直白，但 skid 带“刹不住车”的画面感，更像现场报道会用的词。",
+    "slide 也能指下滑，但更泛，未必是连续输球。",
+    "slump 多指状态低迷，不一定强调连败场次。"
+  ],
+  "examples": [
+    {
+      "tag": "赛场",
+      "en": "Cleveland is on its longest skid at Rocket Arena since the 2020-21 season.",
+      "cn": "骑士正处在自 2020-21 赛季以来在 Rocket Arena 最长的主场连败中。"
+    },
+    {
+      "tag": "日常",
+      "en": "After losing its biggest client, the company went into a skid.",
+      "cn": "失去最大客户后，公司陷入了一段下滑期。"
+    },
+    {
+      "tag": "易混",
+      "en": "Don't confuse a skid with a slump: one is about losing games in a row, the other about poor form.",
+      "cn": "别把 skid 和 slump 混了：一个强调连续输球，一个强调状态差。"
+    }
+  ],
+  "takeaway": "**skid = 连败，常带“停不下来”的味道；losing skid、four-game skid 都是它。**",
+  "closing": "明天见。",
+  "source_note": "原句引自 2026-12-15 ESPN / AP 赛后报道，仅作语言讲解引用，出处已标明；中文讲解、译文与例句均为原创。",
+  "disclaimer": "本文内容基于公开赛事资料独立撰写，与 NBA 及任何转播平台无关联。",
+  "generated_at": "2026-12-17T06:11:10+08:00",
+  "_words_history": [
+    "每日英语-001 hold off（2026-11-07）",
+    "每日英语-002 snap（2026-11-11）",
+    "每日英语-003 shy of（2026-11-13）",
+    "每日英语-004 seal（2026-11-18）",
+    "每日英语-005 squander（2026-11-22）",
+    "每日英语-006 clinch（2026-11-24）",
+    "每日英语-007 for good（2026-12-01）",
+    "每日英语-008 coast to（2026-12-02）",
+    "每日英语-009 tune up（2026-12-03）",
+    "每日英语-010 spoil（2026-12-04）",
+    "每日英语-011 run into（2026-12-05）",
+    "每日英语-012 down the stretch（2026-12-06）",
+    "每日英语-013 alley-oop（2026-12-07）",
+    "每日英语-014 pick-and-roll（2026-12-08）",
+    "每日英语-015 claw back（2026-12-07）",
+    "每日英语-016 let on（2026-12-08）",
+    "每日英语-017 squeak past（2026-12-10）",
+    "每日英语-018 dagger（2026-12-12）",
+    "每日英语-019 settle for（2026-12-11）",
+    "每日英语-020 go-ahead（2026-12-12）",
+    "每日英语-021 turnover（2026-12-13）",
+    "每日英语-022 at the buzzer（2026-12-14）",
+    "023 skid（2026-12-15）"
+  ]
+}
