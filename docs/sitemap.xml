@@ -73,5 +73,6 @@
   <url><loc>https://20120122.xyz/report/2026-12-14.html</loc><lastmod>2026-12-14</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://20120122.xyz/report/2026-12-15.html</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://20120122.xyz/report/index.html</loc><lastmod>2026-12-16</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://20120122.xyz/report/standings.html</loc><lastmod>2026-12-16</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
   <url><loc>https://20120122.xyz/subscribe.html</loc><lastmod>2026-12-16</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
 </urlset>

@@ -153,7 +153,10 @@ def site_files() -> list[pathlib.Path]:
                 ".github/workflows/daily-watchdog.yml",
                 # 12-15 加的访问日报：拉 GoatCounter 导出、发 163 邮件
                 "scripts/visit_report.py",
-                ".github/workflows/visit-report.yml"):
+                ".github/workflows/visit-report.yml",
+                # 12-16 加的东西部排名：site_build 每次重建都会调它拉 ESPN，
+                # 漏推云端就 ImportError，页面直接没了；缓存也带上当兜底
+                "scripts/standings.py", "samples/standings.json"):
         p = ROOT / rel
         if p.exists():
             out.append(p)

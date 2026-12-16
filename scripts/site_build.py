@@ -1137,7 +1137,8 @@ def tomorrow_block(info: dict | None) -> str:
 </section>"""
 
 
-def write_archive(out: Path, kind: str, arts: list[dict]) -> None:
+def write_archive(out: Path, kind: str, arts: list[dict],
+                  standings_ready: bool = False) -> None:
     c = COL[kind]
     extra = {
         "report": f"按比赛日倒序，每期单独存档，只留最近 {REPORT_KEEP} 期。",
@@ -1162,6 +1163,19 @@ def write_archive(out: Path, kind: str, arts: list[dict]) -> None:
                 f'<span class="ttl">{list_title(a)}{sub}</span>'
                 f'<span class="arrow" aria-hidden="true">→</span></a></li>')
         lead = tomorrow_block(next_info) if (kind == "report" and page_no == 1) else ""
+        # 战报栏目页第一页：列表上方给「东西部排名」留一个入口卡（12-16 用户定：
+        # 入口就放战报里边，不改主导航）。
+        stand_entry = ""
+        if kind == "report" and page_no == 1 and standings_ready:
+            stand_entry = (
+                '<a class="stand-entry" href="standings.html">'
+                '<span class="se-copy">'
+                '<span class="se-kicker">NBA 东西部排名</span>'
+                '<span class="se-title">前六直通，谁在附加赛区？</span>'
+                '<span class="se-desc">东西部最新战绩一览：前 6 名直通季后赛，第 7–10 名打附加赛。</span>'
+                '</span>'
+                '<span class="se-arrow" aria-hidden="true">查看排名 →</span>'
+                '</a>')
         body = f"""<main class="archive wrap" id="main" style="--col-color:{c['color']}">
   <div class="archive-head">
     <p class="archive-kicker">COLUMN / {kind.upper()}</p>
@@ -1169,6 +1183,7 @@ def write_archive(out: Path, kind: str, arts: list[dict]) -> None:
     <p>{esc(c['desc'])} {esc(extra)}</p>
     {'<a class="archive-link" href="words.html">全部词条索引 →</a>' if kind == 'english' else ''}
   </div>
+  {stand_entry}
   {lead}
   <ul class="entry-list">{''.join(rows) if rows else '<li class="empty">暂无稿件。</li>'}</ul>
   {pager_html(page_no, total)}
@@ -1183,6 +1198,72 @@ def write_archive(out: Path, kind: str, arts: list[dict]) -> None:
         m = re.match(r"p(\d+)$", old.stem)
         if m and int(m.group(1)) > total:
             old.unlink()
+
+
+def standings_table(conf: dict) -> str:
+    """单个分区（东/西）的排名表。前 6 直通；第 7、11 名前面插一条分区隔断行。"""
+    rows = []
+    for i, t in enumerate(conf.get("teams") or [], 1):
+        if i == 7:
+            rows.append('<tr class="st-zone playin"><td colspan="6">'
+                        '附加赛区 · 第 7–10 名</td></tr>')
+        elif i == 11:
+            rows.append('<tr class="st-zone out"><td colspan="6">'
+                        '无缘季后赛 · 第 11–15 名</td></tr>')
+        zone = "po" if i <= 6 else ("playin" if i <= 10 else "out")
+        try:
+            pct = f"{float(t.get('pct') or 0) * 100:.1f}%"
+        except (TypeError, ValueError):
+            pct = "—"
+        rows.append(
+            f'<tr class="zone-{zone}">'
+            f'<td class="st-rk">{i}</td>'
+            f'<td class="st-tm"><span class="tm-name">{esc(t.get("name"))}</span>'
+            f'<span class="tm-abbr">{esc(t.get("abbr"))}</span></td>'
+            f'<td class="st-rec">{int(t.get("wins") or 0)}-{int(t.get("losses") or 0)}</td>'
+            f'<td class="st-pct">{esc(pct)}</td>'
+            f'<td class="st-gb">{esc(t.get("gb") or "—")}</td>'
+            f'<td class="st-l10">{esc(t.get("l10") or "—")}</td>'
+            f'</tr>')
+    return (
+        '<section class="stand-card">'
+        f'<h2 class="stand-conf">{esc(conf.get("name"))}'
+        f'<span>{esc(conf.get("en"))}</span></h2>'
+        '<table class="stand-table">'
+        '<thead><tr><th class="st-rk">#</th><th class="st-tm">球队</th>'
+        '<th class="st-rec">战绩</th><th class="st-pct">胜率</th>'
+        '<th class="st-gb">胜差</th><th class="st-l10">近10场</th></tr></thead>'
+        f'<tbody>{"".join(rows)}</tbody></table></section>')
+
+
+def write_standings(out: Path, d: dict) -> None:
+    """东西部排名独立页：/report/standings.html（入口放在战报栏目页）。"""
+    season = str(d.get("season") or "")
+    fetched = str(d.get("fetched_at") or "")
+    source = str(d.get("source") or "ESPN")
+    cards = "".join(standings_table(c) for c in (d.get("conferences") or []))
+    content = f"""<main class="archive wrap standings-page" id="main" style="--col-color:{COL['report']['color']}">
+  <div class="breadcrumb"><a href="../index.html">首页</a> / <a href="./">战报</a> / 东西部排名</div>
+  <div class="archive-head">
+    <p class="archive-kicker">STANDINGS / {esc(season)}</p>
+    <h1>东西部排名</h1>
+    <p>{esc(season)} 赛季常规赛排名。前 6 名直通季后赛，第 7–10 名进入附加赛区，第 11–15 名无缘季后赛；每天随战报更新。</p>
+  </div>
+  <div class="stand-legend" aria-label="分区图例">
+    <span class="lg lg-po"><i></i>1–6 直通季后赛</span>
+    <span class="lg lg-playin"><i></i>7–10 附加赛区</span>
+    <span class="lg lg-out"><i></i>11–15 无缘季后赛</span>
+  </div>
+  <div class="stand-grid">{cards}</div>
+  <p class="stand-note"><b>附加赛怎么打：</b>第 7 对第 8，胜者拿第 7 种子；第 9 对第 10，胜者再和第 7、8 名之间的负者争第 8 种子。<br>数据截至 {esc(fetched)}（北京时间）· 来源 {esc(source)}，最终以 NBA 官方为准。</p>
+  <p class="stand-back"><a class="archive-link" href="./">← 回到战报列表</a></p>
+</main>"""
+    desc = (f"NBA {season} 赛季东西部常规赛排名：前六直通季后赛，"
+            f"第 7–10 名进入附加赛区。每天随战报更新。")
+    (out / "report" / "standings.html").write_text(
+        page(f"东西部排名 · {season} 赛季", "report", content, "../", desc,
+             url="report/standings.html"),
+        encoding="utf-8")
 
 
 def write_article_page(out: Path, arts: list[dict], i: int) -> None:
@@ -1493,6 +1574,9 @@ def write_seo(out: Path, base: str, groups: dict | None = None) -> None:
         elif rel == "english/words.html":
             # 词库是常青页：新增一条就多一个长尾入口，但不需要每天抓
             pri, freq = "0.8", "weekly"
+        elif rel == "report/standings.html":
+            # 排名每天随战报刷新，给 daily；不进主导航，权重略低于栏目首页
+            pri, freq = "0.7", "daily"
         elif re.match(r"^(report|english|digest|ncaa)/index\.html$", rel):
             pri, freq = "0.8", "daily"
         elif "/" not in rel:
@@ -1605,8 +1689,17 @@ def main() -> int:
     global SITE_BASE
     SITE_BASE = base
     write_home(out, groups, base)
+    # 东西部排名：每次重建都试着拉一次 ESPN 最新排名（失败回落 samples/standings.json 缓存）。
+    st_data = None
+    try:
+        import standings as standings_mod
+        st_data = standings_mod.load()
+    except Exception as e:
+        print(f"  ! 东西部排名不可用：{type(e).__name__}: {e}")
+    if st_data:
+        write_standings(out, st_data)
     for kind in ORDER:
-        write_archive(out, kind, groups[kind])
+        write_archive(out, kind, groups[kind], standings_ready=bool(st_data))
         for i, a in enumerate(groups[kind]):
             if a.get("existing"):
                 # 历史战报页：正文没读进内存，绝不重写；
@@ -1649,8 +1742,8 @@ def main() -> int:
         print(f"  · 换行统一 LF：{fixed} 个文件")
 
     # 首页「最近更新」的第 2..N 页也各算一个页面（recent-p2.html…）
-    total = (sum(len(v) for v in groups.values()) + 6
-             + len(list(out.glob("recent-p*.html"))))   # 6 = 首页+归档+词库+订阅
+    total = (sum(len(v) for v in groups.values()) + 7
+             + len(list(out.glob("recent-p*.html"))))   # 7 = 首页+归档+词库+订阅+排名
     print(f"  · 共 {total} 个页面 → {out}")
     print(f"  · 本地预览：{out / 'index.html'}")
     if args.publish:
