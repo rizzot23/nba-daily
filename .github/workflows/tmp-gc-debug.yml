@@ -4,7 +4,7 @@ on:
 jobs:
   dbg:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 8
     steps:
       - name: call
         env:
@@ -13,34 +13,22 @@ jobs:
         run: |
           S=$(printf '%s' "$S" | sed -E 's#^https?://##; s#/.*$##; s#\.goatcounter\.com$##')
           A="https://$S.goatcounter.com"
-          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
-          echo "=== api-count"
-          curl -sS -w "\nhttp=%{http_code}\n" -X POST -H "Authorization: Bearer $T" -H "Content-Type: application/json" -d "{\"no_sessions\":true,\"hits\":[{\"path\":\"/api-probe-1\",\"title\":\"api probe\",\"user_agent\":\"$UA\",\"ip\":\"8.8.8.8\"}]}" "$A/api/v0/count"
-          sleep 25
-          echo "=== total-after-api"
-          curl -sS -H "Authorization: Bearer $T" "$A/api/v0/stats/total?start=2026-12-17&end=2026-12-17" | jq -c '{total,total_events,total_utc}'
-          echo "=== hits-after-api"
-          curl -sS -H "Authorization: Bearer $T" "$A/api/v0/stats/hits?start=2026-12-17&end=2026-12-18&limit=20" | jq -c '{total,hits:[.hits[]?|{path:.path,title:.title,count:.count}]}'
-          echo "=== img-count"
-          curl -sS -o /dev/null -w "http=%{http_code}\n" -A "$UA" -H "Accept: text/html,application/xhtml+xml,*/*;q=0.8" -H "Accept-Language: zh-CN,zh;q=0.9" -H "Sec-Fetch-Site: cross-site" -H "Sec-Fetch-Mode: no-cors" -e "https://20120122.xyz/" "$A/count?p=%2Fimg-probe-1&r=&t=img+probe&s=1280&b=0&q=&rnd=zzz1"
-          sleep 25
-          echo "=== total-after-img"
-          curl -sS -H "Authorization: Bearer $T" "$A/api/v0/stats/total?start=2026-12-17&end=2026-12-17" | jq -c '{total,total_events,total_utc}'
-          echo "=== hits-after-img"
-          curl -sS -H "Authorization: Bearer $T" "$A/api/v0/stats/hits?start=2026-12-17&end=2026-12-18&limit=20" | jq -c '{total,hits:[.hits[]?|{path:.path,title:.title,count:.count}]}'
-          echo "=== paths"
-          curl -sS -H "Authorization: Bearer $T" "$A/api/v0/paths" | jq -c '[.paths[]?|{path,title}]'
-          echo "=== export"
-          R=$(curl -sS -X POST -H "Authorization: Bearer $T" -H "Content-Type: application/json" -d '{}' "$A/api/v0/export")
+          echo "=== total-range"
+          curl -sS -H "Authorization: Bearer $T" "$A/api/v0/stats/total?start=2026-12-15&end=2026-12-18" | jq -c '{total,total_events,total_utc,stats:[.stats[]|{day,daily}]}'
+          echo "=== export-create"
+          R=$(curl -sS -w "\nHTTP:%{http_code}\n" -X POST -H "Authorization: Bearer $T" -H "Content-Type: application/json" -d '{"format":"csv"}' "$A/api/v0/export")
           echo "$R"
-          ID=$(printf '%s' "$R" | jq -r '.id')
-          for i in $(seq 1 25); do
+          ID=$(printf '%s' "$R" | head -n1 | jq -r '.id')
+          echo "export id=$ID"
+          for i in $(seq 1 40); do
             J=$(curl -sS -H "Authorization: Bearer $T" "$A/api/v0/export/$ID")
             FIN=$(printf '%s' "$J" | jq -r '.finished_at')
             if [ "$FIN" != "null" ] && [ -n "$FIN" ]; then echo "=== export-info"; echo "$J" | jq -c '.'; break; fi
             sleep 2
           done
-          curl -sS -H "Authorization: Bearer $T" "$A/api/v0/export/$ID/download" -o /tmp/gc.csv
-          echo "=== export-size"; ls -la /tmp/gc.csv; file /tmp/gc.csv
-          echo "=== export-head"; (zcat /tmp/gc.csv 2>/dev/null || cat /tmp/gc.csv) | head -n 12
-          echo "=== export-lines"; (zcat /tmp/gc.csv 2>/dev/null || cat /tmp/gc.csv) | wc -l
+          curl -sS -H "Authorization: Bearer $T" "$A/api/v0/export/$ID/download" -o /tmp/gc.bin
+          echo "=== export-size"; ls -la /tmp/gc.bin; file /tmp/gc.bin
+          (zcat /tmp/gc.bin 2>/dev/null || cat /tmp/gc.bin) > /tmp/gc.csv
+          echo "=== export-lines"; wc -l /tmp/gc.csv
+          echo "=== export-head"; head -n 8 /tmp/gc.csv
+          echo "=== export-tail"; tail -n 3 /tmp/gc.csv
