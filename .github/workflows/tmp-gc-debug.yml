@@ -1,0 +1,21 @@
+name: tmp-gc-debug
+on:
+  workflow_dispatch:
+jobs:
+  dbg:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: call
+        env:
+          S: ${{ secrets.GOATCOUNTER_SITE }}
+          T: ${{ secrets.GOATCOUNTER_TOKEN }}
+        run: |
+          S=$(printf '%s' "$S" | sed -E 's#^https?://##; s#/.*$##; s#\.goatcounter\.com$##')
+          echo "site=$S"
+          A="https://$S.goatcounter.com"
+          echo "--- me"; curl -sS -H "Authorization: Bearer $T" "$A/api/v0/me" | head -c 900; echo
+          echo "--- total"; curl -sS -H "Authorization: Bearer $T" "$A/api/v0/stats/total?start=2026-12-01&end=2026-12-18" | head -c 600; echo
+          echo "--- hits"; curl -sS -H "Authorization: Bearer $T" "$A/api/v0/stats/hits?start=2026-12-01&end=2026-12-18" | head -c 1200; echo
+          echo "--- paths"; curl -sS -H "Authorization: Bearer $T" "$A/api/v0/paths" | head -c 600; echo
+          echo "--- site"; curl -sS -H "Authorization: Bearer $T" "$A/api/v0/sites/1" | head -c 800; echo
