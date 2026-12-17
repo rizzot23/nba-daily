@@ -4,7 +4,7 @@ on:
 jobs:
   dbg:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 6
     steps:
       - name: call
         env:
@@ -13,11 +13,17 @@ jobs:
         run: |
           S=$(printf '%s' "$S" | sed -E 's#^https?://##; s#/.*$##; s#\.goatcounter\.com$##')
           A="https://$S.goatcounter.com"
-          echo "=== me"; curl -sS -H "Authorization: Bearer $T" "$A/api/v0/me" | jq -c 'del(.user.settings.widgets)'; echo
-          echo "=== sites"; curl -sS -H "Authorization: Bearer $T" "$A/api/v0/sites" | jq -c '.'; echo
-          echo "=== site"; curl -sS -H "Authorization: Bearer $T" "$A/api/v0/sites/159163" | jq -c '.'; echo
-          echo "=== hit"; curl -sS -o /dev/null -w "http=%{http_code}\n" -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36" -e "https://20120122.xyz/" "$A/count?p=%2Fgc-wf-test&r=&t=gc-wf-test&s=1280&b=0&q=&rnd=wf123"; echo
-          sleep 15
-          echo "=== total"; curl -sS -H "Authorization: Bearer $T" "$A/api/v0/stats/total?start=2026-12-17&end=2026-12-17" | jq -c '{total,total_events,total_utc,stats}'; echo
-          echo "=== hits"; curl -sS -H "Authorization: Bearer $T" "$A/api/v0/stats/hits?start=2026-12-17&end=2026-12-17" | jq -c '.'; echo
-          echo "=== paths"; curl -sS -H "Authorization: Bearer $T" "$A/api/v0/paths" | jq -c '.'; echo
+          echo "=== total"; curl -sS -H "Authorization: Bearer $T" "$A/api/v0/stats/total?start=2026-12-17&end=2026-12-17" | jq -c '.'; echo
+          echo "=== export-create"
+          R=$(curl -sS -X POST -H "Authorization: Bearer $T" -H "Content-Type: application/json" -d '{}' "$A/api/v0/export")
+          echo "$R"
+          ID=$(printf '%s' "$R" | jq -r '.id')
+          for i in $(seq 1 30); do
+            J=$(curl -sS -H "Authorization: Bearer $T" "$A/api/v0/export/$ID")
+            FIN=$(printf '%s' "$J" | jq -r '.finished_at')
+            if [ "$FIN" != "null" ] && [ -n "$FIN" ]; then echo "=== export-info"; echo "$J" | jq -c '.'; break; fi
+            sleep 2
+          done
+          curl -sS -H "Authorization: Bearer $T" "$A/api/v0/export/$ID/download" -o /tmp/gc.csv
+          echo "=== export-size"; ls -la /tmp/gc.csv; file /tmp/gc.csv
+          echo "=== export-head"; (zcat /tmp/gc.csv 2>/dev/null || cat /tmp/gc.csv) | head -n 8
