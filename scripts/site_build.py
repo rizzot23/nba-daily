@@ -49,9 +49,18 @@ SITE_BASE = "https://20120122.xyz"
 # 全站统一从 <head> 注入；历史战报页等不重写的页面由 build 末尾的 inject_analytics 补上，
 # 判断标记是 data-goatcounter，重复重建不会叠加。
 GOATCOUNTER_CODE = "20120122"
-ANALYTICS_SNIPPET = (
-    f'<script data-goatcounter="https://{GOATCOUNTER_CODE}.goatcounter.com/count" '
-    f'async src="https://gc.zgo.at/count.js"></script>')
+# 12-17 排查：gc.zgo.at 在国内 DNS 被污染（解析到 Facebook 段 IP，直连超时），
+# 官方 count.js 加载不了 → 全站 0 访问。改为把脚本放进本站 assets/count.js
+# 同源加载；计数仍 POST 到 20120122.goatcounter.com/count（该域名国内可直连）。
+try:
+    COUNT_VER = hashlib.sha1((SCRIPTS / "count.js").read_bytes()).hexdigest()[:8]
+except Exception:
+    COUNT_VER = "1"
+
+
+def analytics_snippet(prefix: str = "") -> str:
+    return (f'<script data-goatcounter="https://{GOATCOUNTER_CODE}.goatcounter.com/count" '
+            f'async src="{prefix}assets/count.js?v={COUNT_VER}"></script>')
 
 COL = {
     "report":  {"name": "战报", "short": "战报", "full": "NBA 数据战报", "color": "#c2410c",
@@ -376,7 +385,7 @@ def page(title: str, active: str, content: str, prefix: str = "",
 <link rel="alternate icon" href="{prefix}favicon.ico">
 <link rel="apple-touch-icon" href="{prefix}assets/apple-touch-icon.png">
 <link rel="stylesheet" href="{prefix}assets/style.css?v={CSS_VER}">
-{ANALYTICS_SNIPPET}
+{analytics_snippet(prefix)}
 {ld_html}
 </head>
 <body>
@@ -1693,7 +1702,9 @@ def main() -> int:
                      (SCRIPTS / "site_style.css", assets / "style.css"),
                      # 正文朗读脚本：只被英语/文摘最新两期引用，但文件要一直在，
                      # 否则云端重建后老页面 404（12-05 加）
-                     (SCRIPTS / "read.js", assets / "read.js")]:
+                     (SCRIPTS / "read.js", assets / "read.js"),
+                     # GoatCounter 统计脚本同源自托管（12-17：官方 gc.zgo.at 国内不可达）
+                     (SCRIPTS / "count.js", assets / "count.js")]:
         if src.exists():
             shutil.copy2(src, dst)
         else:
@@ -1794,17 +1805,28 @@ def main() -> int:
 
 
 def inject_analytics(out: pathlib.Path) -> int:
-    """给输出目录里所有 HTML 补 GoatCounter 埋点（幂等，已有就跳过）。"""
+    """给输出目录里所有 HTML 统一 GoatCounter 埋点（版本变更时替换旧片段）。
+
+    路径按页面深度给相对前缀：根目录 assets/count.js，下一级 ../assets/count.js。
+    旧的 https://gc.zgo.at/count.js 片段也在这一步整条换成同源版本。
+    """
     n = 0
     for p in out.rglob("*.html"):
         if not p.is_file():
             continue
         s = p.read_text(encoding="utf-8")
-        if "data-goatcounter" in s or "</head>" not in s:
+        if "</head>" not in s:
             continue
-        s = s.replace("</head>", ANALYTICS_SNIPPET + "\n</head>", 1)
-        p.write_text(s, encoding="utf-8", newline="\n")
-        n += 1
+        depth = len(p.relative_to(out).parts) - 1
+        snippet = analytics_snippet("../" * depth)
+        old_s = s
+        s = re.sub(r'<script\b[^>]*data-goatcounter=[^>]*></script>',
+                   lambda _m: snippet, s, count=1)
+        if "data-goatcounter" not in s:
+            s = s.replace("</head>", snippet + "\n</head>", 1)
+        if s != old_s:
+            p.write_text(s, encoding="utf-8", newline="\n")
+            n += 1
     return n
 
 

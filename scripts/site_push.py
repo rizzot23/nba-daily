@@ -120,6 +120,8 @@ def site_files() -> list[pathlib.Path]:
                 # 正文朗读脚本：云端重建页面时要把它复制进 docs/assets/，
                 # 少推一次线上就 404（12-05 加）
                 "scripts/read.js",
+                # GoatCounter 统计脚本同源自托管（12-17：gc.zgo.at 国内不可达）
+                "scripts/count.js",
                 "scripts/ncaa_cn.py", "scripts/ncaa_auto.py",
                 "scripts/cn_ncaa_players.json", "scripts/toutiao_export.py",
                 # 战报生成器：云端每天跑的就是它，改动必须同步上去（图表保留策略就在里面）
