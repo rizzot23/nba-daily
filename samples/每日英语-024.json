@@ -1,0 +1,111 @@
+{
+  "no": 24,
+  "date": "2026-12-16",
+  "date_label": "2026 年 12 月 16 日比赛日",
+  "word": "humble",
+  "title": "humble 不是谦虚，是打服",
+  "summary": "humble 作动词时不是「谦虚」，而是把对手打得没脾气、颜面尽失。",
+  "context_lead": "魔术周一刚大胜东部第一的 76 人，隔一天就被骑士在自家主场按着打。骑士这边是背靠背客场：前一晚在圣安东尼奥惜败，抵达奥兰多酒店时距离开球只剩 15 小时。结果疲惫的骑士赢了 18 分，魔术反而像整晚没睡的那支球队。",
+  "context_bullets": [
+    "骑士 130-112 击败魔术，止住四连败；哈登 26 分、莫布利 24 分、米切尔 18 分。",
+    "魔术三节打完命中率只有 37.1%，贝恩拿到全队最高的 22 分。",
+    "骑士禁区得分 50-38 压过魔术，用魔术最擅长的方式赢了他们。",
+    "哈登打成一记 3+1 掀起 18-2 攻势，半场哨响前又命中三分，把分差拉到 20。",
+    "莫布利此前因脚趾伤缺席了 12 月 6 日对魔术的那场，本场拿到 24 分。"
+  ],
+  "context_close": "赛后稿导语里的 humble 不是「谦虚」，而是把魔术打服——这才是本期要讲的用法。",
+  "quote": "James Harden scored 26 points and Evan Mobley had 24 as the Cleveland Cavaliers snapped a four-game losing streak and humbled the Orlando Magic 130-112 on Wednesday night.",
+  "quote_source": "ESPN / AP，Orlando Magic vs Cleveland Cavaliers 赛后稿（2026-12-16）",
+  "other_quotes": [
+    {
+      "en": "beat the Magic at their own game",
+      "cn": "以其人之道反制其身——骑士用魔术最擅长的禁区强攻反过来赢了他们。"
+    },
+    {
+      "en": "the Magic looked like the team that went to bed at 4 a.m.",
+      "cn": "魔术看起来才像凌晨四点才睡觉的那支球队，反衬刚落地就比赛的骑士。"
+    },
+    {
+      "en": "Every time Orlando threatened to close the gap, the Cavs answered.",
+      "cn": "魔术每次眼看要追近，骑士立刻就有回应。"
+    }
+  ],
+  "meaning": "**humble sb / be humbled by sb** = 把某人打服、让某队颜面尽失；被对手狠狠上一课（多指大比分输球，重点不在分差而在「气焰被打掉」）。",
+  "contrast_intro": "同样说赢球，动词 humble 带的情绪跟这些词不一样，用起来要分清。",
+  "contrast": [
+    {
+      "usage": "humble sb",
+      "cn": "把对手打服，打的是一口气",
+      "example": "The Cavs humbled the Magic in the paint. 骑士在禁区里把魔术打得没脾气。"
+    },
+    {
+      "usage": "blow out / rout sb",
+      "cn": "大胜、血洗，只说分差大",
+      "example": "Boston blew out Washington by 18. 波士顿 18 分大胜华盛顿。"
+    },
+    {
+      "usage": "embarrass sb",
+      "cn": "让某人下不来台，口语味更重、更狠",
+      "example": "They embarrassed us on our home floor. 他们在我们的主场让我们下不来台。"
+    }
+  ],
+  "extra": [
+    "形容词的 humble 是「谦虚的、不起眼的」：stay humble 保持谦逊；a humble 10-point night 指只拿 10 分、寒酸的一晚。",
+    "humble 作动词最常出现在被动里：Orlando got humbled at home. 魔术在主场被上了一课。",
+    "注意别把它和 humility（名词：谦逊）搞混，那是拼写题的高频坑。"
+  ],
+  "why_title": "为什么不用「大胜」或者 beat？",
+  "why": [
+    "blow out、rout 只交代分差，humble 还多一层「把对方气焰打掉」的味道。",
+    "beat 太中性，读不出魔术刚大胜 76 人、转头就在主场被打懵的反差。",
+    "原文标题直接用 humbled，本身就是熟词生义的好样本，值得单独拎出来讲。"
+  ],
+  "examples": [
+    {
+      "tag": "赛场",
+      "en": "The defending champs were humbled at home, falling 118-92.",
+      "cn": "卫冕冠军在主场被打得抬不起头，92-118 输球。"
+    },
+    {
+      "tag": "日常",
+      "en": "I got humbled at the gym today — lost 11-2 to a guy half my size.",
+      "cn": "今天在球馆被狠狠上了一课，输给一个体型只有我一半的人，2-11。"
+    },
+    {
+      "tag": "易混",
+      "en": "He stayed humble after the win, but his team was humbled the next night.",
+      "cn": "赢球后他依旧谦逊，但他的球队隔一晚就被打服了。"
+    }
+  ],
+  "takeaway": "**记住：humble 当动词，是把对手打服、打得没脾气。**",
+  "closing": "明天见。",
+  "source_note": "原句引自 2026-12-16 ESPN / AP 赛后报道，仅作语言讲解引用，出处已标明；中文讲解、译文与例句均为原创。",
+  "disclaimer": "本文内容基于公开赛事资料独立撰写，与 NBA 及任何转播平台无关联。",
+  "generated_at": "2026-12-18T09:19:22+08:00",
+  "_words_history": [
+    "每日英语-001 hold off（2026-11-07）",
+    "每日英语-002 snap（2026-11-11）",
+    "每日英语-003 shy of（2026-11-13）",
+    "每日英语-004 seal（2026-11-18）",
+    "每日英语-005 squander（2026-11-22）",
+    "每日英语-006 clinch（2026-11-24）",
+    "每日英语-007 for good（2026-12-01）",
+    "每日英语-008 coast to（2026-12-02）",
+    "每日英语-009 tune up（2026-12-03）",
+    "每日英语-010 spoil（2026-12-04）",
+    "每日英语-011 run into（2026-12-05）",
+    "每日英语-012 down the stretch（2026-12-06）",
+    "每日英语-013 alley-oop（2026-12-07）",
+    "每日英语-014 pick-and-roll（2026-12-08）",
+    "每日英语-015 claw back（2026-12-07）",
+    "每日英语-016 let on（2026-12-08）",
+    "每日英语-017 squeak past（2026-12-10）",
+    "每日英语-018 dagger（2026-12-12）",
+    "每日英语-019 settle for（2026-12-11）",
+    "每日英语-020 go-ahead（2026-12-12）",
+    "每日英语-021 turnover（2026-12-13）",
+    "每日英语-022 at the buzzer（2026-12-14）",
+    "每日英语-023 skid（2026-12-15）",
+    "024 humble（2026-12-16）"
+  ]
+}
