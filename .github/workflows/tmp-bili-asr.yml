@@ -28,7 +28,10 @@ jobs:
               echo "fail $HOST"
             fi
           done < tmp-bili-urls.txt
-          ffmpeg -hide_banner -loglevel error -y -i out/audio.m4a -ar 16000 -ac 1 -f s16le out/audio.pcm
+          python3 -m pip install -q imageio-ffmpeg
+          FF=$(python3 -c "import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())")
+          echo "ffmpeg: $FF"
+          "$FF" -hide_banner -loglevel error -y -i out/audio.m4a -ar 16000 -ac 1 -f s16le out/audio.pcm
           ls -la out
       - name: transcribe
         env:
