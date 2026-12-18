@@ -4,8 +4,22 @@
   <link>https://20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Fri, 18 Dec 2026 01:19:22 GMT</lastBuildDate>
+  <lastBuildDate>Fri, 18 Dec 2026 05:20:27 GMT</lastBuildDate>
   <atom:link href="https://20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>扩军选秀新玩法：拿次轮签保住全队</title>
+      <link>https://20120122.xyz/digest/016.html</link>
+      <guid isPermaLink="true">https://20120122.xyz/digest/016.html</guid>
+      <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
+      <description>NBA 提议新扩军选秀方案：球队可用三个次轮签保住全队。</description>
+    </item>
+    <item>
+      <title>独行侠 108-111 76人</title>
+      <link>https://20120122.xyz/report/2026-12-17.html</link>
+      <guid isPermaLink="true">https://20120122.xyz/report/2026-12-17.html</guid>
+      <pubDate>Thu, 17 Dec 2026 00:00:00 GMT</pubDate>
+      <description>今天 3 场，最胶着的是独行侠 108-111 76人：交替领先 7 次，打平 10 次，直到终场分差都没超过 5 分。</description>
+    </item>
     <item>
       <title>东契奇复出首节独得31分</title>
       <link>https://20120122.xyz/digest/015.html</link>
@@ -131,19 +145,5 @@
       <guid isPermaLink="true">https://20120122.xyz/report/2026-12-11.html</guid>
       <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
       <description>今天 1 场，马刺 84-94 凯尔特人：交替领先 5 次，打平 1 次，第 4 节还剩 5:56 才把分差拉开到 5 分以上。</description>
-    </item>
-    <item>
-      <title>settle for：只能收下银牌</title>
-      <link>https://20120122.xyz/english/019.html</link>
-      <guid isPermaLink="true">https://20120122.xyz/english/019.html</guid>
-      <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
-      <description>settle for 不是「输」，是「想要更好的，最后只能接受这个」。</description>
-    </item>
-    <item>
-      <title>赌城扩军，沃尔玛女继承人领跑</title>
-      <link>https://20120122.xyz/digest/009.html</link>
-      <guid isPermaLink="true">https://20120122.xyz/digest/009.html</guid>
-      <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
-      <description>NBA 扩军委员会建议批准沃尔顿·劳里家族 130 亿美元的拉斯维加斯球队竞标。</description>
     </item>
 </channel></rss>
