@@ -10,7 +10,7 @@ permissions:
 jobs:
   asr:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
       - name: download audio
@@ -28,19 +28,23 @@ jobs:
               echo "fail $HOST"
             fi
           done < tmp-bili-urls.txt
-          ls -la out; head -c 8 out/audio.m4a | xxd | head -1
+          ffmpeg -hide_banner -loglevel error -y -i out/audio.m4a -ar 16000 -ac 1 -f s16le out/audio.pcm
+          ls -la out
       - name: transcribe
         env:
           MODEL: ${{ inputs.model }}
         run: |
-          python3 -m pip install -q faster-whisper
+          python3 -m pip install -q faster-whisper numpy
           python3 - <<'PY'
-          import os, json, time
+          import os, json, time, numpy as np
           from faster_whisper import WhisperModel
           t0=time.time()
+          audio = np.fromfile("out/audio.pcm", dtype=np.int16).astype(np.float32)/32768.0
+          print("samples:", len(audio), "dur:", round(len(audio)/16000,1), "s")
           model = WhisperModel(os.environ.get("MODEL","small"), device="cpu", compute_type="int8")
-          segs, info = model.transcribe("out/audio.m4a", beam_size=5, vad_filter=True)
-          print("LANG:", info.language, "prob:", round(info.language_probability,3), "| dur:", round(info.duration,1))
+          print("model loaded", round(time.time()-t0,1), "s")
+          segs, info = model.transcribe(audio, beam_size=5, vad_filter=True)
+          print("LANG:", info.language, "prob:", round(info.language_probability,3))
           lines=[]; segs_out=[]
           for s in segs:
               lines.append(f"[{s.start:6.2f}-{s.end:6.2f}] {s.text.strip()}")
