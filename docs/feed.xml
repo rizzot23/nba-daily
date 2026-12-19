@@ -4,8 +4,15 @@
   <link>https://20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Sat, 19 Dec 2026 05:09:23 GMT</lastBuildDate>
+  <lastBuildDate>Sat, 19 Dec 2026 09:57:28 GMT</lastBuildDate>
   <atom:link href="https://20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>布朗点名先发：缺的是竞争心</title>
+      <link>https://20120122.xyz/digest/017.html</link>
+      <guid isPermaLink="true">https://20120122.xyz/digest/017.html</guid>
+      <pubDate>Sat, 19 Dec 2026 00:00:00 GMT</pubDate>
+      <description>尼克斯负奇才后，主帅布朗罕见公开批评先发五人的竞争心和专注度。</description>
+    </item>
     <item>
       <title>公牛 111-107 马刺</title>
       <link>https://20120122.xyz/report/2026-12-18.html</link>
@@ -138,12 +145,5 @@
       <guid isPermaLink="true">https://20120122.xyz/english/020.html</guid>
       <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
       <description>go-ahead 当形容词用时，专指把比分从落后（或平局）变成领先的那一球。</description>
-    </item>
-    <item>
-      <title>dagger：匕首（杀死比赛的一球）</title>
-      <link>https://20120122.xyz/english/018.html</link>
-      <guid isPermaLink="true">https://20120122.xyz/english/018.html</guid>
-      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
-      <description>不是武器，是那记让对手彻底没脾气的关键球。</description>
     </item>
 </channel></rss>
