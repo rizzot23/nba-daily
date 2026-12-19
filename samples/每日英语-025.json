@@ -1,0 +1,110 @@
+{
+  "no": 25,
+  "date": "2026-12-17",
+  "date_label": "2026 年 12 月 17 日比赛日",
+  "word": "rally",
+  "title": "落后 19 分也能翻：rally",
+  "summary": "rally 作动词，就是落后一大截之后一路打回去、把比分反超。",
+  "context_lead": "今天丹佛主场这场球，老鹰第一节就被打到几乎失去悬念，但后面整场都在追回来。比赛真正的转折就在第三、四节，老鹰把 19 分的落后一分一分追平，最终 122-115 取胜。",
+  "context_bullets": [
+    "老鹰客场 122-115 击败人手不整的掘金，亚历山大-沃克拿下 32 分，新秀弗莱明斯贡献 19 分；掘金首节之后被对手打了一个 79-100。",
+    "掘金 24 小时前刚把戈登、恩纳吉和两个选秀权送去快船，换来的克里斯·邓恩、小德里克·琼斯 和八村塁这场都无法出场。",
+    "约基奇差一点拿到三双（29 分 10 篮板 9 助攻），但 10 次失误追平生涯最高；穆雷虽有 33 分 10 助攻，球队却没有得到足够的支持。老鹰这边仍是麦科勒姆和 Josh Johnson 缺席。"
+  ],
+  "context_close": "描述这种“从落后追回来”的比赛，最常用的一个动词就是 rally。",
+  "quote": "Nickeil Alexander-Walker scored 32 points, rookie Kingston Flemings had 19 points, and the Atlanta Hawks rallied from a 19-point deficit to beat the short-handed Denver Nuggets 122-115 on Thursday night.",
+  "quote_source": "ESPN / AP，Nuggets vs Hawks 赛后稿（2026-12-17）",
+  "other_quotes": [
+    {
+      "en": "outscored 100-79 after the first quarter",
+      "cn": "第一节之后被对手净胜 100-79：outscore sb 就是得分上压过对方"
+    },
+    {
+      "en": "held in check on the boards",
+      "cn": "篮板被按住：held in check 表示被限制住，boards 指篮板"
+    },
+    {
+      "en": "a near triple-double",
+      "cn": "准三双：差一两个数据就凑齐"
+    }
+  ],
+  "meaning": "**rally**（动词）= 落后之后一路打回来、把比分追平甚至反超。常见搭配：**rally from a 19-point deficit**（从落后 19 分追回来）、**rally to beat sb**（反扑拿下对手）、**rally past sb**（翻过对手的比分）。",
+  "contrast_intro": "同样是“追分”，rally 强调那一段连续追分的过程：它可以是动词，也可以作名词，表示“一波反扑”。",
+  "contrast": [
+    {
+      "usage": "rally from + 分差",
+      "cn": "从多少分落后往回追，后面接 from 加分差",
+      "example": "They rallied from a 12-point deficit in the second half. 他们下半场从落后 12 分一路追了回来。"
+    },
+    {
+      "usage": "rally to beat / rally past",
+      "cn": "反扑之后拿下对手，结果放在 to beat 或 past 后面",
+      "example": "The Hawks rallied past Denver 122-115. 老鹰反扑成功，以 122-115 赢下掘金。"
+    },
+    {
+      "usage": "a late rally（名词）",
+      "cn": "末段的一波反扑，常和 late 搭配",
+      "example": "A late rally in the fourth quarter decided the game. 第四节末段的那波反扑决定了一切。"
+    }
+  ],
+  "extra": [
+    "注意 do the rally 这种说法不成立，体育报道里最稳定的形式就是 rally from / rally to / rally past。",
+    "rally 作名词也可以表示“集会、动员大会”，比如 a campaign rally；那是政治场合的用法，和球场上的“反扑”靠语境区分。",
+    "素材里的 short-handed 也值得记：手头人手不够，赛前和赛后稿都常用。"
+  ],
+  "why_title": "不用 comeback 当词条，是因为 comeback 只能当名词（a comeback win），而赛后稿里描述过程时，动词 rally 更自然、出现频率也更高。",
+  "why": [
+    "名称性：comeback 是名词，讲比赛过程时得写成 mount a comeback 或 stage a comeback，句子会绕一圈。",
+    "搭配：rally from a deficit 把“落后多少分”直接带进句式，信息更紧凑。",
+    "语境：surge 强调整体状态的爆发，rally 更强调从低谷里追回来的那一段过程。"
+  ],
+  "examples": [
+    {
+      "tag": "赛场",
+      "en": "Atlanta rallied from 19 down to steal one in Denver. 老鹰从落后 19 分追回来，在丹佛偷走一场胜利。",
+      "cn": "从落后 19 分追回来，在丹佛偷走一场胜利。"
+    },
+    {
+      "tag": "日常",
+      "en": "The team rallied after the trade deadline and made the playoffs. 交易截止日之后球队重新打回来，进了季后赛。",
+      "cn": "交易截止日之后球队重新打回来，进了季后赛。"
+    },
+    {
+      "tag": "易混",
+      "en": "He was rallying his teammates before tip-off.（赛前动员队友，不是“追分”）",
+      "cn": "这里是“召集、动员”的意思，别跟球场上的“反扑”搞混。"
+    }
+  ],
+  "takeaway": "**rally from a deficit = 从落后往回追；加 to beat / past 就是反扑拿下。**",
+  "closing": "明天见。",
+  "source_note": "原句引自 2026-12-17 ESPN / AP 赛后报道，仅作语言讲解引用，出处已标明；中文讲解、译文与例句均为原创。",
+  "disclaimer": "本文内容基于公开赛事资料独立撰写，与 NBA 及任何转播平台无关联。",
+  "generated_at": "2026-12-19T09:07:44+08:00",
+  "_words_history": [
+    "每日英语-001 hold off（2026-11-07）",
+    "每日英语-002 snap（2026-11-11）",
+    "每日英语-003 shy of（2026-11-13）",
+    "每日英语-004 seal（2026-11-18）",
+    "每日英语-005 squander（2026-11-22）",
+    "每日英语-006 clinch（2026-11-24）",
+    "每日英语-007 for good（2026-12-01）",
+    "每日英语-008 coast to（2026-12-02）",
+    "每日英语-009 tune up（2026-12-03）",
+    "每日英语-010 spoil（2026-12-04）",
+    "每日英语-011 run into（2026-12-05）",
+    "每日英语-012 down the stretch（2026-12-06）",
+    "每日英语-013 alley-oop（2026-12-07）",
+    "每日英语-014 pick-and-roll（2026-12-08）",
+    "每日英语-015 claw back（2026-12-07）",
+    "每日英语-016 let on（2026-12-08）",
+    "每日英语-017 squeak past（2026-12-10）",
+    "每日英语-018 dagger（2026-12-12）",
+    "每日英语-019 settle for（2026-12-11）",
+    "每日英语-020 go-ahead（2026-12-12）",
+    "每日英语-021 turnover（2026-12-13）",
+    "每日英语-022 at the buzzer（2026-12-14）",
+    "每日英语-023 skid（2026-12-15）",
+    "每日英语-024 humble（2026-12-16）",
+    "025 rally（2026-12-17）"
+  ]
+}
