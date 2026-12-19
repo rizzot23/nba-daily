@@ -54,7 +54,9 @@ COLUMNS = [
     ("首页与其他", "#8e5f36"),
 ]
 
-MAX_VISITS = 30  # 邮件里最多列多少条最近访问
+MAX_VISITS = 30  # 邮件里「最近访客明细（逐条）」最多列多少条
+MAX_DEVICES = 12  # 邮件里「最近不同设备」最多列多少台
+RECENT_DAYS = 7  # 「最近不同设备」往前看几天（含报告日当天）
 
 # 国家/地区代码 → 中文（只列常见，其余按代码显示）
 COUNTRY_ZH = {
@@ -116,6 +118,17 @@ SAMPLE_DATA = {
         {"time": "20:33", "path": "/report/index.html", "title": "战报 · 往期列表", "ref": "必应", "location": "美国", "device": "macOS 15 · Safari · 1512px", "new": True},
         {"time": "19:48", "path": "/index.html", "title": "首页", "ref": "直接访问", "location": "中国 · 四川", "device": "Android 14 · Chrome · 360px", "new": False},
     ],
+    "recent_devices": [
+        {"time": "23:41", "device": "iOS 18 · Safari · 390px", "location": "中国 · 广东", "ref": "直接访问",
+         "title": "今日战报", "path": "/report.html", "col": "战报", "pv": 18},
+        {"time": "12-17 22:20", "device": "Windows 11 · Edge · 1440px", "location": "中国 · 北京", "ref": "百度",
+         "title": "首页", "path": "/index.html", "col": "首页与其他", "pv": 3},
+        {"time": "12-16 21:09", "device": "Android 14 · Chrome · 412px", "location": "中国 · 上海", "ref": "微信",
+         "title": "每日篮球英语 021 期", "path": "/english/021.html", "col": "每日英语", "pv": 2},
+        {"time": "12-14 20:33", "device": "macOS 15 · Safari · 1512px", "location": "中国 · 浙江", "ref": "豆瓣",
+         "title": "ESPN 文摘 013 期", "path": "/digest/013.html", "col": "ESPN 文摘", "pv": 1},
+    ],
+    "recent_devices_total": 4,
     "visit_total": 412,
     "stats_note": "",
 }
@@ -310,8 +323,25 @@ def render_text(d: dict) -> str:
         lines.append(f"  {i:>2}. {pg['title']}  {pg['pv']} 次 / {pg['uv']} 人")
         lines.append(f"      {pg['path']}")
 
+    if "recent_devices" in d:
+        recent_devs = d.get("recent_devices") or []
+        recent_total = d.get("recent_devices_total", len(recent_devs))
+        lines += ["", f"【最近不同设备（近 {RECENT_DAYS} 天，共 {recent_total} 台，按最近访问排序）】"]
+        if recent_devs:
+            for dv in recent_devs:
+                lines.append(
+                    f"  {dv['time']}  {dv['device']} ｜ {dv['location']} ｜ {dv['ref']}"
+                    f" ｜ 近 {RECENT_DAYS} 天 {dv.get('pv', 1)} 次")
+                lines.append(
+                    f"          最近页面：[{dv.get('col') or classify(dv.get('path', '/'))}]"
+                    f" {dv['title']}  {dv['path']}")
+            if recent_total > len(recent_devs):
+                lines.append(f"  …… 另有 {recent_total - len(recent_devs)} 台更早的设备未列出")
+        else:
+            lines.append(f"  近 {RECENT_DAYS} 天没有记录到访问。")
+
     visits = d.get("visits") or []
-    lines += ["", f"【最近访客明细（共 {d.get('visit_total', len(visits))} 条，列最近 {len(visits)} 条）】"]
+    lines += ["", f"【最近访客明细（逐条：共 {d.get('visit_total', len(visits))} 次浏览，列最近 {len(visits)} 条）】"]
     if visits:
         for v in visits:
             new = " [新访客]" if v.get("new") else ""
@@ -442,6 +472,47 @@ def render_html(d: dict, banner: str = "") -> str:
     visits_html = "".join(visit_rows) if visit_rows else (
         '<tr><td style="padding:10px 0;font-size:13px;color:#9a9199;">当天没有记录到访问。</td></tr>')
 
+    # 最近不同设备（按设备去重，每台只取最近一次；不受「最近访客明细」只列 30 条的影响）
+    recent_devs = d.get("recent_devices") or []
+    recent_total = d.get("recent_devices_total", len(recent_devs))
+    rd_rows = []
+    for dv in recent_devs:
+        col = dv.get("col") or classify(dv.get("path", "/"))
+        ccolor = dict(COLUMNS).get(col, "#8e5f36")
+        rd_rows.append(f"""
+        <tr>
+          <td style="padding:9px 10px 9px 0;width:82px;font-size:12.5px;color:#9a9199;font-family:Georgia,'Times New Roman',serif;vertical-align:top;white-space:nowrap;">{html.escape(dv['time'])}</td>
+          <td style="padding:9px 0;border-bottom:1px solid #f4eee6;vertical-align:top;">
+            <div style="font-size:13.5px;color:#23212a;font-weight:600;line-height:1.45;">
+              <span style="color:{ccolor};font-weight:600;">[{html.escape(col)}]</span> {html.escape(dv['title'])}
+            </div>
+            <div style="font-size:12px;color:#8b8490;line-height:1.55;margin-top:2px;word-break:break-word;">
+              <span style="color:#23212a;font-weight:600;">{html.escape(dv['device'])}</span> · {html.escape(dv['location'])} · {html.escape(dv['ref'])} · 近 {RECENT_DAYS} 天 <b style="font-family:Georgia,serif;color:#8e5f36;">{dv.get('pv', 1)}</b> 次
+            </div>
+            <div style="font-size:11px;color:#b3a595;line-height:1.4;margin-top:1px;word-break:break-all;">{html.escape(dv['path'])}</div>
+          </td>
+        </tr>""")
+    if rd_rows:
+        rd_body = "".join(rd_rows)
+        if recent_total > len(recent_devs):
+            rd_body += (f'<tr><td colspan="2" style="padding:8px 0;font-size:11.5px;color:#9a9199;">'
+                        f'另有 {recent_total - len(recent_devs)} 台更早的设备未列出。</td></tr>')
+    else:
+        rd_body = (f'<tr><td colspan="2" style="padding:10px 0;font-size:13px;color:#9a9199;">'
+                   f'近 {RECENT_DAYS} 天没有记录到访问。</td></tr>')
+    if "recent_devices" in d:
+        recent_dev_block = f"""
+    <!-- 最近不同设备 -->
+    <tr><td style="padding:0 0 22px 0;">
+      <div style="font-size:14px;font-weight:700;color:#23212a;letter-spacing:.3px;margin-bottom:6px;padding-bottom:7px;border-bottom:1px solid #f1ebe3;">最近不同设备
+        <span style="float:right;font-size:11.5px;font-weight:400;color:#9a9199;">近 {RECENT_DAYS} 天共 {recent_total} 台 · 每台取最近一次</span>
+      </div>
+      <div style="font-size:12px;color:#8b8490;line-height:1.75;margin:0 0 6px 0;">按 系统 · 浏览器 · 屏幕宽度 · 地区 去重，同一台设备刷很多次也只占一行；逐条明细在下面。</div>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">{rd_body}</table>
+    </td></tr>"""
+    else:
+        recent_dev_block = ""
+
     if banner:
         sample_banner = f"""
       <tr><td style="padding:0 0 0 0;">
@@ -509,10 +580,11 @@ def render_html(d: dict, banner: str = "") -> str:
       <div style="font-size:14px;font-weight:700;color:#23212a;letter-spacing:.3px;margin-bottom:4px;">热门页面 Top {len(d['pages'])}</div>
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">{pages_html}</table>
     </td></tr>
+    {recent_dev_block}
 
     <!-- 最近访客明细 -->
     <tr><td style="padding:0 0 22px 0;">
-      <div style="font-size:14px;font-weight:700;color:#23212a;letter-spacing:.3px;margin-bottom:6px;padding-bottom:7px;border-bottom:1px solid #f1ebe3;">最近访客明细
+      <div style="font-size:14px;font-weight:700;color:#23212a;letter-spacing:.3px;margin-bottom:6px;padding-bottom:7px;border-bottom:1px solid #f1ebe3;">最近访客明细（逐条）
         <span style="float:right;font-size:11.5px;font-weight:400;color:#9a9199;">共 {d.get('visit_total', len(visits))} 次浏览 · 列最近 {len(visits)} 条</span>
       </div>
       {('<div style="font-size:12px;color:#8b8490;line-height:1.75;margin:0 0 6px 0;">来源：' + ref_chips + '</div>') if ref_chips else ''}
@@ -716,6 +788,43 @@ def _summarize(all_rows: list[dict], day: str, day_prev: str) -> dict:
     if dev_kind_map.get("未知"):
         devices["未知"] = dev_kind_map["未知"]
 
+    # 最近不同设备（近 RECENT_DAYS 天，含报告日当天）：
+    # 按「系统 + 浏览器 + 屏宽 + 地区」去重，每台设备只取最近一次访问。
+    # 用当天全部 rows 算，不受「最近访客明细」只截最近 MAX_VISITS 条的影响
+    # （同一台设备连续刷几十页会占满明细，其它设备就被挤掉了）。
+    day_d = datetime.strptime(day, "%Y-%m-%d").date()
+    dev_hist: dict[tuple, dict] = {}
+    for r in all_rows:
+        rd = r["dt"].date()
+        if rd > day_d or (day_d - rd).days >= RECENT_DAYS:
+            continue
+        w = (r["size"] or "").split(",")[0].strip()
+        key = ((r["system"] or "").strip().lower(),
+               (r["browser"] or "").strip().lower(), w,
+               (r["location"] or "").strip().lower())
+        e = dev_hist.get(key)
+        if e is None:
+            e = dev_hist[key] = {"pv": 0, "last": None, "row": None}
+        e["pv"] += 1
+        if e["last"] is None or r["dt"] >= e["last"]:
+            e["last"] = r["dt"]
+            e["row"] = r
+    recent_devices = []
+    for e in sorted(dev_hist.values(), key=lambda x: x["last"], reverse=True)[:MAX_DEVICES]:
+        r = e["row"]
+        p = norm_path(r["path"])
+        same_day = e["last"].date() == day_d
+        recent_devices.append({
+            "time": e["last"].strftime("%H:%M") if same_day else e["last"].strftime("%m-%d %H:%M"),
+            "device": device_label(r["system"], r["browser"], r["size"]),
+            "location": location_display(r["location"]),
+            "ref": ref_display(r["ref"], r["ref_scheme"]),
+            "title": friendly_title(p, r["title"]),
+            "path": p,
+            "col": classify(p),
+            "pv": e["pv"],
+        })
+
     return {
         "date": day,
         "pv": len(rows),
@@ -727,6 +836,8 @@ def _summarize(all_rows: list[dict], day: str, day_prev: str) -> dict:
         "refs": refs,
         "devices": devices,
         "visits": visits,
+        "recent_devices": recent_devices,
+        "recent_devices_total": len(dev_hist),
         "visit_total": len(rows),
         "stats_note": "",
     }
