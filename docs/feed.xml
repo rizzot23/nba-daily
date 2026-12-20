@@ -4,7 +4,7 @@
   <link>https://20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Sat, 19 Dec 2026 14:01:15 GMT</lastBuildDate>
+  <lastBuildDate>Sun, 20 Dec 2026 00:39:50 GMT</lastBuildDate>
   <atom:link href="https://20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>布朗点名先发：缺的是竞争心</title>
@@ -19,6 +19,13 @@
       <guid isPermaLink="true">https://20120122.xyz/report/2026-12-18.html</guid>
       <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
       <description>今天 12 场，最胶着的是公牛 111-107 马刺：交替领先 22 次，打平 17 次，直到终场分差都没超过 5 分。</description>
+    </item>
+    <item>
+      <title>全程领先后，只用一个英文词</title>
+      <link>https://20120122.xyz/english/026.html</link>
+      <guid isPermaLink="true">https://20120122.xyz/english/026.html</guid>
+      <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
+      <description>wire-to-wire＝从跳球第一个回合开始领先，到终场哨响都没让出过领先，赛后稿里夸球队「从头压到尾」最常用它。</description>
     </item>
     <item>
       <title>扩军选秀新玩法：拿次轮签保住全队</title>
@@ -138,12 +145,5 @@
       <guid isPermaLink="true">https://20120122.xyz/digest/011.html</guid>
       <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
       <description>骑士主场四连败遭球迷嘘声，米切尔和阿特金森表态球队会走出低谷。</description>
-    </item>
-    <item>
-      <title>黄蜂 96-90 奇才</title>
-      <link>https://20120122.xyz/report/2026-12-12.html</link>
-      <guid isPermaLink="true">https://20120122.xyz/report/2026-12-12.html</guid>
-      <pubDate>Sat, 12 Dec 2026 00:00:00 GMT</pubDate>
-      <description>今天 8 场，最胶着的是黄蜂 96-90 奇才：交替领先 6 次，打平 8 次，直到终场分差都没超过 5 分，黄蜂一度落后 23 分。</description>
     </item>
 </channel></rss>
