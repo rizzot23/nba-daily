@@ -4,7 +4,7 @@
   <link>https://20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Mon, 21 Dec 2026 05:38:09 GMT</lastBuildDate>
+  <lastBuildDate>Mon, 21 Dec 2026 07:13:58 GMT</lastBuildDate>
   <atom:link href="https://20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>球员工会主席替特伦特说话</title>
@@ -12,6 +12,13 @@
       <guid isPermaLink="true">https://20120122.xyz/digest/019.html</guid>
       <pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
       <description>范弗利特质疑联盟推翻球员合同的做法，称这是危险先例。</description>
+    </item>
+    <item>
+      <title>活塞 115-118 凯尔特人</title>
+      <link>https://20120122.xyz/report/2026-12-20.html</link>
+      <guid isPermaLink="true">https://20120122.xyz/report/2026-12-20.html</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+      <description>今天 10 场，最胶着的是活塞 115-118 凯尔特人：交替领先 16 次，打平 13 次，直到终场分差都没超过 5 分，凯尔特人一度落后 14 分。</description>
     </item>
     <item>
       <title>雄鹿被罚：绕帽的代价</title>
@@ -138,12 +145,5 @@
       <guid isPermaLink="true">https://20120122.xyz/report/2026-12-14.html</guid>
       <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
       <description>今天 11 场，最狠的一刻出在篮网 108-106 活塞：兰德尔压哨投进反超球，他们一度落后 12 分。</description>
-    </item>
-    <item>
-      <title>压哨球，才叫 at the buzzer</title>
-      <link>https://20120122.xyz/english/022.html</link>
-      <guid isPermaLink="true">https://20120122.xyz/english/022.html</guid>
-      <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
-      <description>at the buzzer 就是「压哨」——出手到进筐，篮板上的灯正好亮起、蜂鸣器响。</description>
     </item>
 </channel></rss>
