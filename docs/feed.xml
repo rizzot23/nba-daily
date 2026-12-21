@@ -4,7 +4,7 @@
   <link>https://20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Sun, 20 Dec 2026 04:57:51 GMT</lastBuildDate>
+  <lastBuildDate>Mon, 21 Dec 2026 01:03:59 GMT</lastBuildDate>
   <atom:link href="https://20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>雄鹿被罚：绕帽的代价</title>
@@ -19,6 +19,13 @@
       <guid isPermaLink="true">https://20120122.xyz/report/2026-12-19.html</guid>
       <pubDate>Sat, 19 Dec 2026 00:00:00 GMT</pubDate>
       <description>今天 4 场，最值得看的是开拓者 119-108 黄蜂：交替领先 8 次，打平 8 次，打到加时才分出胜负，开拓者一度落后 12 分。</description>
+    </item>
+    <item>
+      <title>短兵少将，不是手短</title>
+      <link>https://20120122.xyz/english/027.html</link>
+      <guid isPermaLink="true">https://20120122.xyz/english/027.html</guid>
+      <pubDate>Sat, 19 Dec 2026 00:00:00 GMT</pubDate>
+      <description>short-handed 说的是球队缺人、主力不齐，跟手长手短一点关系都没有。</description>
     </item>
     <item>
       <title>布朗点名先发：缺的是竞争心</title>
@@ -138,12 +145,5 @@
       <guid isPermaLink="true">https://20120122.xyz/digest/012.html</guid>
       <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
       <description>前 FIFA、NBA 高管组队，帮非洲把球场改造成全年可用的多功能设施。</description>
-    </item>
-    <item>
-      <title>快船 106-111 马刺</title>
-      <link>https://20120122.xyz/report/2026-12-13.html</link>
-      <guid isPermaLink="true">https://20120122.xyz/report/2026-12-13.html</guid>
-      <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
-      <description>今天 6 场，最胶着的是快船 106-111 马刺：交替领先 3 次，打平 8 次，打到加时才分出胜负，马刺一度落后 24 分。</description>
     </item>
 </channel></rss>
