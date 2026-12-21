@@ -1,0 +1,103 @@
+{
+  "no": 28,
+  "date": "2026-12-20",
+  "date_label": "2026 年 12 月 20 日比赛日",
+  "word": "ice the win",
+  "title": "罚球锁胜局，ice 不是冰",
+  "summary": "ice the win 说的是终场前用罚球或关键球把胜利锁死，和“冰”没关系。",
+  "context_lead": "今天十场球看点不少：太阳靠布克第三节砍下 15 分拿下灰熊，收下四连胜；热火主场 12 连胜，字母哥交出 33 分 10 篮板 6 助攻 6 盖帽；凯尔特人 118-115 顶住活塞，拿到九连胜。骑士这边更特别——他们在主场整整一个月没赢过球，今天 119-115 拿下爵士，终于止住主场五连败。",
+  "context_bullets": [
+    "骑士主场 119-115 险胜爵士，这是他们整整一个月来第一次在主场赢球，也终结了主场五连败。",
+    "莫布利在还剩 2 分 38 秒时命中反超三分，米切尔拿了 28 分，哈登 22 分 8 助攻，佩顿·沃特森替补 16 分。",
+    "最后 5.5 秒爵士落后两分，基昂特·乔治第一罚命中、第二罚故意罚丢（暂停已经用完），沃特森抢下篮板被犯规，两罚全中把比分定在 119-115。"
+  ],
+  "context_close": "赛后稿里写到沃特森那两罚时用了一个特别地道的动词——ice。",
+  "quote": "Peyton Watson grabbed the defensive rebound and made two free throws to ice the win.",
+  "quote_source": "ESPN / AP，Cavaliers vs Jazz 赛后稿（2026-12-20）",
+  "other_quotes": [
+    {
+      "en": "connected on his first free throw to provide the final margin",
+      "cn": "第一罚命中，定下了最终分差——同一晚凯尔特人那场，也是靠罚球收尾"
+    },
+    {
+      "en": "intentionally missed his second because the Jazz were out of timeouts",
+      "cn": "故意罚丢第二球，因为爵士暂停已经用完——终场前另一种常见的收尾操作"
+    }
+  ],
+  "meaning": "**ice the win / ice it / ice the game** = 用最后时刻的罚球或关键球把胜利锁死，让对手没机会再翻盘。",
+  "contrast_intro": "ice 当动词用不止一个意思，很容易和高分、手感的说法混在一起。",
+  "contrast": [
+    {
+      "usage": "ice the win / ice it",
+      "cn": "锁定胜局（正面，指自己这一手把结果定死）",
+      "example": "The guard stepped to the line and hit both free throws to ice the win with 2.1 seconds left. 后卫走上罚球线两罚全中，在还剩 2.1 秒时把胜利锁死。"
+    },
+    {
+      "usage": "ice-cold from three / go ice-cold",
+      "cn": "外线手感冰凉（负面，说的是投不进）",
+      "example": "The visiting team went ice-cold from the arc in the third quarter. 客队第三节外线手感冰凉。"
+    }
+  ],
+  "extra": [
+    "ice 作名词是“冰”，作动词的本义是“冰镇、加冰”（iced coffee）；ice the win 是引申义：把结果“冻住”，不让它变。",
+    "解说里也会说 put the game on ice、ice it，都是同一层意思；更书面的说法是 seal the win、put the game away。"
+  ],
+  "why_title": "为什么不写 seal the win 或 clinch",
+  "why": [
+    "原句讲的是还剩几秒时两罚全中，把分差拉到 4 分，ice 正好描述这种“最后一手掐死”的动作。",
+    "seal、clinch 之前期号已经讲过；而且 clinch 一般接 spot、berth，指的是锁定晋级或排名，不是单场收尾。",
+    "hold on 偏“顶住对手反扑”，ice 强调的是自己这一下把结果定死，两者视角不一样。"
+  ],
+  "examples": [
+    {
+      "tag": "赛场",
+      "en": "Two free throws in the final second iced the game for the home team.",
+      "cn": "主队最后 1 秒两罚全中，把比赛锁死。"
+    },
+    {
+      "tag": "日常",
+      "en": "Her final slide iced the deal — the client signed the same afternoon.",
+      "cn": "她最后那页幻灯片直接搞定了这笔生意，客户当天下午就签了。"
+    },
+    {
+      "tag": "易混",
+      "en": "He was ice-cold in the first half, but his steal late iced the win.",
+      "cn": "他上半场手感冰凉，但最后那次抢断把胜利锁死了——同一个人、同一场球，两个 ice 意思完全不同。"
+    }
+  ],
+  "takeaway": "**ice the win = 终场前用罚球或关键球把胜利按死**；看到 ice-cold 才是“手感冰凉”。",
+  "closing": "明天见。",
+  "source_note": "原句引自 2026-12-20 ESPN / AP 赛后报道，仅作语言讲解引用，出处已标明；中文讲解、译文与例句均为原创。",
+  "disclaimer": "本文内容基于公开赛事资料独立撰写，与 NBA 及任何转播平台无关联。",
+  "generated_at": "2026-12-22T06:02:45+08:00",
+  "_words_history": [
+    "每日英语-001 hold off（2026-11-07）",
+    "每日英语-002 snap（2026-11-11）",
+    "每日英语-003 shy of（2026-11-13）",
+    "每日英语-004 seal（2026-11-18）",
+    "每日英语-005 squander（2026-11-22）",
+    "每日英语-006 clinch（2026-11-24）",
+    "每日英语-007 for good（2026-12-01）",
+    "每日英语-008 coast to（2026-12-02）",
+    "每日英语-009 tune up（2026-12-03）",
+    "每日英语-010 spoil（2026-12-04）",
+    "每日英语-011 run into（2026-12-05）",
+    "每日英语-012 down the stretch（2026-12-06）",
+    "每日英语-013 alley-oop（2026-12-07）",
+    "每日英语-014 pick-and-roll（2026-12-08）",
+    "每日英语-015 claw back（2026-12-07）",
+    "每日英语-016 let on（2026-12-08）",
+    "每日英语-017 squeak past（2026-12-10）",
+    "每日英语-018 dagger（2026-12-12）",
+    "每日英语-019 settle for（2026-12-11）",
+    "每日英语-020 go-ahead（2026-12-12）",
+    "每日英语-021 turnover（2026-12-13）",
+    "每日英语-022 at the buzzer（2026-12-14）",
+    "每日英语-023 skid（2026-12-15）",
+    "每日英语-024 humble（2026-12-16）",
+    "每日英语-025 rally（2026-12-17）",
+    "每日英语-026 wire-to-wire（2026-12-18）",
+    "每日英语-027 short-handed（2026-12-19）",
+    "028 ice the win（2026-12-20）"
+  ]
+}

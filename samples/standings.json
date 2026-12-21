@@ -1,7 +1,7 @@
 {
   "season": "2026–27",
   "season_year": 2027,
-  "fetched_at": "2026-12-21 15:13",
+  "fetched_at": "2026-12-22 06:02",
   "source": "ESPN",
   "conferences": [
     {
@@ -127,6 +127,19 @@
           "zone": "playin"
         },
         {
+          "abbr": "IND",
+          "name": "步行者",
+          "en": "Indiana Pacers",
+          "wins": 12,
+          "losses": 16,
+          "pct": 0.4286,
+          "gb": "8.5",
+          "l10": "6-4",
+          "streak": "W1",
+          "rank": 10,
+          "zone": "playin"
+        },
+        {
           "abbr": "CLE",
           "name": "骑士",
           "en": "Cleveland Cavaliers",
@@ -136,19 +149,6 @@
           "gb": "9.0",
           "l10": "3-7",
           "streak": "W1",
-          "rank": 10,
-          "zone": "playin"
-        },
-        {
-          "abbr": "IND",
-          "name": "步行者",
-          "en": "Indiana Pacers",
-          "wins": 11,
-          "losses": 16,
-          "pct": 0.4074,
-          "gb": "9.0",
-          "l10": "6-4",
-          "streak": "L1",
           "rank": 11,
           "zone": "out"
         },
@@ -385,11 +385,11 @@
           "name": "快船",
           "en": "LA Clippers",
           "wins": 5,
-          "losses": 21,
-          "pct": 0.1923,
-          "gb": "17.0",
+          "losses": 22,
+          "pct": 0.1852,
+          "gb": "17.5",
           "l10": "1-9",
-          "streak": "L6",
+          "streak": "L7",
           "rank": 14,
           "zone": "out"
         },
