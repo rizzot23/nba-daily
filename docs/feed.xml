@@ -4,8 +4,15 @@
   <link>https://20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Mon, 21 Dec 2026 01:03:59 GMT</lastBuildDate>
+  <lastBuildDate>Mon, 21 Dec 2026 05:38:09 GMT</lastBuildDate>
   <atom:link href="https://20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>球员工会主席替特伦特说话</title>
+      <link>https://20120122.xyz/digest/019.html</link>
+      <guid isPermaLink="true">https://20120122.xyz/digest/019.html</guid>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
+      <description>范弗利特质疑联盟推翻球员合同的做法，称这是危险先例。</description>
+    </item>
     <item>
       <title>雄鹿被罚：绕帽的代价</title>
       <link>https://20120122.xyz/digest/018.html</link>
@@ -138,12 +145,5 @@
       <guid isPermaLink="true">https://20120122.xyz/english/022.html</guid>
       <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
       <description>at the buzzer 就是「压哨」——出手到进筐，篮板上的灯正好亮起、蜂鸣器响。</description>
-    </item>
-    <item>
-      <title>非洲球场，别只踢球</title>
-      <link>https://20120122.xyz/digest/012.html</link>
-      <guid isPermaLink="true">https://20120122.xyz/digest/012.html</guid>
-      <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
-      <description>前 FIFA、NBA 高管组队，帮非洲把球场改造成全年可用的多功能设施。</description>
     </item>
 </channel></rss>

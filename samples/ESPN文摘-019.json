@@ -1,0 +1,68 @@
+{
+  "no": 19,
+  "date": "2026-12-21",
+  "date_label": "2026 年 12 月 21 日",
+  "title": "球员工会主席替特伦特说话",
+  "summary": "范弗利特质疑联盟推翻球员合同的做法，称这是危险先例。",
+  "why": "这是劳资关系层面的信号：球员工会公开质疑联盟对球员合同的处理，读者能看懂球员一方如何回应。",
+  "source_title": "NBPA's Fred VanVleet defends Gary Trent Jr., warns of 'slippery slope'",
+  "source_url": "https://www.espn.com/nba/story/_/id/50844955/nbpa-vanvleet-defends-trent-warns-nba-slippery-slope",
+  "source_byline": "Jamal Collier",
+  "source_date": "2026-12-21",
+  "source_id": "50844955",
+  "title_note": {
+    "read": "球员工会主席范弗利特公开为特伦特辩护，并警告联盟撤销球员合同会形成危险先例。标题用 defends 和 warns 两个动词直接交代他的动作和立场，省略了事件背景。",
+    "points": [
+      {
+        "text": "defends",
+        "kind": "语法",
+        "note": "一般现在时，表示这是持续立场，而非一次性动作。"
+      },
+      {
+        "text": "slippery slope",
+        "kind": "词义",
+        "note": "字面是“滑溜的斜坡”，指一旦开了头就可能越走越远。"
+      },
+      {
+        "text": "warns of",
+        "kind": "搭配",
+        "note": "warn of 后接名词，表示就某风险发出警告。"
+      }
+    ]
+  },
+  "pairs": [
+    {
+      "en": "National Basketball Players Association president Fred VanVleet defended Milwaukee Bucks guard Gary Trent Jr. following the league's ruling of salary cap circumvention and subsequent punishments, calling it \"a slippery slope\" for the NBA to repeal players' contracts.",
+      "cn": "范弗利特以球员工会主席身份出面，为特伦特辩护。背景是联盟认定雄鹿存在工资帽规避行为，并作出处罚，而特伦特是球员中直接受影响的人。他把联盟撤销球员合同称为 **a slippery slope**，意思是：一旦允许这样改动合同，以后就可能越滑越远。这里的 **repeal** 指撤销、废止，语气比“修改”重得多。",
+      "keys": [
+        {
+          "text": "salary cap circumvention",
+          "note": "工资帽规避，指绕开薪资上限规则的操作。"
+        },
+        {
+          "text": "repeal players' contracts",
+          "note": "撤销球员合同，这里指联盟直接改动合同。"
+        }
+      ]
+    },
+    {
+      "en": "\"It's just a slippery slope when you start to peel back players' contracts and things like that when there's no real hard evidence of any foul play there, especially from the player's side.\"",
+      "cn": "范弗利特进一步解释他的担忧：如果缺少确凿证据，联盟却开始 **peel back** 球员合同，等于把合同当成可以随时翻回去改的东西。**peel back** 原意是“一层层剥开”，这里指逐步拆解、撤销合同安排；**foul play** 指违规操作。他强调“尤其是从球员这一侧”，是在替特伦特划清责任边界。",
+      "keys": [
+        {
+          "text": "peel back",
+          "note": "字面“剥开”，这里指逐步拆解、撤销合同。"
+        },
+        {
+          "text": "foul play",
+          "note": "违规行为，常指不正当操作。"
+        }
+      ]
+    }
+  ],
+  "takeaway": "**合同一旦能被推翻，球员就少了保障**",
+  "source_note": "本文节选并解读 ESPN 原文（NBPA's Fred VanVleet defends Gary Trent Jr., warns of 'slippery slope'，Jamal Collier，2026-12-21），版权归原作者所有；中文解读为原创。",
+  "disclaimer": "与 ESPN、NBA 及任何转播平台无关联。",
+  "generated_at": "2026-12-21T13:38:09+08:00",
+  "_source_words": 528
+}
