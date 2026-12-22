@@ -4,8 +4,22 @@
   <link>https://20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Mon, 21 Dec 2026 22:02:45 GMT</lastBuildDate>
+  <lastBuildDate>Tue, 22 Dec 2026 06:43:20 GMT</lastBuildDate>
   <atom:link href="https://20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>哈特：再不改，交易就会来</title>
+      <link>https://20120122.xyz/digest/020.html</link>
+      <guid isPermaLink="true">https://20120122.xyz/digest/020.html</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 GMT</pubDate>
+      <description>尼克斯战绩滑坡，哈特直言球队必须拿出紧迫感，否则交易难免。</description>
+    </item>
+    <item>
+      <title>步行者 108-109 湖人</title>
+      <link>https://20120122.xyz/report/2026-12-21.html</link>
+      <guid isPermaLink="true">https://20120122.xyz/report/2026-12-21.html</guid>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
+      <description>今天 10 场，最胶着的是步行者 108-109 湖人：交替领先 8 次，打平 7 次，直到终场分差都没超过 5 分。</description>
+    </item>
     <item>
       <title>球员工会主席替特伦特说话</title>
       <link>https://20120122.xyz/digest/019.html</link>
@@ -131,19 +145,5 @@
       <guid isPermaLink="true">https://20120122.xyz/report/2026-12-15.html</guid>
       <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
       <description>今天 2 场，更胶着的是马刺 117-113 骑士：交替领先 20 次，打平 15 次，直到终场分差都没超过 5 分。</description>
-    </item>
-    <item>
-      <title>skid：不是打滑，是连败</title>
-      <link>https://20120122.xyz/english/023.html</link>
-      <guid isPermaLink="true">https://20120122.xyz/english/023.html</guid>
-      <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
-      <description>skid 在篮球里指连败，尤其是一段怎么都止不住的连续输球。</description>
-    </item>
-    <item>
-      <title>新秀夜，他让库里成了背景板</title>
-      <link>https://20120122.xyz/digest/013.html</link>
-      <guid isPermaLink="true">https://20120122.xyz/digest/013.html</guid>
-      <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
-      <description>灰熊二年级后卫考沃德砍下 44 分，力压库里的 40 分，并赢得勇士球员的称赞。</description>
     </item>
 </channel></rss>
