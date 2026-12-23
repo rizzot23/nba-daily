@@ -1,7 +1,7 @@
 {
   "season": "2026–27",
   "season_year": 2027,
-  "fetched_at": "2026-12-23 15:11",
+  "fetched_at": "2026-12-23 23:42",
   "source": "ESPN",
   "conferences": [
     {
@@ -280,12 +280,12 @@
           "abbr": "DAL",
           "name": "独行侠",
           "en": "Dallas Mavericks",
-          "wins": 16,
+          "wins": 17,
           "losses": 11,
-          "pct": 0.5926,
-          "gb": "7.0",
+          "pct": 0.6071,
+          "gb": "6.5",
           "l10": "6-4",
-          "streak": "W1",
+          "streak": "W2",
           "rank": 6,
           "zone": "po"
         },
@@ -316,22 +316,22 @@
           "zone": "playin"
         },
         {
-          "abbr": "GS",
-          "name": "勇士",
-          "en": "Golden State Warriors",
+          "abbr": "OKC",
+          "name": "雷霆",
+          "en": "Oklahoma City Thunder",
           "wins": 15,
-          "losses": 13,
-          "pct": 0.5357,
-          "gb": "8.5",
+          "losses": 14,
+          "pct": 0.5172,
+          "gb": "9.0",
           "l10": "5-5",
-          "streak": "W1",
+          "streak": "L1",
           "rank": 9,
           "zone": "playin"
         },
         {
-          "abbr": "OKC",
-          "name": "雷霆",
-          "en": "Oklahoma City Thunder",
+          "abbr": "GS",
+          "name": "勇士",
+          "en": "Golden State Warriors",
           "wins": 15,
           "losses": 14,
           "pct": 0.5172,
