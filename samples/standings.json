@@ -1,7 +1,7 @@
 {
   "season": "2026–27",
   "season_year": 2027,
-  "fetched_at": "2026-12-23 10:03",
+  "fetched_at": "2026-12-23 13:59",
   "source": "ESPN",
   "conferences": [
     {
@@ -65,12 +65,12 @@
           "abbr": "DET",
           "name": "活塞",
           "en": "Detroit Pistons",
-          "wins": 16,
+          "wins": 17,
           "losses": 12,
-          "pct": 0.5714,
-          "gb": "4.5",
-          "l10": "4-6",
-          "streak": "L1",
+          "pct": 0.5862,
+          "gb": "4.0",
+          "l10": "5-5",
+          "streak": "W1",
           "rank": 5,
           "zone": "po"
         },
@@ -118,11 +118,11 @@
           "name": "猛龙",
           "en": "Toronto Raptors",
           "wins": 12,
-          "losses": 16,
-          "pct": 0.4286,
-          "gb": "8.5",
-          "l10": "5-5",
-          "streak": "W2",
+          "losses": 17,
+          "pct": 0.4138,
+          "gb": "9.0",
+          "l10": "4-6",
+          "streak": "L1",
           "rank": 9,
           "zone": "playin"
         },
@@ -166,6 +166,19 @@
           "zone": "out"
         },
         {
+          "abbr": "WSH",
+          "name": "奇才",
+          "en": "Washington Wizards",
+          "wins": 11,
+          "losses": 19,
+          "pct": 0.3667,
+          "gb": "10.5",
+          "l10": "4-6",
+          "streak": "W1",
+          "rank": 13,
+          "zone": "out"
+        },
+        {
           "abbr": "CHA",
           "name": "黄蜂",
           "en": "Charlotte Hornets",
@@ -175,19 +188,6 @@
           "gb": "10.5",
           "l10": "6-4",
           "streak": "W1",
-          "rank": 13,
-          "zone": "out"
-        },
-        {
-          "abbr": "WSH",
-          "name": "奇才",
-          "en": "Washington Wizards",
-          "wins": 10,
-          "losses": 19,
-          "pct": 0.3448,
-          "gb": "11.0",
-          "l10": "3-7",
-          "streak": "L1",
           "rank": 14,
           "zone": "out"
         },
@@ -316,9 +316,9 @@
           "zone": "playin"
         },
         {
-          "abbr": "OKC",
-          "name": "雷霆",
-          "en": "Oklahoma City Thunder",
+          "abbr": "GS",
+          "name": "勇士",
+          "en": "Golden State Warriors",
           "wins": 15,
           "losses": 13,
           "pct": 0.5357,
@@ -329,15 +329,15 @@
           "zone": "playin"
         },
         {
-          "abbr": "GS",
-          "name": "勇士",
-          "en": "Golden State Warriors",
+          "abbr": "OKC",
+          "name": "雷霆",
+          "en": "Oklahoma City Thunder",
           "wins": 15,
-          "losses": 13,
-          "pct": 0.5357,
-          "gb": "8.5",
+          "losses": 14,
+          "pct": 0.5172,
+          "gb": "9.0",
           "l10": "5-5",
-          "streak": "W1",
+          "streak": "L1",
           "rank": 10,
           "zone": "playin"
         },
