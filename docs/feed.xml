@@ -4,7 +4,7 @@
   <link>https://20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Tue, 22 Dec 2026 06:43:20 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 23 Dec 2026 02:03:55 GMT</lastBuildDate>
   <atom:link href="https://20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>哈特：再不改，交易就会来</title>
@@ -19,6 +19,13 @@
       <guid isPermaLink="true">https://20120122.xyz/report/2026-12-21.html</guid>
       <pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
       <description>今天 10 场，最胶着的是步行者 108-109 湖人：交替领先 8 次，打平 7 次，直到终场分差都没超过 5 分。</description>
+    </item>
+    <item>
+      <title>磨下来的胜利，英文怎么说</title>
+      <link>https://20120122.xyz/english/029.html</link>
+      <guid isPermaLink="true">https://20120122.xyz/english/029.html</guid>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
+      <description>grind out 就是靠防守和硬扛，一点点把胜利磨出来。</description>
     </item>
     <item>
       <title>球员工会主席替特伦特说话</title>
@@ -138,12 +145,5 @@
       <guid isPermaLink="true">https://20120122.xyz/digest/014.html</guid>
       <pubDate>Wed, 16 Dec 2026 00:00:00 GMT</pubDate>
       <description>ESPN 解答利拉德第二次血栓风波：联盟审查、病史、球队影响与交易选项。</description>
-    </item>
-    <item>
-      <title>马刺 117-113 骑士</title>
-      <link>https://20120122.xyz/report/2026-12-15.html</link>
-      <guid isPermaLink="true">https://20120122.xyz/report/2026-12-15.html</guid>
-      <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
-      <description>今天 2 场，更胶着的是马刺 117-113 骑士：交替领先 20 次，打平 15 次，直到终场分差都没超过 5 分。</description>
     </item>
 </channel></rss>
