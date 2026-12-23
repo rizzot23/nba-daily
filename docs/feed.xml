@@ -4,7 +4,7 @@
   <link>https://20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Wed, 23 Dec 2026 05:59:32 GMT</lastBuildDate>
+  <lastBuildDate>Wed, 23 Dec 2026 07:11:45 GMT</lastBuildDate>
   <atom:link href="https://20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>雄鹿总经理下课，处罚只是最后一根稻草</title>
@@ -12,6 +12,13 @@
       <guid isPermaLink="true">https://20120122.xyz/digest/021.html</guid>
       <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
       <description>雄鹿在总经理被联盟停职后将其解雇，球队战绩垫底、选秀权被剥夺。</description>
+    </item>
+    <item>
+      <title>猛龙 102-109 奇才</title>
+      <link>https://20120122.xyz/report/2026-12-22.html</link>
+      <guid isPermaLink="true">https://20120122.xyz/report/2026-12-22.html</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 GMT</pubDate>
+      <description>今天 3 场，最胶着的是猛龙 102-109 奇才：交替领先 4 次，打平 6 次，最后 0:58 分差还在 5 分以内。</description>
     </item>
     <item>
       <title>哈特：再不改，交易就会来</title>
@@ -138,12 +145,5 @@
       <guid isPermaLink="true">https://20120122.xyz/report/2026-12-16.html</guid>
       <pubDate>Wed, 16 Dec 2026 00:00:00 GMT</pubDate>
       <description>今天 13 场，最狠的一刻出在奇才 114-119 凯尔特人：塔图姆剩 23 秒投进反超球，此后对手再没得分，全场交替领先 18 次。</description>
-    </item>
-    <item>
-      <title>humble 不是谦虚，是打服</title>
-      <link>https://20120122.xyz/english/024.html</link>
-      <guid isPermaLink="true">https://20120122.xyz/english/024.html</guid>
-      <pubDate>Wed, 16 Dec 2026 00:00:00 GMT</pubDate>
-      <description>humble 作动词时不是「谦虚」，而是把对手打得没脾气、颜面尽失。</description>
     </item>
 </channel></rss>
