@@ -75,6 +75,21 @@ COL = {
 ORDER = ["report", "english", "digest", "ncaa"]
 # 页脚联系邮箱（12-05 用户要求加回；之前「页脚不挂联系方式」的口径作废）
 MAIL = "rizzot@163.com"
+# 12-25 用户定：页脚邮箱由居中改居左，同一行居右加主引导页（20120122.xyz）链接。
+# 新页面走 page() 模板，所有输出页（含历史页/孤儿页）由 normalize_footer() 统一补齐。
+# GUIDE_LINK 是根域，rebase_legacy_domain() 改写旧根域地址时必须先把它挡住。
+GUIDE_URL = "https://20120122.xyz/"
+GUIDE_LINK = f'<a href="{GUIDE_URL}">20120122.xyz</a>'
+FOOT_BOTTOM = (
+    '  <div class="foot-bottom">\n'
+    f'    <span>联系邮箱 · <a href="mailto:{MAIL}">{MAIL}</a></span>\n'
+    f'    <span>项目入口 · {GUIDE_LINK}</span>\n'
+    '  </div>'
+)
+OLD_FOOT_MAIL = (
+    '  <span class="foot-mail">联系邮箱 · <a href="mailto:rizzot@163.com">'
+    'rizzot@163.com</a></span>'
+)
 NAV = [("", "首页"), ("report/", "战报"), ("english/", "英语"),
        ("digest/", "文摘"), ("ncaa/", "留洋")]
 # 样式表加内容指纹：Pages 的 CSS 带 10 分钟缓存，改了样式不加版本号，
@@ -401,7 +416,7 @@ def page(title: str, active: str, content: str, prefix: str = "",
 <footer class="site-foot"><div class="wrap">
   <span><b>球不落</b> ｜ 每天一份 NBA 战报，只写场上发生的事 <span class="foot-rss">｜ <a href="{prefix}subscribe.html">RSS 订阅</a></span></span>
   <span>基于公开赛事资料撰写，与 NBA、NCAA 及任何转播平台无关联。</span>
-  <span class="foot-mail">联系邮箱 · <a href="mailto:{MAIL}">{MAIL}</a></span>
+{FOOT_BOTTOM}
 </div></footer>
 {script}
 </body>
@@ -1020,15 +1035,7 @@ def retitle(p: Path, url: str = "", a: dict | None = None) -> None:
     new = re.sub(r'[ \t]*<div class="wrap back-home"[^>]*>\s*<a [^>]*>.*?</a>\s*</div>\s*\n',
                  "", new, flags=re.S)
     new = re.sub(r'assets/wordmark\.png(?!\?v=)', f'assets/wordmark.png?v={LOGO_VER}', new)
-    # 旧页脚只有两行，补上联系邮箱（幂等；老页面是复制过来的，不补就永远没有）
-    if "rizzot@163.com" not in new and "</div></footer>" in new:
-        new = new.replace(
-            "</div></footer>",
-            f'  <span class="foot-mail">联系邮箱 · <a href="mailto:{MAIL}">{MAIL}</a></span>'
-            "\n</div></footer>", 1)
-    # 早先补过的那批页脚多出一个空行，顺手归一（幂等，纯空白不影响渲染）
-    new = new.replace('</span>\n\n  <span class="foot-mail">',
-                      '</span>\n  <span class="foot-mail">')
+    # 页脚统一交给 normalize_footer()（扫全输出目录，含不进 groups 的旧档页）
     # 历史页的 favicon 也补上指纹（12-05 图标改圆），顺手补 favicon.ico 备用引用
     new = re.sub(r'assets/favicon\.png(?!\?v=)', f'assets/favicon.png?v={ICON_VER}', new)
     if 'rel="alternate icon"' not in new:
@@ -1782,6 +1789,11 @@ def main() -> int:
         (out / "CNAME").write_text(host + "\n", encoding="utf-8")
         print(f"  · 域名绑定 CNAME → {host}")
 
+    # 页脚统一收口：邮箱居左 + 主引导页 20120122.xyz 居右（含历史页/旧档页）
+    foot = normalize_footer(out)
+    if foot:
+        print(f"  · 页脚更新（邮箱居左+引导页链接居右）：{foot} 个页面")
+
     # 历史战报页是复制/回取的原文件、没走 page() 外壳；统一扫一遍补齐埋点，
     # 否则那几十篇归档页永远统计不到。
     inj = inject_analytics(out)
@@ -1811,6 +1823,40 @@ def main() -> int:
     return 0
 
 
+def normalize_footer(out: pathlib.Path) -> int:
+    """全站页脚收口（12-25）：联系邮箱居左 + 主引导页 20120122.xyz 居右。
+
+    扫输出目录所有 HTML（历史页、不进 groups 的旧档页也覆盖），幂等：
+      1. 有页脚但缺邮箱的老页 → 在 </div></footer> 前补旧式邮箱行；
+      2. span.foot-mail（独占一行、居中）→ div.foot-bottom（左右一行）；
+      3. 引导页链接若被 rebase 误改成了主站域名 → 改回 GUIDE_URL。
+    """
+    n = 0
+    for p in out.rglob("*.html"):
+        if not p.is_file():
+            continue
+        s = p.read_text(encoding="utf-8")
+        if "</div></footer>" not in s:
+            continue
+        old = s
+        if 'class="foot-bottom"' not in s:
+            if "rizzot@163.com" not in s:
+                s = s.replace("</div></footer>",
+                              OLD_FOOT_MAIL + "\n</div></footer>", 1)
+            s = s.replace('</span>\n\n  <span class="foot-mail">',
+                          '</span>\n  <span class="foot-mail">')
+            s = re.sub(
+                r'[ \t]*<span class="foot-mail">联系邮箱 · <a href="mailto:[^"]+">[^<]+</a></span>',
+                FOOT_BOTTOM, s, count=1)
+        s = re.sub(
+            r'<span>项目入口 · <a href="[^"]+">20120122\.xyz</a></span>',
+            f'<span>项目入口 · {GUIDE_LINK}</span>', s)
+        if s != old:
+            p.write_text(s, encoding="utf-8", newline="\n")
+            n += 1
+    return n
+
+
 LEGACY_SITE_BASE = "https://20120122.xyz"
 
 
@@ -1825,14 +1871,19 @@ def rebase_legacy_domain(out: pathlib.Path) -> int:
     if new_base == LEGACY_SITE_BASE:
         return 0
     n = 0
+    # 页脚「项目入口 · 20120122.xyz」链接的是根域引导页，不是旧站点遗留地址，
+    # 先占位挡住，不能跟着 rebase 成主站域名（12-25 实测会被误伤）。
+    guard = "\x00GUIDE_LINK\x00"
     for p in out.rglob("*.html"):
         if not p.is_file():
             continue
         s = p.read_text(encoding="utf-8")
-        if LEGACY_SITE_BASE not in s:
+        masked = s.replace(GUIDE_LINK, guard)
+        if LEGACY_SITE_BASE not in masked:
             continue
-        s2 = s.replace(LEGACY_SITE_BASE + "/", new_base + "/")
+        s2 = masked.replace(LEGACY_SITE_BASE + "/", new_base + "/")
         s2 = s2.replace('"' + LEGACY_SITE_BASE + '"', '"' + new_base + '"')
+        s2 = s2.replace(guard, GUIDE_LINK)
         if s2 != s:
             p.write_text(s2, encoding="utf-8", newline="\n")
             n += 1

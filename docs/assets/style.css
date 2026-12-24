@@ -237,7 +237,9 @@ img { max-width: 100%; }
   grid-template-columns: repeat(4, 1fr);
   gap: clamp(12px, 1.8vw, 18px);
   padding-top: clamp(24px, 3.4vw, 34px);
-  padding-bottom: clamp(48px, 6.5vw, 72px);
+  /* 12-25 用户指出：上（栏目横线下→卡片）与下（卡片→底部横线）间距不一样，
+     原 34px vs 70px。改成上下同值，让两条横线到卡片等距。 */
+  padding-bottom: clamp(24px, 3.4vw, 34px);
   border-bottom: 1px solid var(--line);
 }
 @media (max-width: 1080px) and (min-width: 761px) {
@@ -963,15 +965,20 @@ img { max-width: 100%; }
   gap: 12px 18px;
   flex-wrap: wrap;
 }
-/* 只给前两句限宽（左右各占一半）。foot-mail 必须排除：`.wrap > span` 是
-   0-2-1 优先级、`.foot-mail` 是 0-2-0，max-width 会把邮箱行压回 520px，
-   于是「居中」其实变成靠左、中心偏左半屏（12-05 实测 rightgap 474px）。 */
-.site-foot .wrap > span:not(.foot-mail) { max-width: 520px; }
-/* 12-05 用户要求页脚加回联系邮箱：独占一行，不跟左边那句抢宽度。
-   放在 flex 里用 flex-basis:100% 换行；窄屏 .wrap 已是 column，自然落在最后。
-   12-05 追加「邮箱居中」：整行 + text-align:center（桌面两端对齐的 flex 里
-   不加 text-align 会贴左）。 */
-.site-foot .foot-mail { flex: 0 0 100%; max-width: none; text-align: center; }
+/* 只给前两句限宽（左右各占一半）；页脚底行是 div.foot-bottom，不在 span 选择器内。 */
+.site-foot .wrap > span { max-width: 520px; }
+/* 12-05 加回联系邮箱：独占一行，不跟上面两句抢宽度（flex-basis:100% 换行）。
+   12-25 用户定：邮箱由居中改居左，同一行居右放主引导页 20120122.xyz 的链接；
+   窄屏放不下时左右两项各自折行（左对齐）。 */
+.site-foot .foot-bottom {
+  flex: 0 0 100%;
+  max-width: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 18px;
+}
 /* 12-06 用户反馈：手机上「RSS 订阅」被拆成「RSS」+「订阅」两截。品牌句改回
    「NBA 战报」（少一个字），同时把「｜ RSS 订阅」整块设成不可断，窄屏只会
    整块折到下一行，不会把词切开。 */
@@ -1013,7 +1020,7 @@ img { max-width: 100%; }
   .section-head h2 { font-size: 18px; }
   .section-head span { font-size: 10px; }
 
-  .columns { grid-template-columns: 1fr; gap: 10px; padding-top: 16px; padding-bottom: 40px; }
+  .columns { grid-template-columns: 1fr; gap: 10px; padding-top: 16px; padding-bottom: 16px; }
   .col { min-height: 0; padding: 20px 18px 16px; }
   .col-no { font-size: 22px; right: 16px; top: 15px; }
   .col h3 { font-size: 19px; margin-bottom: 7px; }
