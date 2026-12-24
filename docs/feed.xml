@@ -4,8 +4,15 @@
   <link>https://20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Thu, 24 Dec 2026 02:21:42 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 24 Dec 2026 06:01:08 GMT</lastBuildDate>
   <atom:link href="https://20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>耐克终止合约，杜兰特仍念旧情</title>
+      <link>https://20120122.xyz/digest/022.html</link>
+      <guid isPermaLink="true">https://20120122.xyz/digest/022.html</guid>
+      <pubDate>Thu, 24 Dec 2026 00:00:00 GMT</pubDate>
+      <description>耐克因杜兰特投资竞争性青少年联赛而终止合作，杜兰特赛后表态希望和解。</description>
+    </item>
     <item>
       <title>雄鹿总经理下课，处罚只是最后一根稻草</title>
       <link>https://20120122.xyz/digest/021.html</link>
@@ -138,12 +145,5 @@
       <guid isPermaLink="true">https://20120122.xyz/report/2026-12-17.html</guid>
       <pubDate>Thu, 17 Dec 2026 00:00:00 GMT</pubDate>
       <description>今天 3 场，最胶着的是独行侠 108-111 76人：交替领先 7 次，打平 10 次，直到终场分差都没超过 5 分。</description>
-    </item>
-    <item>
-      <title>落后 19 分也能翻：rally</title>
-      <link>https://20120122.xyz/english/025.html</link>
-      <guid isPermaLink="true">https://20120122.xyz/english/025.html</guid>
-      <pubDate>Thu, 17 Dec 2026 00:00:00 GMT</pubDate>
-      <description>rally 作动词，就是落后一大截之后一路打回去、把比分反超。</description>
     </item>
 </channel></rss>
