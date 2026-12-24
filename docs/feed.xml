@@ -4,7 +4,7 @@
   <link>https://20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Wed, 23 Dec 2026 15:42:11 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 24 Dec 2026 02:21:42 GMT</lastBuildDate>
   <atom:link href="https://20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>雄鹿总经理下课，处罚只是最后一根稻草</title>
@@ -19,6 +19,13 @@
       <guid isPermaLink="true">https://20120122.xyz/report/2026-12-22.html</guid>
       <pubDate>Tue, 22 Dec 2026 00:00:00 GMT</pubDate>
       <description>今天 3 场，最胶着的是猛龙 102-109 奇才：交替领先 4 次，打平 6 次，最后 0:58 分差还在 5 分以内。</description>
+    </item>
+    <item>
+      <title>追平生涯最高，用 match 不用 tie</title>
+      <link>https://20120122.xyz/english/030.html</link>
+      <guid isPermaLink="true">https://20120122.xyz/english/030.html</guid>
+      <pubDate>Tue, 22 Dec 2026 00:00:00 GMT</pubDate>
+      <description>match 在体育报道里最常用的一层意思不是「比赛」，而是「追平」——追平个人最高分、赛季最佳、某项纪录。</description>
     </item>
     <item>
       <title>哈特：再不改，交易就会来</title>
@@ -138,12 +145,5 @@
       <guid isPermaLink="true">https://20120122.xyz/english/025.html</guid>
       <pubDate>Thu, 17 Dec 2026 00:00:00 GMT</pubDate>
       <description>rally 作动词，就是落后一大截之后一路打回去、把比分反超。</description>
-    </item>
-    <item>
-      <title>东契奇复出首节独得31分</title>
-      <link>https://20120122.xyz/digest/015.html</link>
-      <guid isPermaLink="true">https://20120122.xyz/digest/015.html</guid>
-      <pubDate>Thu, 17 Dec 2026 00:00:00 GMT</pubDate>
-      <description>东契奇伤愈复出，首节个人得分超过森林狼全队。</description>
     </item>
 </channel></rss>
