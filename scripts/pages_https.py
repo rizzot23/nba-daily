@@ -23,7 +23,7 @@ import urllib.error
 import urllib.request
 
 ROOT = None  # set in main
-DOMAIN = "20120122.xyz"
+DOMAIN = "nba.20120122.xyz"
 
 
 def repo_of(root: str) -> tuple[str, str]:

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://20120122.xyz/sitemap.xml
+Sitemap: https://nba.20120122.xyz/sitemap.xml

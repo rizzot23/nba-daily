@@ -116,7 +116,8 @@ def site_files() -> list[pathlib.Path]:
     out: list[pathlib.Path] = []
     # 留洋的脚本与名单也要推：云端每周三/六会用它们重出稿，
     # 只推 docs/ 的话下一期就把本机补的数据覆盖回去了。
-    for rel in ("scripts/site_build.py", "scripts/site_style.css",
+    for rel in ("site.config.json", "scripts/link_check.py", "scripts/pages_https.py",
+                "scripts/site_build.py", "scripts/site_style.css",
                 # 正文朗读脚本：云端重建页面时要把它复制进 docs/assets/，
                 # 少推一次线上就 404（12-05 加）
                 "scripts/read.js",
@@ -324,7 +325,7 @@ def main() -> int:
     except urllib.error.HTTPError as e:
         pages = f"Pages 构建请求返回 {e.code}（多半是并发中，稍后会自动重建）"
     print(f"\n推送完成：{commit['sha'][:10]}｜{pages}")
-    print("线上约 1 分钟后刷新：https://20120122.xyz")
+    print("线上约 1 分钟后刷新：https://nba.20120122.xyz")
     return 0
 
 

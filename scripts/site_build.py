@@ -44,7 +44,7 @@ LF_EXTS = {".html", ".htm", ".xml", ".txt", ".json", ".css", ".js"}
 
 # 线上正式域名：canonical / og:url / sitemap / robots 都用它。
 # main() 读到 site.config.json 的 base_url 时会覆盖。
-SITE_BASE = "https://20120122.xyz"
+SITE_BASE = "https://nba.20120122.xyz"
 # GoatCounter 前端埋点（2026-12-15 用户定）：无 Cookie，只统计执行了 JS 的浏览器访问。
 # 全站统一从 <head> 注入；历史战报页等不重写的页面由 build 末尾的 inject_analytics 补上，
 # 判断标记是 data-goatcounter，重复重建不会叠加。
@@ -822,7 +822,7 @@ def write_subscribe(out: Path, base: str) -> None:
     没有公众号推送、也没有邮件列表，RSS 是唯一的「订阅」；但把地址和阅读器
     说明塞在首页卡片里既挤又难看，所以单独一页，首页只留页脚入口。
     """
-    host = base.rstrip("/") if base and "example.com" not in base else "https://20120122.xyz"
+    host = base.rstrip("/") if base and "example.com" not in base else "https://nba.20120122.xyz"
     feed = f"{host}/feed.xml"
     body = f"""<main class="archive wrap sub-page" id="main" style="--col-color:var(--brand-ink)">
   <div class="archive-head">
@@ -855,7 +855,7 @@ def write_subscribe(out: Path, base: str) -> None:
 
   <section class="sub-sec">
     <h2>在阅读器里添加</h2>
-    <p>找到「添加订阅源 / Add feed / Add subscription」，把上面复制的地址粘进去。多数阅读器也认域名，直接输 <code>20120122.xyz</code> 会自动找到 <code>/feed.xml</code>。</p>
+    <p>找到「添加订阅源 / Add feed / Add subscription」，把上面复制的地址粘进去。多数阅读器也认域名，直接输 <code>nba.20120122.xyz</code> 会自动找到 <code>/feed.xml</code>。</p>
   </section>
 
   <section class="sub-sec">
@@ -1788,6 +1788,13 @@ def main() -> int:
     if inj:
         print(f"  · 补加访问统计脚本：{inj} 个页面")
 
+    # 12-24 主域从根域切到 nba.20120122.xyz：历史页只复制不重写，正文里的绝对地址
+    # （canonical / og:url / 头图 / RSS 源）还指着旧根域，统一换掉（幂等，不碰
+    # goatcounter 统计域名，因为只精确匹配带协议的旧站点地址）。
+    reb = rebase_legacy_domain(out)
+    if reb:
+        print(f"  · 历史页旧域名改写：{reb} 个页面")
+
     # 换行统一成 LF（见 lf_normalize 注释）：不做这步，Windows 上重建一次
     # 全站文件字节就变，push 会把几十个「没改」的页面重传。
     fixed = lf_normalize(out)
@@ -1802,6 +1809,34 @@ def main() -> int:
     if args.publish:
         do_publish(out)
     return 0
+
+
+LEGACY_SITE_BASE = "https://20120122.xyz"
+
+
+def rebase_legacy_domain(out: pathlib.Path) -> int:
+    """把输出目录 HTML 里写死的旧站点根地址换成当前 SITE_BASE（12-24 换主域用）。
+
+    历史页（不重写正文的那批）里的 canonical / og:url / JSON-LD 是当时生成的，
+    这里只替换带协议的绝对地址，不碰 `20120122.goatcounter.com` 这类别的域名。
+    幂等，重复跑不叠加。
+    """
+    new_base = SITE_BASE.rstrip("/")
+    if new_base == LEGACY_SITE_BASE:
+        return 0
+    n = 0
+    for p in out.rglob("*.html"):
+        if not p.is_file():
+            continue
+        s = p.read_text(encoding="utf-8")
+        if LEGACY_SITE_BASE not in s:
+            continue
+        s2 = s.replace(LEGACY_SITE_BASE + "/", new_base + "/")
+        s2 = s2.replace('"' + LEGACY_SITE_BASE + '"', '"' + new_base + '"')
+        if s2 != s:
+            p.write_text(s2, encoding="utf-8", newline="\n")
+            n += 1
+    return n
 
 
 def inject_analytics(out: pathlib.Path) -> int:

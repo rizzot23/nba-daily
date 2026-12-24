@@ -1,7 +1,7 @@
 """全站链接体检：从 sitemap.xml + 首页出发，把站内链接、图片、样式、脚本挨个请求一遍。
 
 用法：
-    python scripts/link_check.py                # 查线上（默认 https://20120122.xyz）
+    python scripts/link_check.py                # 查线上（默认 https://nba.20120122.xyz）
     python scripts/link_check.py --local        # 查本地 docs/ 目录（离线，不请求网络）
     python scripts/link_check.py --base https://xxx/  # 查别的域名（比如预览站）
 
@@ -120,7 +120,7 @@ def online_check(base: str) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="站内链接体检")
-    ap.add_argument("--base", default="https://20120122.xyz/")
+    ap.add_argument("--base", default="https://nba.20120122.xyz/")
     ap.add_argument("--local", action="store_true", help="离线检查本地 docs/")
     a = ap.parse_args()
     return local_check() if a.local else online_check(a.base)
