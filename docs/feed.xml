@@ -4,7 +4,7 @@
   <link>https://nba.20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Thu, 24 Dec 2026 16:32:02 GMT</lastBuildDate>
+  <lastBuildDate>Fri, 25 Dec 2026 02:19:54 GMT</lastBuildDate>
   <atom:link href="https://nba.20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>耐克终止合约，杜兰特仍念旧情</title>
@@ -19,6 +19,13 @@
       <guid isPermaLink="true">https://nba.20120122.xyz/report/2026-12-23.html</guid>
       <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
       <description>今天 15 场，最胶着的是开拓者 104-107 凯尔特人：交替领先 16 次，打平 13 次，打到加时才分出胜负，凯尔特人一度落后 12 分。</description>
+    </item>
+    <item>
+      <title>put away：把比赛彻底拿下</title>
+      <link>https://nba.20120122.xyz/english/031.html</link>
+      <guid isPermaLink="true">https://nba.20120122.xyz/english/031.html</guid>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
+      <description>put the game away 就是在对手还没放弃时一波把分差拉开，把胜利锁进兜里。</description>
     </item>
     <item>
       <title>雄鹿总经理下课，处罚只是最后一根稻草</title>
@@ -138,12 +145,5 @@
       <guid isPermaLink="true">https://nba.20120122.xyz/digest/016.html</guid>
       <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
       <description>NBA 提议新扩军选秀方案：球队可用三个次轮签保住全队。</description>
-    </item>
-    <item>
-      <title>中国球员留洋周报 · 2026 年 12 月 12 日 — 12 月 18 日</title>
-      <link>https://nba.20120122.xyz/ncaa/2026-12-12_2026-12-18.html</link>
-      <guid isPermaLink="true">https://nba.20120122.xyz/ncaa/2026-12-12_2026-12-18.html</guid>
-      <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
-      <description>19 人 · 17 场比赛</description>
     </item>
 </channel></rss>
