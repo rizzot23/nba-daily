@@ -4,8 +4,15 @@
   <link>https://nba.20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Fri, 25 Dec 2026 02:19:54 GMT</lastBuildDate>
+  <lastBuildDate>Fri, 25 Dec 2026 05:57:58 GMT</lastBuildDate>
   <atom:link href="https://nba.20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>库里带伤硬扛，勇士仍难止颓</title>
+      <link>https://nba.20120122.xyz/digest/023.html</link>
+      <guid isPermaLink="true">https://nba.20120122.xyz/digest/023.html</guid>
+      <pubDate>Fri, 25 Dec 2026 00:00:00 GMT</pubDate>
+      <description>库里右肘肿胀仍出战，勇士不敌快船，伤情与球队困境交织。</description>
+    </item>
     <item>
       <title>耐克终止合约，杜兰特仍念旧情</title>
       <link>https://nba.20120122.xyz/digest/022.html</link>
@@ -138,12 +145,5 @@
       <guid isPermaLink="true">https://nba.20120122.xyz/english/026.html</guid>
       <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
       <description>wire-to-wire＝从跳球第一个回合开始领先，到终场哨响都没让出过领先，赛后稿里夸球队「从头压到尾」最常用它。</description>
-    </item>
-    <item>
-      <title>扩军选秀新玩法：拿次轮签保住全队</title>
-      <link>https://nba.20120122.xyz/digest/016.html</link>
-      <guid isPermaLink="true">https://nba.20120122.xyz/digest/016.html</guid>
-      <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
-      <description>NBA 提议新扩军选秀方案：球队可用三个次轮签保住全队。</description>
     </item>
 </channel></rss>
