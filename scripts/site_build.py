@@ -83,7 +83,7 @@ GUIDE_LINK = f'<a href="{GUIDE_URL}">20120122.xyz</a>'
 FOOT_BOTTOM = (
     '  <div class="foot-bottom">\n'
     f'    <span>联系邮箱 · <a href="mailto:{MAIL}">{MAIL}</a></span>\n'
-    f'    <span>项目入口 · {GUIDE_LINK}</span>\n'
+    f'    <span>{GUIDE_LINK}</span>\n'
     '  </div>'
 )
 OLD_FOOT_MAIL = (
@@ -1848,9 +1848,10 @@ def normalize_footer(out: pathlib.Path) -> int:
             s = re.sub(
                 r'[ \t]*<span class="foot-mail">联系邮箱 · <a href="mailto:[^"]+">[^<]+</a></span>',
                 FOOT_BOTTOM, s, count=1)
+        # 12-25 用户定：去掉「项目入口 ·」前缀，只留 20120122.xyz（已有新版也归一，幂等）
         s = re.sub(
-            r'<span>项目入口 · <a href="[^"]+">20120122\.xyz</a></span>',
-            f'<span>项目入口 · {GUIDE_LINK}</span>', s)
+            r'<span>(?:项目入口 · )?<a href="[^"]+">20120122\.xyz</a></span>',
+            f'<span>{GUIDE_LINK}</span>', s)
         if s != old:
             p.write_text(s, encoding="utf-8", newline="\n")
             n += 1
@@ -1871,7 +1872,7 @@ def rebase_legacy_domain(out: pathlib.Path) -> int:
     if new_base == LEGACY_SITE_BASE:
         return 0
     n = 0
-    # 页脚「项目入口 · 20120122.xyz」链接的是根域引导页，不是旧站点遗留地址，
+    # 页脚「20120122.xyz」链接的是根域引导页，不是旧站点遗留地址，
     # 先占位挡住，不能跟着 rebase 成主站域名（12-25 实测会被误伤）。
     guard = "\x00GUIDE_LINK\x00"
     for p in out.rglob("*.html"):
