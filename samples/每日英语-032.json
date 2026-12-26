@@ -1,0 +1,84 @@
+{
+  "no": 32,
+  "date": "2026-12-26",
+  "date_label": "2026 年 12 月 26 日 · 词库",
+  "mode": "lexicon",
+  "word": "double-double",
+  "theme": "数据",
+  "title": "double-double：两双",
+  "summary": "两项数据上双——得分篮板，或者得分助攻。",
+  "context_lead": "double 出现两次，说的就是「两项都 double（上双）」。这个构词非常直白，几乎是把统计表念出来。",
+  "context_bullets": [
+    "它诞生于统计表变得易读的年代：报纸每天登 box score，一看「18 分 12 篮板」，两个数字都是两位数，就有了这个词。",
+    "往上还有 triple-double（三双）、quadruple-double（四双，NBA 历史上极少）。数字越大，词越少用，因为稀有。"
+  ],
+  "context_close": "比赛结束看数据：22 分 14 篮板——解说会说「another double-double for the big man」，语气平淡，像在报天气。",
+  "cn_link": [
+    "大陆叫「两双」——两项数据「双」了。台湾叫「双十」——两个「十」。同一个概念，一个数项目（两），一个数数字（十）。",
+    "「双十」在台湾还有一层政治联想（双十节），所以球评用这个词时语气很自然，球迷也不会觉得奇怪。一个体育词能在另一种语言里和节日撞名，算是意外的巧合。"
+  ],
+  "sec_cn": "中文里怎么叫它",
+  "quote": "Another double-double — 22 and 14, and he sat out the fourth.",
+  "quote_source": "词库例句（一球不落自写，非赛事原文）",
+  "other_quotes": [],
+  "meaning": "double-double = 两双：一场比赛里有两项技术统计达到两位数（最常见是得分+篮板、得分+助攻）。",
+  "contrast_intro": "",
+  "contrast": [],
+  "extra": [],
+  "why_title": "为什么只说 22 and 14",
+  "why": [
+    "「22 and 14」是英语报数据的固定说法：只说数字，不说单位，听的人自己知道是分和篮板。这是解说之间的默契，不是省略。"
+  ],
+  "examples": [
+    {
+      "tag": "赛场",
+      "en": "He's averaging a double-double for the season.",
+      "cn": "他这赛季场均两双。"
+    },
+    {
+      "tag": "口语",
+      "en": "Ten more rebounds and he's got it.",
+      "cn": "再抢十个篮板，他就两双了。"
+    }
+  ],
+  "takeaway": "**两双就是两项上双；大陆数项目，台湾数数字。**",
+  "closing": "下一期换一个词。",
+  "source_note": "词库条目、释义与例句均为原创讲解，不引用赛事原文。",
+  "disclaimer": "本文内容基于公开篮球资料独立撰写，与 NBA 及任何转播平台无关联。",
+  "generated_at": "2026-12-26T10:09:27+08:00",
+  "_words_history": [
+    "每日英语-001 hold off（2026-11-07）",
+    "每日英语-002 snap（2026-11-11）",
+    "每日英语-003 shy of（2026-11-13）",
+    "每日英语-004 seal（2026-11-18）",
+    "每日英语-005 squander（2026-11-22）",
+    "每日英语-006 clinch（2026-11-24）",
+    "每日英语-007 for good（2026-12-01）",
+    "每日英语-008 coast to（2026-12-02）",
+    "每日英语-009 tune up（2026-12-03）",
+    "每日英语-010 spoil（2026-12-04）",
+    "每日英语-011 run into（2026-12-05）",
+    "每日英语-012 down the stretch（2026-12-06）",
+    "每日英语-013 alley-oop（2026-12-07）",
+    "每日英语-014 pick-and-roll（2026-12-08）",
+    "每日英语-015 claw back（2026-12-07）",
+    "每日英语-016 let on（2026-12-08）",
+    "每日英语-017 squeak past（2026-12-10）",
+    "每日英语-018 dagger（2026-12-12）",
+    "每日英语-019 settle for（2026-12-11）",
+    "每日英语-020 go-ahead（2026-12-12）",
+    "每日英语-021 turnover（2026-12-13）",
+    "每日英语-022 at the buzzer（2026-12-14）",
+    "每日英语-023 skid（2026-12-15）",
+    "每日英语-024 humble（2026-12-16）",
+    "每日英语-025 rally（2026-12-17）",
+    "每日英语-026 wire-to-wire（2026-12-18）",
+    "每日英语-027 short-handed（2026-12-19）",
+    "每日英语-028 ice the win（2026-12-20）",
+    "每日英语-029 grind out（2026-12-21）",
+    "每日英语-030 match（2026-12-22）",
+    "每日英语-031 put away（2026-12-23）",
+    "032 double-double（2026-12-26）"
+  ],
+  "placeholder": true
+}
