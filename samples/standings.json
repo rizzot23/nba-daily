@@ -1,7 +1,7 @@
 {
   "season": "2026–27",
   "season_year": 2027,
-  "fetched_at": "2026-12-26 10:09",
+  "fetched_at": "2026-12-26 13:51",
   "source": "ESPN",
   "conferences": [
     {
@@ -23,6 +23,19 @@
           "zone": "po"
         },
         {
+          "abbr": "PHI",
+          "name": "76人",
+          "en": "Philadelphia 76ers",
+          "wins": 20,
+          "losses": 11,
+          "pct": 0.6452,
+          "gb": "3.0",
+          "l10": "4-6",
+          "streak": "W1",
+          "rank": 2,
+          "zone": "po"
+        },
+        {
           "abbr": "MIA",
           "name": "热火",
           "en": "Miami Heat",
@@ -31,19 +44,6 @@
           "pct": 0.6452,
           "gb": "3.0",
           "l10": "6-4",
-          "streak": "L2",
-          "rank": 2,
-          "zone": "po"
-        },
-        {
-          "abbr": "PHI",
-          "name": "76人",
-          "en": "Philadelphia 76ers",
-          "wins": 19,
-          "losses": 11,
-          "pct": 0.6333,
-          "gb": "3.5",
-          "l10": "3-7",
           "streak": "L2",
           "rank": 3,
           "zone": "po"
@@ -229,11 +229,11 @@
           "name": "湖人",
           "en": "Los Angeles Lakers",
           "wins": 23,
-          "losses": 7,
-          "pct": 0.7667,
-          "gb": "2.5",
+          "losses": 8,
+          "pct": 0.7419,
+          "gb": "3.0",
           "l10": "7-3",
-          "streak": "L1",
+          "streak": "L2",
           "rank": 2,
           "zone": "po"
         },
@@ -255,11 +255,11 @@
           "name": "森林狼",
           "en": "Minnesota Timberwolves",
           "wins": 21,
-          "losses": 10,
-          "pct": 0.6774,
-          "gb": "5.0",
-          "l10": "6-4",
-          "streak": "W1",
+          "losses": 11,
+          "pct": 0.6562,
+          "gb": "5.5",
+          "l10": "5-5",
+          "streak": "L1",
           "rank": 4,
           "zone": "po"
         },
@@ -319,12 +319,12 @@
           "abbr": "OKC",
           "name": "雷霆",
           "en": "Oklahoma City Thunder",
-          "wins": 16,
+          "wins": 17,
           "losses": 14,
-          "pct": 0.5333,
-          "gb": "9.5",
+          "pct": 0.5484,
+          "gb": "9.0",
           "l10": "6-4",
-          "streak": "W1",
+          "streak": "W2",
           "rank": 9,
           "zone": "playin"
         },

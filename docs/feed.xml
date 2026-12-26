@@ -4,7 +4,7 @@
   <link>https://nba.20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Sat, 26 Dec 2026 02:09:28 GMT</lastBuildDate>
+  <lastBuildDate>Sat, 26 Dec 2026 05:51:09 GMT</lastBuildDate>
   <atom:link href="https://nba.20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>double-double：两双</title>
@@ -12,6 +12,13 @@
       <guid isPermaLink="true">https://nba.20120122.xyz/english/032.html</guid>
       <pubDate>Sat, 26 Dec 2026 00:00:00 GMT</pubDate>
       <description>两项数据上双——得分篮板，或者得分助攻。</description>
+    </item>
+    <item>
+      <title>圣诞夜，文班在麦迪逊广场花园顶住</title>
+      <link>https://nba.20120122.xyz/digest/024.html</link>
+      <guid isPermaLink="true">https://nba.20120122.xyz/digest/024.html</guid>
+      <pubDate>Sat, 26 Dec 2026 00:00:00 GMT</pubDate>
+      <description>文班带伤砍下41分，马刺客场击败卫冕冠军尼克斯。</description>
     </item>
     <item>
       <title>库里带伤硬扛，勇士仍难止颓</title>
@@ -138,12 +145,5 @@
       <guid isPermaLink="true">https://nba.20120122.xyz/digest/017.html</guid>
       <pubDate>Sat, 19 Dec 2026 00:00:00 GMT</pubDate>
       <description>尼克斯负奇才后，主帅布朗罕见公开批评先发五人的竞争心和专注度。</description>
-    </item>
-    <item>
-      <title>公牛 111-107 马刺</title>
-      <link>https://nba.20120122.xyz/report/2026-12-18.html</link>
-      <guid isPermaLink="true">https://nba.20120122.xyz/report/2026-12-18.html</guid>
-      <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
-      <description>今天 12 场，最胶着的是公牛 111-107 马刺：交替领先 22 次，打平 17 次，直到终场分差都没超过 5 分。</description>
     </item>
 </channel></rss>
