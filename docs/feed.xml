@@ -4,7 +4,7 @@
   <link>https://nba.20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Sat, 26 Dec 2026 15:35:34 GMT</lastBuildDate>
+  <lastBuildDate>Sat, 26 Dec 2026 15:54:58 GMT</lastBuildDate>
   <atom:link href="https://nba.20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>double-double：两双</title>
@@ -33,13 +33,6 @@
       <guid isPermaLink="true">https://nba.20120122.xyz/digest/023.html</guid>
       <pubDate>Fri, 25 Dec 2026 00:00:00 GMT</pubDate>
       <description>库里右肘肿胀仍出战，勇士不敌快船，伤情与球队困境交织。</description>
-    </item>
-    <item>
-      <title>中国球员留洋周报 · 2026 年 12 月 23 日 — 12 月 25 日</title>
-      <link>https://nba.20120122.xyz/ncaa/2026-12-23_2026-12-25.html</link>
-      <guid isPermaLink="true">https://nba.20120122.xyz/ncaa/2026-12-23_2026-12-25.html</guid>
-      <pubDate>Fri, 25 Dec 2026 00:00:00 GMT</pubDate>
-      <description>19 人 · 0 场比赛</description>
     </item>
     <item>
       <title>耐克终止合约，杜兰特仍念旧情</title>
@@ -145,5 +138,12 @@
       <guid isPermaLink="true">https://nba.20120122.xyz/report/2026-12-19.html</guid>
       <pubDate>Sat, 19 Dec 2026 00:00:00 GMT</pubDate>
       <description>今天 4 场，最值得看的是开拓者 119-108 黄蜂：交替领先 8 次，打平 8 次，打到加时才分出胜负，开拓者一度落后 12 分。</description>
+    </item>
+    <item>
+      <title>短兵少将，不是手短</title>
+      <link>https://nba.20120122.xyz/english/027.html</link>
+      <guid isPermaLink="true">https://nba.20120122.xyz/english/027.html</guid>
+      <pubDate>Sat, 19 Dec 2026 00:00:00 GMT</pubDate>
+      <description>short-handed 说的是球队缺人、主力不齐，跟手长手短一点关系都没有。</description>
     </item>
 </channel></rss>

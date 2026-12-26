@@ -105,6 +105,11 @@ def has_any_game(start: date, end: date) -> bool:
     判据必须看原始赛程，不能看生成结果：生成失败和真没比赛都会得到空列表，
     前者要报错、后者要静默跳过。人工补录的美高/NJCAA 没有接口（见 MEMORY），
     只在 cn_ncaa_players.json 的 manual_games 里，必须一起算。
+
+    12-26 踩坑：原来只要 scoreboard(day) 非空就算「有比赛」——12-23 全美有
+    10 场（Seton Hall/St John's 等），但 13 个中国球员所在队一场没打，
+    12-24/25 圣诞假期 0 场，结果闸门没拦住，出了一期「19 人 · 0 场」空周报。
+    改成只认「名单内球队」的已终场比赛（跟 collect() 的命中条件一致）。
     """
     try:
         if str(ROOT / "scripts") not in sys.path:
@@ -113,19 +118,26 @@ def has_any_game(start: date, end: date) -> bool:
     except Exception as e:
         print(f"  赛程检查失败，按有比赛处理：{e}")
         return True
-    d = start
-    while d <= end:
-        try:
-            if ncaa_cn.scoreboard(d):
-                return True
-        except Exception:
-            pass
-        d += timedelta(days=1)
     try:
         cfg = json.loads((ROOT / "scripts" / "cn_ncaa_players.json")
                          .read_text(encoding="utf-8"))
     except Exception:
         return True
+    team_ids = {str(p.get("team_id")) for p in (cfg.get("players") or [])
+                if p.get("level") == "D1" and p.get("team_id")}
+    if not team_ids:      # 名单读不到就别拦，宁可多出一期也别整季停更
+        return True
+    d = start
+    while d <= end:
+        try:
+            for ev in ncaa_cn.scoreboard(d):
+                meta = ncaa_cn.event_meta(ev)
+                if ("FINAL" in str(meta.get("state", ""))
+                        and any(tid in meta.get("teams", {}) for tid in team_ids)):
+                    return True
+        except Exception:
+            pass
+        d += timedelta(days=1)
     for mg in (cfg.get("manual_games") or {}).get("entries") or []:
         try:
             md = date.fromisoformat(str(mg.get("date") or "")[:10])
