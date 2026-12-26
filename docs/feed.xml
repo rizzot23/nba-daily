@@ -4,7 +4,7 @@
   <link>https://nba.20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Sat, 26 Dec 2026 05:51:09 GMT</lastBuildDate>
+  <lastBuildDate>Sat, 26 Dec 2026 07:13:34 GMT</lastBuildDate>
   <atom:link href="https://nba.20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>double-double：两双</title>
@@ -19,6 +19,13 @@
       <guid isPermaLink="true">https://nba.20120122.xyz/digest/024.html</guid>
       <pubDate>Sat, 26 Dec 2026 00:00:00 GMT</pubDate>
       <description>文班带伤砍下41分，马刺客场击败卫冕冠军尼克斯。</description>
+    </item>
+    <item>
+      <title>雷霆 114-107 森林狼</title>
+      <link>https://nba.20120122.xyz/report/2026-12-25.html</link>
+      <guid isPermaLink="true">https://nba.20120122.xyz/report/2026-12-25.html</guid>
+      <pubDate>Fri, 25 Dec 2026 00:00:00 GMT</pubDate>
+      <description>今天 5 场，最胶着的是雷霆 114-107 森林狼：交替领先 16 次，打平 12 次，最后 0:14 分差还在 5 分以内，雷霆一度落后 12 分。</description>
     </item>
     <item>
       <title>库里带伤硬扛，勇士仍难止颓</title>
@@ -138,12 +145,5 @@
       <guid isPermaLink="true">https://nba.20120122.xyz/english/027.html</guid>
       <pubDate>Sat, 19 Dec 2026 00:00:00 GMT</pubDate>
       <description>short-handed 说的是球队缺人、主力不齐，跟手长手短一点关系都没有。</description>
-    </item>
-    <item>
-      <title>布朗点名先发：缺的是竞争心</title>
-      <link>https://nba.20120122.xyz/digest/017.html</link>
-      <guid isPermaLink="true">https://nba.20120122.xyz/digest/017.html</guid>
-      <pubDate>Sat, 19 Dec 2026 00:00:00 GMT</pubDate>
-      <description>尼克斯负奇才后，主帅布朗罕见公开批评先发五人的竞争心和专注度。</description>
     </item>
 </channel></rss>

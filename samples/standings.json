@@ -1,7 +1,7 @@
 {
   "season": "2026–27",
   "season_year": 2027,
-  "fetched_at": "2026-12-26 13:51",
+  "fetched_at": "2026-12-26 15:13",
   "source": "ESPN",
   "conferences": [
     {
@@ -255,11 +255,11 @@
           "name": "森林狼",
           "en": "Minnesota Timberwolves",
           "wins": 21,
-          "losses": 11,
-          "pct": 0.6562,
-          "gb": "5.5",
-          "l10": "5-5",
-          "streak": "L1",
+          "losses": 10,
+          "pct": 0.6774,
+          "gb": "5.0",
+          "l10": "6-4",
+          "streak": "W1",
           "rank": 4,
           "zone": "po"
         },
@@ -319,12 +319,12 @@
           "abbr": "OKC",
           "name": "雷霆",
           "en": "Oklahoma City Thunder",
-          "wins": 17,
+          "wins": 16,
           "losses": 14,
-          "pct": 0.5484,
-          "gb": "9.0",
+          "pct": 0.5333,
+          "gb": "9.5",
           "l10": "6-4",
-          "streak": "W2",
+          "streak": "W1",
           "rank": 9,
           "zone": "playin"
         },
