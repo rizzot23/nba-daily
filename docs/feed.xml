@@ -4,8 +4,15 @@
   <link>https://nba.20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Sun, 27 Dec 2026 02:11:28 GMT</lastBuildDate>
+  <lastBuildDate>Sun, 27 Dec 2026 07:07:38 GMT</lastBuildDate>
   <atom:link href="https://nba.20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>黄蜂 111-107 老鹰</title>
+      <link>https://nba.20120122.xyz/report/2026-12-26.html</link>
+      <guid isPermaLink="true">https://nba.20120122.xyz/report/2026-12-26.html</guid>
+      <pubDate>Sat, 26 Dec 2026 00:00:00 GMT</pubDate>
+      <description>今天 8 场，最胶着的是黄蜂 111-107 老鹰：交替领先 21 次，打平 10 次，直到终场分差都没超过 5 分。</description>
+    </item>
     <item>
       <title>double-double：两双</title>
       <link>https://nba.20120122.xyz/english/032.html</link>
@@ -138,12 +145,5 @@
       <guid isPermaLink="true">https://nba.20120122.xyz/digest/018.html</guid>
       <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
       <description>NBA 认定雄鹿与特伦特签下违规未来合同，罚没两首轮、禁赛总经理并罚款。</description>
-    </item>
-    <item>
-      <title>开拓者 119-108 黄蜂</title>
-      <link>https://nba.20120122.xyz/report/2026-12-19.html</link>
-      <guid isPermaLink="true">https://nba.20120122.xyz/report/2026-12-19.html</guid>
-      <pubDate>Sat, 19 Dec 2026 00:00:00 GMT</pubDate>
-      <description>今天 4 场，最值得看的是开拓者 119-108 黄蜂：交替领先 8 次，打平 8 次，打到加时才分出胜负，开拓者一度落后 12 分。</description>
     </item>
 </channel></rss>
