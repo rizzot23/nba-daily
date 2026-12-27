@@ -543,7 +543,28 @@ img { max-width: 100%; }
   border-bottom: 1px solid transparent;
   transition: border-color .2s var(--ease);
 }
+.next-sched::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+}
 .next-sched:hover { border-color: currentColor; }
+/* 整张卡片可点：点击区由内部链接的 ::after 铺满，悬停反馈放在卡片上 */
+.next-up-link {
+  position: relative;
+  cursor: pointer;
+  transition: background .22s var(--ease), box-shadow .22s var(--ease);
+}
+.next-up-link:hover {
+  background: #fffdf9;
+  box-shadow: 0 8px 20px -16px rgba(60, 40, 20, .45);
+}
+.next-up-link:hover .next-sched { border-color: currentColor; }
+.next-up-link:focus-within {
+  outline: 2px solid var(--col-color);
+  outline-offset: 2px;
+}
 
 /* ---------- 词库（英语栏目索引页） ---------- */
 .words-tools { padding-top: 22px; }

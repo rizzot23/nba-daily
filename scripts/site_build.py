@@ -1147,7 +1147,10 @@ def tomorrow_block(info: dict | None, sched_ready: bool = False) -> str:
                 else f"当天全联盟 {n} 场，上述是值得关注场次")
     sched = ('<a class="next-sched" href="schedule.html">查看全天赛程 →</a>'
              if sched_ready else "")
-    return f"""<section class="next-up" aria-label="下一比赛日重点比赛">
+    # 12-27：整张卡片都是「查看全天赛程」的点击区（链接用 ::after 铺满卡片），
+    # 文字仍只挂在那条链接上，读屏不会把整张卡读成一长串链接名。
+    cls = "next-up next-up-link" if sched_ready else "next-up"
+    return f"""<section class="{cls}" aria-label="下一比赛日重点比赛">
   <p class="next-kicker">{esc(head)}</p>
   {"".join(one(p) for p in picks)}
   {more}

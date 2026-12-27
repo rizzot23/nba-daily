@@ -1,7 +1,7 @@
 {
   "season": "2026–27",
   "season_year": 2027,
-  "fetched_at": "2026-12-27 09:45",
+  "fetched_at": "2026-12-27 10:11",
   "source": "ESPN",
   "conferences": [
     {
@@ -166,6 +166,19 @@
           "zone": "out"
         },
         {
+          "abbr": "BKN",
+          "name": "篮网",
+          "en": "Brooklyn Nets",
+          "wins": 12,
+          "losses": 19,
+          "pct": 0.3871,
+          "gb": "11.0",
+          "l10": "6-4",
+          "streak": "W1",
+          "rank": 13,
+          "zone": "out"
+        },
+        {
           "abbr": "WSH",
           "name": "奇才",
           "en": "Washington Wizards",
@@ -175,19 +188,6 @@
           "gb": "11.5",
           "l10": "5-5",
           "streak": "W1",
-          "rank": 13,
-          "zone": "out"
-        },
-        {
-          "abbr": "BKN",
-          "name": "篮网",
-          "en": "Brooklyn Nets",
-          "wins": 11,
-          "losses": 19,
-          "pct": 0.3667,
-          "gb": "11.5",
-          "l10": "6-4",
-          "streak": "L1",
           "rank": 14,
           "zone": "out"
         },
@@ -355,19 +355,6 @@
           "zone": "out"
         },
         {
-          "abbr": "NO",
-          "name": "鹈鹕",
-          "en": "New Orleans Pelicans",
-          "wins": 8,
-          "losses": 24,
-          "pct": 0.25,
-          "gb": "18.5",
-          "l10": "1-9",
-          "streak": "L6",
-          "rank": 12,
-          "zone": "out"
-        },
-        {
           "abbr": "UTAH",
           "name": "爵士",
           "en": "Utah Jazz",
@@ -377,6 +364,19 @@
           "gb": "18.5",
           "l10": "3-7",
           "streak": "L1",
+          "rank": 12,
+          "zone": "out"
+        },
+        {
+          "abbr": "NO",
+          "name": "鹈鹕",
+          "en": "New Orleans Pelicans",
+          "wins": 8,
+          "losses": 25,
+          "pct": 0.2424,
+          "gb": "19.0",
+          "l10": "1-9",
+          "streak": "L7",
           "rank": 13,
           "zone": "out"
         },
