@@ -1,7 +1,7 @@
 {
   "season": "2026–27",
   "season_year": 2027,
-  "fetched_at": "2026-12-26 23:54",
+  "fetched_at": "2026-12-27 09:20",
   "source": "ESPN",
   "conferences": [
     {
@@ -53,11 +53,11 @@
           "name": "老鹰",
           "en": "Atlanta Hawks",
           "wins": 18,
-          "losses": 11,
-          "pct": 0.6207,
-          "gb": "4.0",
+          "losses": 12,
+          "pct": 0.6,
+          "gb": "4.5",
           "l10": "5-5",
-          "streak": "W1",
+          "streak": "L1",
           "rank": 4,
           "zone": "po"
         },
@@ -114,6 +114,19 @@
           "zone": "playin"
         },
         {
+          "abbr": "IND",
+          "name": "步行者",
+          "en": "Indiana Pacers",
+          "wins": 14,
+          "losses": 17,
+          "pct": 0.4516,
+          "gb": "9.0",
+          "l10": "7-3",
+          "streak": "W2",
+          "rank": 9,
+          "zone": "playin"
+        },
+        {
           "abbr": "CHI",
           "name": "公牛",
           "en": "Chicago Bulls",
@@ -122,19 +135,6 @@
           "pct": 0.4333,
           "gb": "9.5",
           "l10": "5-5",
-          "streak": "W1",
-          "rank": 9,
-          "zone": "playin"
-        },
-        {
-          "abbr": "IND",
-          "name": "步行者",
-          "en": "Indiana Pacers",
-          "wins": 13,
-          "losses": 17,
-          "pct": 0.4333,
-          "gb": "9.5",
-          "l10": "7-3",
           "streak": "W1",
           "rank": 10,
           "zone": "playin"
@@ -156,13 +156,26 @@
           "abbr": "CHA",
           "name": "黄蜂",
           "en": "Charlotte Hornets",
-          "wins": 11,
+          "wins": 12,
           "losses": 18,
-          "pct": 0.3793,
-          "gb": "11.0",
-          "l10": "6-4",
-          "streak": "W2",
+          "pct": 0.4,
+          "gb": "10.5",
+          "l10": "7-3",
+          "streak": "W3",
           "rank": 12,
+          "zone": "out"
+        },
+        {
+          "abbr": "WSH",
+          "name": "奇才",
+          "en": "Washington Wizards",
+          "wins": 12,
+          "losses": 20,
+          "pct": 0.375,
+          "gb": "11.5",
+          "l10": "5-5",
+          "streak": "W1",
+          "rank": 13,
           "zone": "out"
         },
         {
@@ -174,19 +187,6 @@
           "pct": 0.3667,
           "gb": "11.5",
           "l10": "6-4",
-          "streak": "L1",
-          "rank": 13,
-          "zone": "out"
-        },
-        {
-          "abbr": "WSH",
-          "name": "奇才",
-          "en": "Washington Wizards",
-          "wins": 11,
-          "losses": 20,
-          "pct": 0.3548,
-          "gb": "12.0",
-          "l10": "4-6",
           "streak": "L1",
           "rank": 14,
           "zone": "out"
@@ -307,11 +307,11 @@
           "name": "开拓者",
           "en": "Portland Trail Blazers",
           "wins": 17,
-          "losses": 13,
-          "pct": 0.5667,
-          "gb": "8.5",
+          "losses": 14,
+          "pct": 0.5484,
+          "gb": "9.0",
           "l10": "3-7",
-          "streak": "L2",
+          "streak": "L3",
           "rank": 8,
           "zone": "playin"
         },
@@ -355,19 +355,6 @@
           "zone": "out"
         },
         {
-          "abbr": "UTAH",
-          "name": "爵士",
-          "en": "Utah Jazz",
-          "wins": 8,
-          "losses": 23,
-          "pct": 0.2581,
-          "gb": "18.0",
-          "l10": "4-6",
-          "streak": "W1",
-          "rank": 12,
-          "zone": "out"
-        },
-        {
           "abbr": "NO",
           "name": "鹈鹕",
           "en": "New Orleans Pelicans",
@@ -377,6 +364,19 @@
           "gb": "18.5",
           "l10": "1-9",
           "streak": "L6",
+          "rank": 12,
+          "zone": "out"
+        },
+        {
+          "abbr": "UTAH",
+          "name": "爵士",
+          "en": "Utah Jazz",
+          "wins": 8,
+          "losses": 24,
+          "pct": 0.25,
+          "gb": "18.5",
+          "l10": "3-7",
+          "streak": "L1",
           "rank": 13,
           "zone": "out"
         },
