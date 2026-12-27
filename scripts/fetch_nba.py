@@ -2215,6 +2215,27 @@ def preview_facts(pv):
     return facts
 
 
+def schedule_payload(previews):
+    """下一比赛日全天场次（不含比分）：开赛时间换算成北京时间，按开赛先后排序。"""
+    rows = []
+    for pv in previews:
+        bj = pv.get("bj_dt")
+        rows.append({
+            "id": str(pv.get("id") or ""),
+            "away": cn_team(pv["away"]["name_en"], TEAM_MAP),
+            "home": cn_team(pv["home"]["name_en"], TEAM_MAP),
+            "away_record": pv["away"]["record"],
+            "home_record": pv["home"]["record"],
+            "start": int(bj.timestamp() * 1000) if bj else 0,
+            "bj_date": date_cn(bj.date()) if bj else "",
+            "bj_date_iso": bj.strftime("%Y-%m-%d") if bj else "",
+            "bj_time": bj.strftime("%H:%M") if bj else "",
+            "national": pv.get("national") or [],
+        })
+    rows.sort(key=lambda r: (r["start"] or 0, r["bj_time"]))
+    return rows
+
+
 def _pick_payload(pv):
     bj = pv.get("bj_dt")
     return {
@@ -2265,6 +2286,8 @@ def build_tomorrow(game_date):
             "pick": _pick_payload(picks[0]),
             "picks": [_pick_payload(p) for p in picks],
             "watch": watch_list(previews, picks, set(stars_by_team)),
+            # 12-27：给战报栏目页「完整赛程」子页用的全天场次（按北京时间排序）
+            "games": schedule_payload(previews),
         }
         if i == 1:
             info["status"] = "play"

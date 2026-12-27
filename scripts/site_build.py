@@ -1096,7 +1096,7 @@ def pager_html(page_no: int, total: int, url: "callable | None" = None) -> str:
     return f'<nav class="pager">{"".join(parts)}</nav>'
 
 
-def tomorrow_block(info: dict | None) -> str:
+def tomorrow_block(info: dict | None, sched_ready: bool = False) -> str:
     """战报栏目页顶上的「下一个比赛日重点比赛」。
 
     内容就是当期战报末尾的「明日焦点」，只是这份列表是给第二天的人看的，
@@ -1145,11 +1145,13 @@ def tomorrow_block(info: dict | None) -> str:
         listed = len(picks) + len(watch)
         foot = (f"当天全联盟 {n} 场，全在上面了" if n and listed >= n
                 else f"当天全联盟 {n} 场，上述是值得关注场次")
+    sched = ('<a class="next-sched" href="schedule.html">查看全天赛程 →</a>'
+             if sched_ready else "")
     return f"""<section class="next-up" aria-label="下一比赛日重点比赛">
   <p class="next-kicker">{esc(head)}</p>
   {"".join(one(p) for p in picks)}
   {more}
-  <p class="next-foot">{esc(foot)}</p>
+  <p class="next-foot"><span>{esc(foot)}</span>{sched}</p>
 </section>"""
 
 
@@ -1177,7 +1179,8 @@ def latest_report_card(a: dict) -> str:
 
 
 def write_archive(out: Path, kind: str, arts: list[dict],
-                  standings_ready: bool = False) -> None:
+                  standings_ready: bool = False,
+                  schedule_ready: bool = False) -> None:
     c = COL[kind]
     extra = {
         "report": f"按比赛日倒序，每期单独存档，只留最近 {REPORT_KEEP} 期。",
@@ -1212,7 +1215,8 @@ def write_archive(out: Path, kind: str, arts: list[dict],
                 f'<span class="date">{d_html}</span>'
                 f'<span class="ttl">{list_title(a)}{sub}</span>'
                 f'<span class="arrow" aria-hidden="true">→</span></a></li>')
-        lead = tomorrow_block(next_info) if (kind == "report" and page_no == 1) else ""
+        lead = (tomorrow_block(next_info, sched_ready=schedule_ready)
+                if (kind == "report" and page_no == 1) else "")
         # 战报栏目页第一页：列表上方给「东西部排名」留一个入口卡（12-16 用户定：
         # 入口就放战报里边，不改主导航）。
         stand_entry = ""
@@ -1321,6 +1325,103 @@ def write_standings(out: Path, d: dict) -> None:
     (out / "report" / "standings.html").write_text(
         page(f"东西部排名 · {season} 赛季", "report", content, "../", desc,
              url="report/standings.html"),
+        encoding="utf-8")
+
+
+SCHED_JS = """<script>
+(function () {
+  var list = document.getElementById('scList');
+  if (!list) return;
+  var rows = Array.prototype.slice.call(list.querySelectorAll('.sc-game'));
+  var nowEl = document.getElementById('scNowTxt');
+  var DUR = 150 * 60 * 1000;   /* 一场按 2.5 小时估算，只用来判「进行中」 */
+  function bjTime(d) {
+    var t = new Date(d.getTime() + 8 * 3600 * 1000);
+    return ('0' + t.getUTCHours()).slice(-2) + ':' + ('0' + t.getUTCMinutes()).slice(-2);
+  }
+  function tick() {
+    var now = Date.now(), live = 0;
+    rows.forEach(function (li) {
+      var s = Number(li.getAttribute('data-start')) || 0;
+      var state = now < s ? 'up' : (now < s + DUR ? 'live' : 'done');
+      li.classList.toggle('is-live', state === 'live');
+      li.classList.toggle('is-done', state === 'done');
+      var st = li.querySelector('.sc-status');
+      if (!st) return;
+      if (st.getAttribute('data-state') !== state) {
+        st.setAttribute('data-state', state);
+        st.hidden = false;
+        var b = st.querySelector('b');
+        if (b) b.textContent = state === 'up' ? '未开始' : (state === 'live' ? '进行中' : '已结束');
+      }
+      if (state === 'live') live++;
+    });
+    if (nowEl) {
+      nowEl.textContent = '现在 ' + bjTime(new Date()) + (live ? ' · 进行中 ' + live + ' 场' : '');
+    }
+  }
+  tick();
+  setInterval(tick, 30000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
+})();
+</script>"""
+
+
+def write_schedule(out: Path, sched: dict, info: dict | None = None) -> None:
+    """下一比赛日完整赛程：/report/schedule.html（入口 = 战报栏目页「重点比赛」卡片右下角）。
+
+    只列开赛时间（北京时间）与对阵，不显示比分；「进行中」由页内脚本按读者设备的
+    当前系统时间估算（开赛起 2.5 小时内），刷新页面或每 30 秒自动重算，不需联网。
+    """
+    games = [g for g in (sched.get("games") or []) if g.get("bj_time")]
+    if not games:
+        return
+    games.sort(key=lambda g: (g.get("start") or 0, g["bj_time"]))
+    bj_date = ""
+    if info:
+        picks = info.get("picks") or ([info["pick"]] if info.get("pick") else [])
+        if picks:
+            bj_date = str(picks[0].get("bj_date") or "")
+    bj_date = bj_date or str(games[0].get("bj_date") or "")
+    day = re.sub(r"(\d+)\s*月\s*(\d+)\s*日", r"\1 月 \2 日", bj_date) or "比赛日"
+    day_iso = str(games[0].get("bj_date_iso") or sched.get("date") or "")
+    us_date = str(sched.get("date") or "")
+    n = len(games)
+
+    rows = []
+    for g in games:
+        tv = " / ".join(g.get("national") or [])
+        rows.append(
+            f'<li class="sc-game" data-start="{int(g.get("start") or 0)}">'
+            f'<span class="sc-time">{esc(g.get("bj_time"))}</span>'
+            f'<span class="sc-match"><span class="sc-away">{esc(g.get("away"))}</span>'
+            f'<span class="sc-at">@</span><span class="sc-home">{esc(g.get("home"))}</span>'
+            + (f'<span class="sc-tv">{esc(tv)} 全美直播</span>' if tv else "")
+            + '</span>'
+            '<span class="sc-status" data-state="up" hidden><i></i><b>未开始</b></span>'
+            '</li>')
+
+    content = f"""<main class="archive wrap schedule-page" id="main" style="--col-color:{COL['report']['color']}">
+  <div class="breadcrumb"><a href="../index.html">首页</a> / <a href="./">战报</a> / 赛程</div>
+  <div class="archive-head">
+    <p class="archive-kicker">SCHEDULE / {esc(day_iso)}</p>
+    <h1>{esc(day)}赛程</h1>
+    <p>这一天全联盟 {n} 场的开赛时间（北京时间），按开赛先后排列。只列时间和对阵，不显示比分。</p>
+  </div>
+  <div class="sc-bar">
+    <p class="sc-now"><span class="sc-now-tag">当前北京时间</span><span id="scNowTxt">—</span></p>
+    <p class="sc-legend" aria-label="状态图例"><span class="sc-lg"><i></i>未开始</span><span class="sc-lg live"><i></i>进行中</span><span class="sc-lg done"><i></i>已结束</span></p>
+  </div>
+  <ol class="sc-list" id="scList">
+    {"".join(rows)}
+  </ol>
+  <p class="sc-note"><b>说明：</b>时间均为北京时间。「进行中」按开赛时间估算（一场按 2.5 小时计，不含加时），只用来提示哪场正在打，实际进度以现场为准；比分请看当天战报。<noscript>开启 JavaScript 后，可按当前时间高亮正在进行的比赛。</noscript>{" 比赛日按美国当地时间 " + esc(us_date) + " 计。" if us_date else ""}</p>
+  <p class="stand-back"><a class="archive-link" href="./">← 回到战报列表</a></p>
+</main>"""
+    desc = f"{day} NBA 全部 {n} 场比赛开赛时间（北京时间），按时间排序，并标注未开始 / 进行中 / 已结束。"
+    (out / "report" / "schedule.html").write_text(
+        page(f"{day} NBA 赛程", "report", content, "../", desc,
+             url="report/schedule.html", script=SCHED_JS),
         encoding="utf-8")
 
 
@@ -1632,8 +1733,8 @@ def write_seo(out: Path, base: str, groups: dict | None = None) -> None:
         elif rel == "english/words.html":
             # 词库是常青页：新增一条就多一个长尾入口，但不需要每天抓
             pri, freq = "0.8", "weekly"
-        elif rel == "report/standings.html":
-            # 排名每天随战报刷新，给 daily；不进主导航，权重略低于栏目首页
+        elif rel in ("report/standings.html", "report/schedule.html"):
+            # 排名 / 赛程每天随战报刷新，给 daily；不进主导航，权重略低于栏目首页
             pri, freq = "0.7", "daily"
         elif re.match(r"^(report|english|digest|ncaa)/index\.html$", rel):
             pri, freq = "0.8", "daily"
@@ -1758,8 +1859,20 @@ def main() -> int:
         print(f"  ! 东西部排名不可用：{type(e).__name__}: {e}")
     if st_data:
         write_standings(out, st_data)
+    # 当日完整赛程（战报栏目页「重点比赛」卡片的链接目标）：只认最新一期战报的「下一比赛日」。
+    next_info = next((a.get("tomorrow") for a in groups["report"] if a.get("tomorrow")), None)
+    sched = None
+    if next_info and next_info.get("status") in ("play", "idle") and next_info.get("date"):
+        try:
+            import schedule as schedule_mod
+            sched = schedule_mod.load(str(next_info["date"]))
+        except Exception as e:
+            print(f"  ! 赛程不可用：{type(e).__name__}: {e}")
+    if sched and sched.get("games"):
+        write_schedule(out, sched, next_info)
     for kind in ORDER:
-        write_archive(out, kind, groups[kind], standings_ready=bool(st_data))
+        write_archive(out, kind, groups[kind], standings_ready=bool(st_data),
+                      schedule_ready=bool(sched and sched.get("games")))
         for i, a in enumerate(groups[kind]):
             if a.get("existing"):
                 # 历史战报页：正文没读进内存，绝不重写；
@@ -1815,7 +1928,7 @@ def main() -> int:
 
     # 首页「最近更新」的第 2..N 页也各算一个页面（recent-p2.html…）
     total = (sum(len(v) for v in groups.values()) + 7
-             + len(list(out.glob("recent-p*.html"))))   # 7 = 首页+归档+词库+订阅+排名
+             + len(list(out.glob("recent-p*.html"))))   # 8 = 首页+归档+词库+订阅+排名+赛程
     print(f"  · 共 {total} 个页面 → {out}")
     print(f"  · 本地预览：{out / 'index.html'}")
     if args.publish:

@@ -1,0 +1,105 @@
+{
+ "date": "2026-12-26",
+ "fetched_at": "2026-12-27 09:45",
+ "source": "ESPN",
+ "games": [
+  {
+   "id": "401910187",
+   "away": "开拓者",
+   "home": "奇才",
+   "away_record": "17-14",
+   "home_record": "12-20",
+   "start": 1798308000000,
+   "bj_date": "12月27日",
+   "bj_date_iso": "2026-12-27",
+   "bj_time": "02:00",
+   "national": []
+  },
+  {
+   "id": "401910188",
+   "away": "黄蜂",
+   "home": "老鹰",
+   "away_record": "12-18",
+   "home_record": "18-12",
+   "start": 1798317000000,
+   "bj_date": "12月27日",
+   "bj_date_iso": "2026-12-27",
+   "bj_time": "04:30",
+   "national": []
+  },
+  {
+   "id": "401910189",
+   "away": "步行者",
+   "home": "爵士",
+   "away_record": "14-17",
+   "home_record": "8-24",
+   "start": 1798322400000,
+   "bj_date": "12月27日",
+   "bj_date_iso": "2026-12-27",
+   "bj_time": "06:00",
+   "national": []
+  },
+  {
+   "id": "401910190",
+   "away": "鹈鹕",
+   "home": "篮网",
+   "away_record": "8-25",
+   "home_record": "12-19",
+   "start": 1798326000000,
+   "bj_date": "12月27日",
+   "bj_date_iso": "2026-12-27",
+   "bj_time": "07:00",
+   "national": []
+  },
+  {
+   "id": "401910191",
+   "away": "猛龙",
+   "home": "魔术",
+   "away_record": "12-18",
+   "home_record": "15-14",
+   "start": 1798329600000,
+   "bj_date": "12月27日",
+   "bj_date_iso": "2026-12-27",
+   "bj_time": "08:00",
+   "national": []
+  },
+  {
+   "id": "401910192",
+   "away": "活塞",
+   "home": "公牛",
+   "away_record": "17-13",
+   "home_record": "13-17",
+   "start": 1798333200000,
+   "bj_date": "12月27日",
+   "bj_date_iso": "2026-12-27",
+   "bj_time": "09:00",
+   "national": []
+  },
+  {
+   "id": "401910193",
+   "away": "太阳",
+   "home": "独行侠",
+   "away_record": "15-15",
+   "home_record": "18-11",
+   "start": 1798333200000,
+   "bj_date": "12月27日",
+   "bj_date_iso": "2026-12-27",
+   "bj_time": "09:00",
+   "national": [
+    "NBA TV"
+   ]
+  },
+  {
+   "id": "401910194",
+   "away": "灰熊",
+   "home": "快船",
+   "away_record": "21-11",
+   "home_record": "6-23",
+   "start": 1798342200000,
+   "bj_date": "12月27日",
+   "bj_date_iso": "2026-12-27",
+   "bj_time": "11:30",
+   "national": []
+  }
+ ]
+}

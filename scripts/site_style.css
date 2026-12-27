@@ -526,10 +526,24 @@ img { max-width: 100%; }
 }
 .next-pair { display: inline-block; margin-right: 18px; white-space: nowrap; }
 .next-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
   margin: 8px 0 0;
   font-size: 12px;
   color: var(--ink-faint);
 }
+.next-sched {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--col-color);
+  white-space: nowrap;
+  border-bottom: 1px solid transparent;
+  transition: border-color .2s var(--ease);
+}
+.next-sched:hover { border-color: currentColor; }
 
 /* ---------- 词库（英语栏目索引页） ---------- */
 .words-tools { padding-top: 22px; }
@@ -1382,6 +1396,102 @@ img { max-width: 100%; }
   .stand-note { font-size: 11.5px; }
   .se-arrow { font-size: 12.5px; }
 }
+/* ---------- 当日完整赛程（/report/schedule.html，战报子页） ----------
+   只列北京时间与对阵；「进行中」由页内脚本按读者当前时间估算并高亮，
+   不显示比分（比分以当天战报为准）。 */
+.schedule-page { padding-bottom: clamp(36px, 5vw, 58px); }
+.schedule-page .breadcrumb { padding-top: 0; margin-bottom: -8px; }
+.sc-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 18px;
+  margin-top: 16px;
+  padding: 10px 14px;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+.sc-now { margin: 0; display: flex; align-items: baseline; gap: 8px; font-variant-numeric: tabular-nums; }
+.sc-now-tag { font-size: 11px; font-weight: 600; letter-spacing: .06em; color: var(--col-color); }
+#scNowTxt { color: var(--ink); font-weight: 600; }
+.sc-legend { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.sc-lg { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 12px; color: var(--ink-faint); }
+.sc-lg i { width: 8px; height: 8px; border-radius: 50%; background: #d6cec4; display: inline-block; }
+.sc-lg.live i { background: var(--col-color); }
+.sc-lg.done i { background: #e6dfd6; }
+
+.sc-list { list-style: none; margin: 16px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.sc-game {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 10px;
+  padding: 14px 14px 14px 12px;
+  border-bottom: 1px solid var(--line-soft);
+  border-left: 3px solid transparent;
+  transition: background .25s var(--ease), border-color .25s var(--ease);
+}
+.sc-time {
+  font-family: var(--serif-num);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: .01em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.sc-match { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 15.5px; font-weight: 700; line-height: 1.5; }
+.sc-at { color: var(--ink-faint); font-weight: 400; }
+.sc-tv { flex-basis: 100%; font-size: 11.5px; font-weight: 600; letter-spacing: .03em; color: var(--ink-faint); }
+.sc-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+  background: #f2eee8;
+  color: var(--ink-faint);
+}
+.sc-status[hidden] { display: none; }
+.sc-status i { width: 6px; height: 6px; border-radius: 50%; background: #c9c0b5; display: inline-block; }
+.sc-status[data-state="live"] { background: #fdebd9; color: #9a3412; }
+.sc-status[data-state="live"] i { background: var(--col-color); animation: livepulse 1.6s ease-out infinite; }
+.sc-status[data-state="done"] { background: transparent; padding-left: 4px; padding-right: 4px; color: var(--ink-faint); }
+.sc-status[data-state="done"] i { background: #ddd4c8; }
+.sc-game.is-live {
+  background: linear-gradient(90deg, #fff3e7, #fffaf5 70%);
+  border-left-color: var(--col-color);
+}
+.sc-game.is-live .sc-time { color: var(--col-color); }
+.sc-game.is-live .sc-match { color: var(--ink); }
+.sc-game.is-done .sc-time, .sc-game.is-done .sc-match { color: var(--ink-soft); }
+@keyframes livepulse {
+  0% { box-shadow: 0 0 0 0 rgba(194, 65, 12, .45); }
+  70% { box-shadow: 0 0 0 6px rgba(194, 65, 12, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(194, 65, 12, 0); }
+}
+.sc-note { margin: 18px 0 0; padding-top: 13px; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.75; color: var(--ink-faint); }
+.sc-note b { font-weight: 600; color: var(--ink-soft); }
+@media (prefers-reduced-motion: reduce) {
+  .sc-status[data-state="live"] i { animation: none; }
+}
+@media (max-width: 760px) {
+  .sc-bar { padding: 9px 12px; gap: 6px 12px; }
+  .sc-game { grid-template-columns: 56px minmax(0, 1fr) auto; column-gap: 8px; padding: 12px 6px 12px 9px; }
+  .sc-time { font-size: 16px; }
+  .sc-match { font-size: 14.5px; gap: 1px 6px; }
+  .sc-status { padding: 2px 8px; font-size: 11.5px; }
+  .sc-status[data-state="done"] { padding: 2px 2px; }
+  .sc-note { font-size: 11.5px; }
+}
+
 /* ---------- 战报栏目页：最新一期大卡片 + 往期列表（12-16） ----------
    上面两张浅卡片（排名入口、明日重点）都是左侧栏目色细线，这张放大做主角：
    暖橙渐变底、实心「最新战报」徽章、大号比分标题 + 实心阅读按钮。 */

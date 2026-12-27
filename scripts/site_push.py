@@ -159,7 +159,9 @@ def site_files() -> list[pathlib.Path]:
                 ".github/workflows/visit-report.yml",
                 # 12-16 加的东西部排名：site_build 每次重建都会调它拉 ESPN，
                 # 漏推云端就 ImportError，页面直接没了；缓存也带上当兜底
-                "scripts/standings.py", "samples/standings.json"):
+                "scripts/standings.py", "samples/standings.json",
+                # 12-27 加的当日完整赛程（战报栏目页卡片链接）：同样带上脚本与缓存
+                "scripts/schedule.py", "samples/schedule.json"):
         p = ROOT / rel
         if p.exists():
             out.append(p)
