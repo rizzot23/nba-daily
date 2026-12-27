@@ -1868,6 +1868,11 @@ def main() -> int:
             sched = schedule_mod.load(str(next_info["date"]))
         except Exception as e:
             print(f"  ! 赛程不可用：{type(e).__name__}: {e}")
+    # 兜底：当天战报里的「明日焦点」已把全天场次存进 latest.json（tomorrow.games），
+    # ESPN 拉不到时直接用它，别让链接凭空消失。
+    if not sched and next_info and next_info.get("games"):
+        sched = {"date": str(next_info.get("date") or ""),
+                 "fetched_at": "", "games": next_info["games"]}
     if sched and sched.get("games"):
         write_schedule(out, sched, next_info)
     for kind in ORDER:
