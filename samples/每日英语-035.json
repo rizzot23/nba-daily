@@ -1,0 +1,116 @@
+{
+  "no": 35,
+  "date": "2026-12-27",
+  "date_label": "2026 年 12 月 27 日比赛日",
+  "word": "reeling",
+  "title": "被打懵的球队，英文叫 reeling",
+  "summary": "reel 本意是踉跄、站不稳，reeling 在体育报道里就是「被连续重击、摇摇欲坠」的那种状态。",
+  "context_lead": "今天的比赛里，夏洛特黄蜂客场 129-123 击败迈阿密热火，最多时落后 22 分，却硬是把比赛翻了回来。热火则吞下三连败，之前已经被 Chicago 和 波士顿 大比分打花。",
+  "context_bullets": [
+    "黄蜂最多时以 40-62 落后，随后完成逆转，本赛季最近九场比赛赢了八场。",
+    "这是黄蜂本月第二次客场大翻盘：12 月 12 日客场对 华盛顿 时，他们也一度落后 23 分。",
+    "热火三连败：对 Chicago 有 11 分半钟被对手打出 51-17，对 波士顿 有 12 分钟被轰 40-7，对黄蜂则是第二节中段到第四节初的 19 分钟内被对手轰出 70-29。",
+    "字母哥拿到 27 分 10 篮板，阿德巴约 26 分；布兰登·米勒 33 分，格雷森·阿伦 24 分。"
+  ],
+  "context_close": "AP 的稿子在标题和正文里都用了同一个词形容这支热火——reeling。",
+  "quote": "Brandon Miller scored 33 points, Grayson Allen added 24 and the Charlotte Hornets pulled off their second big road comeback of the month, rallying from a 22-point deficit to beat the reeling Miami Heat 129-123 on Sunday night.",
+  "quote_source": "ESPN / AP，Miami Heat vs Charlotte Hornets 赛后稿（2026-12-27）",
+  "other_quotes": [
+    {
+      "en": "who dropped their third straight after blowout losses to Chicago and Boston",
+      "cn": "（热火）在惨败给 Chicago 和 波士顿 之后，又吞下第三场连败——这句交代了 reeling 的原因"
+    },
+    {
+      "en": "the Heat were doomed by a long stretch where nothing went right",
+      "cn": "热火又一次被一段「怎么打都不顺」的时间段葬送——这就是 reeling 的具体画面"
+    }
+  ],
+  "meaning": "**reel / reeling** = （被连续重击后）摇摇欲坠、被打懵；**be reeling from sth** = 因某事元气大伤，**send sb reeling** = 把某人打懵。",
+  "contrast_intro": "reeling 描述的是球队在一段时间内被连续重击后的状态，并非只是输球。",
+  "contrast": [
+    {
+      "usage": "be reeling from ...",
+      "cn": "因……而元气大伤、还没缓过来",
+      "example": "The Heat are still reeling from that 19-minute stretch in which they were outscored 70-29. 热火还没从那段 19 分钟里被对手轰 70-29 的阴影中缓过来。"
+    },
+    {
+      "usage": "send sb reeling",
+      "cn": "把某人（某队）打懵、打进低谷",
+      "example": "A 22-point lead erased in one quarter sent the home crowd reeling. 22 分的领先优势被一节抹平，主场球迷都看懵了。"
+    },
+    {
+      "usage": "leave sb reeling",
+      "cn": "把……留在被打懵的状态里",
+      "example": "Three straight blowout losses left the Heat reeling heading into the new year. 三场连续惨败，让热火在进入新年前一直被打懵。"
+    }
+  ],
+  "extra": [
+    "reel 作动词的本意是「踉跄、站不稳」，一个人被打了一拳往后晃，就是 reel；球队被一波流打崩，用 reeling 是同一个画面。",
+    "注意别和 **reel in** 混：reel in 是「把……拉上来、钓到」，比如 reel in a big fish，跟被打懵没关系。"
+  ],
+  "why_title": "为什么标题不写「slumping」或「struggling」",
+  "why": [
+    "slumping 指「低迷」，通常是一段时间、甚至大半个赛季的状态，节奏慢；热火这里是三场比赛里每场都有一段突然崩盘的时间段，是被突然重击。",
+    "struggling 太泛，输球、投不进、伤病都能用，没有画面感；reeling 自带「被打得站不稳」的画面。",
+    "AP 原稿标题和正文都用了 reeling，讲的就是这个被连续重击后的失衡感，换成别的词会丢掉这层意思。"
+  ],
+  "examples": [
+    {
+      "tag": "赛场",
+      "en": "After back-to-back 20-point losses, the Heat walked into the fourth quarter reeling and never recovered. 连续两场输 20 分后，热火带着被打懵的状态进入第四节，再也没缓过来。",
+      "cn": "形容球队连遭重创、还没回过神的状态。"
+    },
+    {
+      "tag": "日常",
+      "en": "Our department was still reeling from the budget cuts when the new deadline landed. 我们部门还没从预算削减里缓过来，新截止日期又压上来了。",
+      "cn": "工作生活里同样可以用来说「被一件事砸得还没缓过来」。"
+    },
+    {
+      "tag": "易混",
+      "en": "He had to reel in his temper before answering the reporter. 回答记者之前，他得先把火气压下去。",
+      "cn": "reel in 是「拉回来、收住」，和 reeling 的「被打懵」不是一回事。"
+    }
+  ],
+  "takeaway": "**reeling = 被打得站不稳，不是单纯输球**——想写「被一波流打崩、还没缓过来」，就用它。",
+  "closing": "明天见。",
+  "source_note": "原句引自 2026-12-27 ESPN / AP 赛后报道，仅作语言讲解引用，出处已标明；中文讲解、译文与例句均为原创。",
+  "disclaimer": "本文内容基于公开赛事资料独立撰写，与 NBA 及任何转播平台无关联。",
+  "generated_at": "2026-12-29T07:00:11+08:00",
+  "_words_history": [
+    "每日英语-001 hold off（2026-11-07）",
+    "每日英语-002 snap（2026-11-11）",
+    "每日英语-003 shy of（2026-11-13）",
+    "每日英语-004 seal（2026-11-18）",
+    "每日英语-005 squander（2026-11-22）",
+    "每日英语-006 clinch（2026-11-24）",
+    "每日英语-007 for good（2026-12-01）",
+    "每日英语-008 coast to（2026-12-02）",
+    "每日英语-009 tune up（2026-12-03）",
+    "每日英语-010 spoil（2026-12-04）",
+    "每日英语-011 run into（2026-12-05）",
+    "每日英语-012 down the stretch（2026-12-06）",
+    "每日英语-013 alley-oop（2026-12-07）",
+    "每日英语-014 pick-and-roll（2026-12-08）",
+    "每日英语-015 claw back（2026-12-07）",
+    "每日英语-016 let on（2026-12-08）",
+    "每日英语-017 squeak past（2026-12-10）",
+    "每日英语-018 dagger（2026-12-12）",
+    "每日英语-019 settle for（2026-12-11）",
+    "每日英语-020 go-ahead（2026-12-12）",
+    "每日英语-021 turnover（2026-12-13）",
+    "每日英语-022 at the buzzer（2026-12-14）",
+    "每日英语-023 skid（2026-12-15）",
+    "每日英语-024 humble（2026-12-16）",
+    "每日英语-025 rally（2026-12-17）",
+    "每日英语-026 wire-to-wire（2026-12-18）",
+    "每日英语-027 short-handed（2026-12-19）",
+    "每日英语-028 ice the win（2026-12-20）",
+    "每日英语-029 grind out（2026-12-21）",
+    "每日英语-030 match（2026-12-22）",
+    "每日英语-031 put away（2026-12-23）",
+    "每日英语-032 double-double（2026-12-26）",
+    "每日英语-033 dismantle（2026-12-25）",
+    "每日英语-034 keep at bay（2026-12-26）",
+    "035 reeling（2026-12-27）"
+  ]
+}

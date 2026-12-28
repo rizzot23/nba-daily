@@ -4,7 +4,7 @@
   <link>https://nba.20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Mon, 28 Dec 2026 06:26:59 GMT</lastBuildDate>
+  <lastBuildDate>Mon, 28 Dec 2026 23:00:12 GMT</lastBuildDate>
   <atom:link href="https://nba.20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>阿伦脚踩匡威，队友直呼别再来</title>
@@ -19,6 +19,13 @@
       <guid isPermaLink="true">https://nba.20120122.xyz/report/2026-12-27.html</guid>
       <pubDate>Sun, 27 Dec 2026 00:00:00 GMT</pubDate>
       <description>今天 12 场，最胶着的是森林狼 104-105 勇士：交替领先 9 次，打平 9 次，直到终场分差都没超过 5 分。</description>
+    </item>
+    <item>
+      <title>被打懵的球队，英文叫 reeling</title>
+      <link>https://nba.20120122.xyz/english/035.html</link>
+      <guid isPermaLink="true">https://nba.20120122.xyz/english/035.html</guid>
+      <pubDate>Sun, 27 Dec 2026 00:00:00 GMT</pubDate>
+      <description>reel 本意是踉跄、站不稳，reeling 在体育报道里就是「被连续重击、摇摇欲坠」的那种状态。</description>
     </item>
     <item>
       <title>黄蜂 111-107 老鹰</title>
@@ -138,12 +145,5 @@
       <guid isPermaLink="true">https://nba.20120122.xyz/english/029.html</guid>
       <pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
       <description>grind out 就是靠防守和硬扛，一点点把胜利磨出来。</description>
-    </item>
-    <item>
-      <title>球员工会主席替特伦特说话</title>
-      <link>https://nba.20120122.xyz/digest/019.html</link>
-      <guid isPermaLink="true">https://nba.20120122.xyz/digest/019.html</guid>
-      <pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
-      <description>范弗利特质疑联盟推翻球员合同的做法，称这是危险先例。</description>
     </item>
 </channel></rss>
