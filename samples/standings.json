@@ -1,7 +1,7 @@
 {
   "season": "2026–27",
   "season_year": 2027,
-  "fetched_at": "2026-12-27 15:07",
+  "fetched_at": "2026-12-28 10:00",
   "source": "ESPN",
   "conferences": [
     {
@@ -242,11 +242,11 @@
           "name": "火箭",
           "en": "Houston Rockets",
           "wins": 22,
-          "losses": 8,
-          "pct": 0.7333,
-          "gb": "3.5",
-          "l10": "7-3",
-          "streak": "W1",
+          "losses": 9,
+          "pct": 0.7097,
+          "gb": "4.0",
+          "l10": "6-4",
+          "streak": "L1",
           "rank": 3,
           "zone": "po"
         },
@@ -303,6 +303,19 @@
           "zone": "playin"
         },
         {
+          "abbr": "OKC",
+          "name": "雷霆",
+          "en": "Oklahoma City Thunder",
+          "wins": 18,
+          "losses": 14,
+          "pct": 0.5625,
+          "gb": "8.5",
+          "l10": "7-3",
+          "streak": "W3",
+          "rank": 8,
+          "zone": "playin"
+        },
+        {
           "abbr": "POR",
           "name": "开拓者",
           "en": "Portland Trail Blazers",
@@ -312,19 +325,6 @@
           "gb": "9.0",
           "l10": "3-7",
           "streak": "L3",
-          "rank": 8,
-          "zone": "playin"
-        },
-        {
-          "abbr": "OKC",
-          "name": "雷霆",
-          "en": "Oklahoma City Thunder",
-          "wins": 17,
-          "losses": 14,
-          "pct": 0.5484,
-          "gb": "9.0",
-          "l10": "6-4",
-          "streak": "W2",
           "rank": 9,
           "zone": "playin"
         },

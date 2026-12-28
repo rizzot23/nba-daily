@@ -4,7 +4,7 @@
   <link>https://nba.20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Sun, 27 Dec 2026 07:07:38 GMT</lastBuildDate>
+  <lastBuildDate>Mon, 28 Dec 2026 02:00:01 GMT</lastBuildDate>
   <atom:link href="https://nba.20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>黄蜂 111-107 老鹰</title>
@@ -12,6 +12,13 @@
       <guid isPermaLink="true">https://nba.20120122.xyz/report/2026-12-26.html</guid>
       <pubDate>Sat, 26 Dec 2026 00:00:00 GMT</pubDate>
       <description>今天 8 场，最胶着的是黄蜂 111-107 老鹰：交替领先 21 次，打平 10 次，直到终场分差都没超过 5 分。</description>
+    </item>
+    <item>
+      <title>把对手挡在门外</title>
+      <link>https://nba.20120122.xyz/english/034.html</link>
+      <guid isPermaLink="true">https://nba.20120122.xyz/english/034.html</guid>
+      <pubDate>Sat, 26 Dec 2026 00:00:00 GMT</pubDate>
+      <description>「keep/hold sb at bay」就是把对手挡在外线，不让他靠近得势；日常也能说「挡开压力、把坏情绪压住」。</description>
     </item>
     <item>
       <title>double-double：两双</title>
@@ -138,12 +145,5 @@
       <guid isPermaLink="true">https://nba.20120122.xyz/english/028.html</guid>
       <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
       <description>ice the win 说的是终场前用罚球或关键球把胜利锁死，和“冰”没关系。</description>
-    </item>
-    <item>
-      <title>雄鹿被罚：绕帽的代价</title>
-      <link>https://nba.20120122.xyz/digest/018.html</link>
-      <guid isPermaLink="true">https://nba.20120122.xyz/digest/018.html</guid>
-      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
-      <description>NBA 认定雄鹿与特伦特签下违规未来合同，罚没两首轮、禁赛总经理并罚款。</description>
     </item>
 </channel></rss>
