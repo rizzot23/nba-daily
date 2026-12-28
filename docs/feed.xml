@@ -4,8 +4,22 @@
   <link>https://nba.20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Mon, 28 Dec 2026 02:00:01 GMT</lastBuildDate>
+  <lastBuildDate>Mon, 28 Dec 2026 06:26:59 GMT</lastBuildDate>
   <atom:link href="https://nba.20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>阿伦脚踩匡威，队友直呼别再来</title>
+      <link>https://nba.20120122.xyz/digest/025.html</link>
+      <guid isPermaLink="true">https://nba.20120122.xyz/digest/025.html</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 GMT</pubDate>
+      <description>骑士中锋阿伦穿经典匡威高帮鞋出战，队友教练各有反应。</description>
+    </item>
+    <item>
+      <title>森林狼 104-105 勇士</title>
+      <link>https://nba.20120122.xyz/report/2026-12-27.html</link>
+      <guid isPermaLink="true">https://nba.20120122.xyz/report/2026-12-27.html</guid>
+      <pubDate>Sun, 27 Dec 2026 00:00:00 GMT</pubDate>
+      <description>今天 12 场，最胶着的是森林狼 104-105 勇士：交替领先 9 次，打平 9 次，直到终场分差都没超过 5 分。</description>
+    </item>
     <item>
       <title>黄蜂 111-107 老鹰</title>
       <link>https://nba.20120122.xyz/report/2026-12-26.html</link>
@@ -131,19 +145,5 @@
       <guid isPermaLink="true">https://nba.20120122.xyz/digest/019.html</guid>
       <pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
       <description>范弗利特质疑联盟推翻球员合同的做法，称这是危险先例。</description>
-    </item>
-    <item>
-      <title>活塞 115-118 凯尔特人</title>
-      <link>https://nba.20120122.xyz/report/2026-12-20.html</link>
-      <guid isPermaLink="true">https://nba.20120122.xyz/report/2026-12-20.html</guid>
-      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
-      <description>今天 10 场，最胶着的是活塞 115-118 凯尔特人：交替领先 16 次，打平 13 次，直到终场分差都没超过 5 分，凯尔特人一度落后 14 分。</description>
-    </item>
-    <item>
-      <title>罚球锁胜局，ice 不是冰</title>
-      <link>https://nba.20120122.xyz/english/028.html</link>
-      <guid isPermaLink="true">https://nba.20120122.xyz/english/028.html</guid>
-      <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
-      <description>ice the win 说的是终场前用罚球或关键球把胜利锁死，和“冰”没关系。</description>
     </item>
 </channel></rss>
