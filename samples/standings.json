@@ -1,7 +1,7 @@
 {
   "season": "2026–27",
   "season_year": 2027,
-  "fetched_at": "2026-12-29 07:00",
+  "fetched_at": "2026-12-29 15:03",
   "source": "ESPN",
   "conferences": [
     {
@@ -156,12 +156,12 @@
           "abbr": "TOR",
           "name": "猛龙",
           "en": "Toronto Raptors",
-          "wins": 12,
+          "wins": 13,
           "losses": 19,
-          "pct": 0.3871,
-          "gb": "11.0",
+          "pct": 0.4062,
+          "gb": "10.5",
           "l10": "4-6",
-          "streak": "L3",
+          "streak": "W1",
           "rank": 12,
           "zone": "out"
         },
@@ -372,11 +372,11 @@
           "name": "鹈鹕",
           "en": "New Orleans Pelicans",
           "wins": 8,
-          "losses": 25,
-          "pct": 0.2424,
-          "gb": "19.5",
+          "losses": 26,
+          "pct": 0.2353,
+          "gb": "20.0",
           "l10": "1-9",
-          "streak": "L7",
+          "streak": "L8",
           "rank": 13,
           "zone": "out"
         },
