@@ -66,8 +66,9 @@
   var nowEl = document.getElementById('scNowTxt');
   var DUR = 150 * 60 * 1000;   /* 一场按 2.5 小时估算，只用来判「进行中」 */
   function bjTime(d) {
-    var t = new Date(d.getTime() + 8 * 3600 * 1000);
-    return ('0' + t.getUTCHours()).slice(-2) + ':' + ('0' + t.getUTCMinutes()).slice(-2);
+    var t = new Date(d.getTime() + 8 * 3600 * 1000), p = function (n) { return ('0' + n).slice(-2); };
+    return t.getUTCFullYear() + '-' + p(t.getUTCMonth() + 1) + '-' + p(t.getUTCDate()) +
+      ' ' + p(t.getUTCHours()) + ':' + p(t.getUTCMinutes());
   }
   function tick() {
     var now = Date.now(), live = 0;
@@ -78,12 +79,13 @@
       li.classList.toggle('is-done', state === 'done');
       var st = li.querySelector('.sc-status');
       if (!st) return;
-      if (st.getAttribute('data-state') !== state) {
-        st.setAttribute('data-state', state);
-        st.hidden = false;
-        var b = st.querySelector('b');
-        if (b) b.textContent = state === 'up' ? '未开始' : (state === 'live' ? '进行中' : '已结束');
-      }
+      var b = st.querySelector('b');
+      var label = state === 'up' ? '未开始' : (state === 'live' ? '进行中' : '已结束');
+      if (st.getAttribute('data-state') !== state) st.setAttribute('data-state', state);
+      if (b && b.textContent !== label) b.textContent = label;
+      /* 初始 HTML 的 hidden 只防无 JS 时误显示；脚本跑起来后一律显示。
+         之前 data-state 初值就是 up，全未开始时 attribute 相等 → hidden 永远摘不掉。 */
+      st.hidden = false;
       if (state === 'live') live++;
     });
     if (nowEl) {
