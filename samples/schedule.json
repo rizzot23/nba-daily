@@ -1,14 +1,14 @@
 {
  "date": "2026-12-30",
- "fetched_at": "2026-12-31 10:23",
+ "fetched_at": "2026-12-31 10:51",
  "source": "ESPN",
  "games": [
   {
    "id": "401910220",
    "away": "鹈鹕",
    "home": "活塞",
-   "away_record": "8-26",
-   "home_record": "19-13",
+   "away_record": "8-27",
+   "home_record": "20-13",
    "start": 1798675200000,
    "bj_date": "12月31日",
    "bj_date_iso": "2026-12-31",
