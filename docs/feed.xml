@@ -4,7 +4,7 @@
   <link>https://nba.20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Wed, 30 Dec 2026 15:58:49 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 31 Dec 2026 02:23:36 GMT</lastBuildDate>
   <atom:link href="https://nba.20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>利拉德复出：先过健康关</title>
@@ -19,6 +19,13 @@
       <guid isPermaLink="true">https://nba.20120122.xyz/report/2026-12-29.html</guid>
       <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
       <description>今天 9 场，最狠的一刻出在快船 118-120 步行者：乌布雷剩 7.7 秒投进反超球，此后对手再没得分，他们一度落后 23 分。</description>
+    </item>
+    <item>
+      <title>领先快没了，hung on 就是顶住</title>
+      <link>https://nba.20120122.xyz/english/037.html</link>
+      <guid isPermaLink="true">https://nba.20120122.xyz/english/037.html</guid>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+      <description>hang on = 手里握着的东西差点滑掉，最后还是没丢。</description>
     </item>
     <item>
       <title>她的球场，建在父亲长大的地方</title>
@@ -138,12 +145,5 @@
       <guid isPermaLink="true">https://nba.20120122.xyz/english/031.html</guid>
       <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
       <description>put the game away 就是在对手还没放弃时一波把分差拉开，把胜利锁进兜里。</description>
-    </item>
-    <item>
-      <title>雄鹿总经理下课，处罚只是最后一根稻草</title>
-      <link>https://nba.20120122.xyz/digest/021.html</link>
-      <guid isPermaLink="true">https://nba.20120122.xyz/digest/021.html</guid>
-      <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
-      <description>雄鹿在总经理被联盟停职后将其解雇，球队战绩垫底、选秀权被剥夺。</description>
     </item>
 </channel></rss>

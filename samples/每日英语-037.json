@@ -1,0 +1,123 @@
+{
+  "no": 37,
+  "date": "2026-12-29",
+  "date_label": "2026 年 12 月 29 日比赛日",
+  "word": "hang on",
+  "title": "领先快没了，hung on 就是顶住",
+  "summary": "hang on = 手里握着的东西差点滑掉，最后还是没丢。",
+  "context_lead": "今天达拉斯人把球迷的心也悬了一回：弗拉格在主场打出 39 分的生涯第二个三双，独行侠最多领先到 26 分，结果下半场把大半个优势又还回去，好在最后 115-99 还是赢了。另一头复出的戏码也不少，文班亚马伤停一场回来就送出 7 个盖帽，雷霆那边的亚历山大复出直接拿 40 分。",
+  "context_bullets": [
+    "独行侠主场 115-99 击败热火，弗拉格砍下 39 分，收获生涯第二个三双，独行侠拿到五连胜。",
+    "独行侠曾领先 26 分，下半场丢掉大部分优势；弗拉格末节右臂不适，随后被换下没有回归，赛后主帅说问题在右侧肱二头肌，X 光为阴性。",
+    "热火这边阿德巴约和加德纳各得 17 分，遭遇四连败；同日文班亚马复出带队 123-104 赢灰熊，亚历山大复出拿 40 分，雷霆 116-104 胜雄鹿。"
+  ],
+  "context_close": "领先到了 26 分，不是把对手打败，而是自己先松手——这种「差点滑掉最后没滑」的赢法，英文里正好有个动词短语。",
+  "quote": "Cooper Flagg scored 39 points in his second career triple-double, and the Dallas Mavericks hung on for a 115-99 victory over the Miami Heat on Tuesday night after losing most of a 26-point lead in the second half.",
+  "quote_source": "ESPN / AP，Dallas Mavericks vs Miami Heat 赛后稿（2026-12-29）",
+  "other_quotes": [
+    {
+      "en": "They pulled away with a 16-1 run in the third quarter",
+      "cn": "黄蜂第三节打出一波 16-1，把分差彻底拉开；这里的 pull away 是「甩开、拉开」。"
+    },
+    {
+      "en": "sat out the Spurs win Sunday over Atlanta with a left ankle sprain",
+      "cn": "文班亚马因为左脚踝扭伤，周日对老鹰那场没打；sit out = 缺席一场。"
+    },
+    {
+      "en": "Gilgeous-Alexander, who sat out the Thunder's win over Houston on Sunday",
+      "cn": "亚历山大周日对火箭那一战也休战了。"
+    }
+  ],
+  "meaning": "**hang on（for a win / for a victory）** = 顶住、守住胜局；**hang on to + 领先 / 球权** = 死死抓着领先或球权不放。",
+  "contrast_intro": "hang on 后面挂什么，味道完全不一样。",
+  "contrast": [
+    {
+      "usage": "hang on for + 胜利",
+      "cn": "在压力下守到最后，拿下比赛",
+      "example": "The Hornets hung on for a 102-79 win after Orlando cut the lead in the second half. 魔术下半场把分差追近，黄蜂还是顶住守下了 102-79 的胜利。"
+    },
+    {
+      "usage": "hang on to + 领先 / 球权",
+      "cn": "把优势、球权抓牢，不让它被抢走",
+      "example": "They hung on to a one-point lead through the final two minutes. 最后两分钟他们死死攥着一分领先没松手。"
+    },
+    {
+      "usage": "hang on（日常义：等一下）",
+      "cn": "打电话或对话时让人稍等，和球场义完全不同",
+      "example": "Hang on, let me check the schedule before I answer. 等一下，我先看一眼赛程再回答你。"
+    }
+  ],
+  "extra": [
+    "过去式是 hung on，不是 hanged on；hanged 只用于「绞死」。",
+    "hang on 的主语常是「本来领先的一方」，暗含「优势曾经握在手里、差点滑手」；如果是从落后追上来，英文会用 rally（已讲过）或 come back。",
+    "单赛季里还会听到 hang around = 咬住比分不掉队，和 hang on 差一个字面意思：hang around 是「在场」，hang on 是「不倒」。",
+    "没有加 to 的 hang on 只是「坚持住」；要跟宾语就必须 hang on to something。"
+  ],
+  "why_title": "为什么标题不用 hold on 或 edge out",
+  "why": [
+    "hold on 更偏「忍一忍、坚持下去」那种主观坚持，常说 Hold on a little longer，不强调领先优势要丢要丢的状态。",
+    "edge out 是「险胜」，看的是最终比分接近，可这场独行侠赢了 16 分，不是一分球那种刀尖上的险。",
+    "hang on 强调的正是「本来攥着的东西差点滑掉，最后还是没丢」，跟素材里 after losing most of a 26-point lead 完全对得上。"
+  ],
+  "examples": [
+    {
+      "tag": "赛场",
+      "en": "The Celtics hung on for a 104-101 win after leading by 18 in the third quarter.",
+      "cn": "凯尔特人第三节还领先 18 分，最后顶住了，104-101 拿下一场胜利。"
+    },
+    {
+      "tag": "日常",
+      "en": "We hung on for forty minutes in the pouring rain until the bus finally came.",
+      "cn": "我们在大雨里硬扛了四十分钟，公交总算来了。"
+    },
+    {
+      "tag": "易混",
+      "en": "Don't hang up — hang on, I'll get him to the phone.",
+      "cn": "别挂电话——等一下，我去叫他来接。"
+    }
+  ],
+  "takeaway": "**hang on = 手里握着的东西差点滑手，最后没滑；领先别松手，就记住这四个词。**",
+  "closing": "明天见。",
+  "source_note": "原句引自 2026-12-29 ESPN / AP 赛后报道，仅作语言讲解引用，出处已标明；中文讲解、译文与例句均为原创。",
+  "disclaimer": "本文内容基于公开赛事资料独立撰写，与 NBA 及任何转播平台无关联。",
+  "generated_at": "2026-12-31T10:23:36+08:00",
+  "_words_history": [
+    "每日英语-001 hold off（2026-11-07）",
+    "每日英语-002 snap（2026-11-11）",
+    "每日英语-003 shy of（2026-11-13）",
+    "每日英语-004 seal（2026-11-18）",
+    "每日英语-005 squander（2026-11-22）",
+    "每日英语-006 clinch（2026-11-24）",
+    "每日英语-007 for good（2026-12-01）",
+    "每日英语-008 coast to（2026-12-02）",
+    "每日英语-009 tune up（2026-12-03）",
+    "每日英语-010 spoil（2026-12-04）",
+    "每日英语-011 run into（2026-12-05）",
+    "每日英语-012 down the stretch（2026-12-06）",
+    "每日英语-013 alley-oop（2026-12-07）",
+    "每日英语-014 pick-and-roll（2026-12-08）",
+    "每日英语-015 claw back（2026-12-07）",
+    "每日英语-016 let on（2026-12-08）",
+    "每日英语-017 squeak past（2026-12-10）",
+    "每日英语-018 dagger（2026-12-12）",
+    "每日英语-019 settle for（2026-12-11）",
+    "每日英语-020 go-ahead（2026-12-12）",
+    "每日英语-021 turnover（2026-12-13）",
+    "每日英语-022 at the buzzer（2026-12-14）",
+    "每日英语-023 skid（2026-12-15）",
+    "每日英语-024 humble（2026-12-16）",
+    "每日英语-025 rally（2026-12-17）",
+    "每日英语-026 wire-to-wire（2026-12-18）",
+    "每日英语-027 short-handed（2026-12-19）",
+    "每日英语-028 ice the win（2026-12-20）",
+    "每日英语-029 grind out（2026-12-21）",
+    "每日英语-030 match（2026-12-22）",
+    "每日英语-031 put away（2026-12-23）",
+    "每日英语-032 double-double（2026-12-26）",
+    "每日英语-033 dismantle（2026-12-25）",
+    "每日英语-034 keep at bay（2026-12-26）",
+    "每日英语-035 reeling（2026-12-27）",
+    "每日英语-036 come up empty（2026-12-28）",
+    "037 hang on（2026-12-29）"
+  ]
+}
