@@ -2021,14 +2021,39 @@ def focus_stars_by_team():
 
 
 INJURY_URL = f"{ESPN_SITE}/injuries"
-# 明确不打的：直接不说这个人「出战」
+# 明确不打的：写进看点，但要写明缺阵和原因（用户 12-31 定：不加分，但要说清）
 OUT_STATUSES = {"out", "injured reserve", "suspension", "suspended", "inactive"}
 # 说不准的（每日观察、赛前决定、有伤但可能打）：措辞降成「出战成疑」
 DOUBT_STATUSES = {"day-to-day", "questionable", "doubtful", "probable", "game-time decision"}
 
+# ESPN 伤病原因（details.type）的英文 → 中文。只翻身体部位和常见缘由，
+# 表里没有的一律归成「伤病」，不硬翻。
+INJURY_REASON_CN = {
+    "Knee": "膝伤", "Ankle": "踝伤", "Hamstring": "腿筋", "Foot": "脚伤",
+    "Groin": "腹股沟", "Shoulder": "肩伤", "Achilles": "跟腱", "Hip": "髋部",
+    "Back": "背伤", "Calf": "小腿", "Thumb": "拇指", "Toe": "脚趾",
+    "Wrist": "手腕", "Finger": "手指", "Arm": "手臂", "Thigh": "大腿",
+    "Abdomen": "腹部", "Leg": "腿部", "Lower Leg": "小腿", "Head": "头部",
+    "Pectoral": "胸肌", "Quadriceps": "股四头肌", "Quad": "股四头肌",
+    "Neck": "颈部", "Elbow": "肘部", "Hand": "手部", "Ribs": "肋骨",
+    "Illness": "生病", "Concussion": "脑震荡", "Rest": "轮休",
+    "Not Injury Related": "非伤病原因", "Personal": "个人原因",
+    "Load Management": "负荷管理", "Injury Management": "伤病管理",
+    "Coach's Decision": "教练决定", "Suspension": "停赛",
+    "Health and Safety Protocols": "健康安全协议",
+}
+
+
+def _reason_cn(item):
+    """ESPN 的一条伤病记录 → 中文原因（拿不到就给空串，不瞎写）。"""
+    raw = str(((item.get("details") or {}).get("type")) or "").strip()
+    if not raw:
+        return ""
+    return INJURY_REASON_CN.get(raw) or "伤病"
+
 
 def fetch_injuries():
-    """ESPN 伤病名单 → {(球队英文名, 球员英文名) 规范化: 原始状态}。
+    """ESPN 伤病名单 → {(球队英文名, 球员英文名) 规范化: {"status": 状态, "reason": 中文原因}}。
 
     「明日焦点」写「XX 出战」以前是只看 focus.json 里这个人在哪支队，
     不管他上不上：12-31 火箭 @ 勇士，库里（膝伤）、杜兰特（轮休）都是 Out，
@@ -2048,29 +2073,36 @@ def fetch_injuries():
             athlete = (item.get("athlete") or {}).get("displayName") or ""
             if not team_key or not athlete:
                 continue
-            out[(team_key, normalize_name(athlete))] = str(item.get("status") or "")
+            out[(team_key, normalize_name(athlete))] = {
+                "status": str(item.get("status") or ""),
+                "reason": _reason_cn(item),
+            }
     return out
 
 
 def star_availability(team_en, stars, injuries):
-    """把一支队的焦点球星按伤病名单分成「确定能打」和「出战成疑」。
+    """把一支队的焦点球星按伤病名单分成「确定能打 / 出战成疑 / 缺阵」。
 
-    injuries 为 None（名单拉不到）时两个都空 —— 不写任何出战断言。
+    每项都是展示用的中文名（缺阵与成疑带原因，如「库里（膝伤）」）。
+    injuries 为 None（名单拉不到）时三个都空 —— 不写任何出战断言。
     """
-    playing, doubt = [], []
+    playing, doubt, out = [], [], []
     if injuries is None:
-        return playing, doubt
+        return playing, doubt, out
     team_key = normalize_name(team_en or "")
     for s in stars:
-        st = (injuries.get((team_key, normalize_name(s.get("en") or ""))) or "").strip().lower()
+        rec = injuries.get((team_key, normalize_name(s.get("en") or ""))) or {}
+        st = str(rec.get("status") or "").strip().lower()
+        reason = rec.get("reason") or ""
+        label = f"{s['cn']}（{reason}）" if reason else s["cn"]
         if st in OUT_STATUSES:
-            continue
-        if st in DOUBT_STATUSES or st:
+            out.append(label)
+        elif st in DOUBT_STATUSES or st:
             # 不认识的写法也当不确定，不硬说能打
-            doubt.append(s["cn"])
+            doubt.append(label)
         else:
             playing.append(s["cn"])
-    return playing, doubt
+    return playing, doubt, out
 
 
 def parse_preview(event):
@@ -2174,13 +2206,16 @@ def pick_preview(previews, stars_by_team, injuries=None):
             score += 45                                  # 全美直播 = 联盟自己挑过的场次
         if pv["cup"]:
             score += 20
-        stars, doubt = [], []
+        stars, doubt, out = [], [], []
         for side in ("away", "home"):
-            ok, maybe = star_availability(pv[side]["name_en"], stars_by_team.get(pv[side]["name_en"], []), injuries)
+            ok, maybe, missing = star_availability(pv[side]["name_en"], stars_by_team.get(pv[side]["name_en"], []), injuries)
             stars.extend(ok)
             doubt.extend(maybe)
+            out.extend(missing)
         pv["stars"] = sorted(set(stars))
         pv["stars_doubt"] = sorted(set(doubt))
+        pv["stars_out"] = sorted(set(out))
+        # 缺阵的不加分（用户 12-31 定），成疑的只给一点分
         score += 25 * len(pv["stars"]) + 8 * len(pv["stars_doubt"])
         pv["_score"] = round(score, 1)
         if best_score is None or score > best_score:
@@ -2276,6 +2311,8 @@ def preview_facts(pv):
         facts.append("、".join(pv["stars"]) + " 出战")
     if pv.get("stars_doubt"):
         facts.append("、".join(pv["stars_doubt"]) + " 出战成疑")
+    if pv.get("stars_out"):
+        facts.append("、".join(pv["stars_out"]) + " 缺阵")
     return facts
 
 
@@ -2312,6 +2349,7 @@ def _pick_payload(pv):
         "national": pv["national"],
         "stars": pv.get("stars") or [],
         "stars_doubt": pv.get("stars_doubt") or [],
+        "stars_out": pv.get("stars_out") or [],
         "postseason": bool(pv.get("postseason")),
         "facts": preview_facts(pv),
         "score": pv.get("_score", 0),
