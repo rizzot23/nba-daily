@@ -190,16 +190,13 @@
       "national": [
         "NBA TV"
       ],
-      "stars": [
-        "库里",
-        "杜兰特"
-      ],
+      "stars": [],
       "postseason": false,
       "facts": [
-        "NBA TV 全美直播",
-        "库里、杜兰特 出战"
+        "NBA TV 全美直播"
       ],
-      "score": 165.3
+      "score": 165.3,
+      "stars_doubt": []
     },
     "picks": [
       {
@@ -212,16 +209,13 @@
         "national": [
           "NBA TV"
         ],
-        "stars": [
-          "库里",
-          "杜兰特"
-        ],
+        "stars": [],
         "postseason": false,
         "facts": [
-          "NBA TV 全美直播",
-          "库里、杜兰特 出战"
+          "NBA TV 全美直播"
         ],
-        "score": 165.3
+        "score": 165.3,
+        "stars_doubt": []
       },
       {
         "away": "奇才",

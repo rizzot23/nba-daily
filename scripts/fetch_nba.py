@@ -2005,15 +2005,72 @@ def _win_pct(record):
 
 
 def focus_stars_by_team():
-    """焦点球星按队归组，用于给明天的比赛加权和写看点。"""
+    """焦点球星按队归组，用于给明天的比赛加权和写看点。
+
+    同时留英文名 —— 跟 ESPN 伤病名单比对时要靠它。
+    """
     conf = load_json(FOCUS_FILE)
     out = {}
     for f in conf if isinstance(conf, list) else []:
         team = f.get("team") or ""
         name = f.get("cn") or f.get("en") or ""
+        en = f.get("en") or ""
         if team and name:
-            out.setdefault(team, []).append(name)
+            out.setdefault(team, []).append({"cn": name, "en": en})
     return out
+
+
+INJURY_URL = f"{ESPN_SITE}/injuries"
+# 明确不打的：直接不说这个人「出战」
+OUT_STATUSES = {"out", "injured reserve", "suspension", "suspended", "inactive"}
+# 说不准的（每日观察、赛前决定、有伤但可能打）：措辞降成「出战成疑」
+DOUBT_STATUSES = {"day-to-day", "questionable", "doubtful", "probable", "game-time decision"}
+
+
+def fetch_injuries():
+    """ESPN 伤病名单 → {(球队英文名, 球员英文名) 规范化: 原始状态}。
+
+    「明日焦点」写「XX 出战」以前是只看 focus.json 里这个人在哪支队，
+    不管他上不上：12-31 火箭 @ 勇士，库里（膝伤）、杜兰特（轮休）都是 Out，
+    页面却写着「库里、杜兰特 出战」（用户当天指出）。
+
+    接口失败返回 None —— 没有名单就不写任何「出战」，宁可不提也不猜。
+    """
+    try:
+        data = http_json(INJURY_URL)
+    except Exception as e:
+        print(f"  伤病名单拉取失败（{e}），明天预告不写球员出战")
+        return None
+    out = {}
+    for team in data.get("injuries") or []:
+        team_key = normalize_name(team.get("displayName") or "")
+        for item in team.get("injuries") or []:
+            athlete = (item.get("athlete") or {}).get("displayName") or ""
+            if not team_key or not athlete:
+                continue
+            out[(team_key, normalize_name(athlete))] = str(item.get("status") or "")
+    return out
+
+
+def star_availability(team_en, stars, injuries):
+    """把一支队的焦点球星按伤病名单分成「确定能打」和「出战成疑」。
+
+    injuries 为 None（名单拉不到）时两个都空 —— 不写任何出战断言。
+    """
+    playing, doubt = [], []
+    if injuries is None:
+        return playing, doubt
+    team_key = normalize_name(team_en or "")
+    for s in stars:
+        st = (injuries.get((team_key, normalize_name(s.get("en") or ""))) or "").strip().lower()
+        if st in OUT_STATUSES:
+            continue
+        if st in DOUBT_STATUSES or st:
+            # 不认识的写法也当不确定，不硬说能打
+            doubt.append(s["cn"])
+        else:
+            playing.append(s["cn"])
+    return playing, doubt
 
 
 def parse_preview(event):
@@ -2098,11 +2155,13 @@ def parse_preview(event):
     }
 
 
-def pick_preview(previews, stars_by_team):
+def pick_preview(previews, stars_by_team, injuries=None):
     """从明天的比赛里挑一场最值得看的。
 
     只用来回答「明天看哪场」，所以权重给「够不够分量」而不是「够不够胶着」——
     明天的胜负还没发生，没法算胶着。
+
+    injuries 是 fetch_injuries() 的结果：挂免战牌的球星既不加分也不写进看点。
     """
     best, best_score = None, None
     for pv in previews:
@@ -2115,11 +2174,14 @@ def pick_preview(previews, stars_by_team):
             score += 45                                  # 全美直播 = 联盟自己挑过的场次
         if pv["cup"]:
             score += 20
-        stars = []
+        stars, doubt = [], []
         for side in ("away", "home"):
-            stars.extend(stars_by_team.get(pv[side]["name_en"], []))
+            ok, maybe = star_availability(pv[side]["name_en"], stars_by_team.get(pv[side]["name_en"], []), injuries)
+            stars.extend(ok)
+            doubt.extend(maybe)
         pv["stars"] = sorted(set(stars))
-        score += 25 * len(pv["stars"])
+        pv["stars_doubt"] = sorted(set(doubt))
+        score += 25 * len(pv["stars"]) + 8 * len(pv["stars_doubt"])
         pv["_score"] = round(score, 1)
         if best_score is None or score > best_score:
             best, best_score = pv, score
@@ -2210,8 +2272,10 @@ def preview_facts(pv):
             elif min(pa, ph) >= 0.55:
                 facts.append(f"两边都赢得多（{recs}）")
 
-    if pv["stars"]:
+    if pv.get("stars"):
         facts.append("、".join(pv["stars"]) + " 出战")
+    if pv.get("stars_doubt"):
+        facts.append("、".join(pv["stars_doubt"]) + " 出战成疑")
     return facts
 
 
@@ -2246,7 +2310,8 @@ def _pick_payload(pv):
         "bj_date": date_cn(bj.date()) if bj else "",
         "bj_time": bj.strftime("%H:%M") if bj else "",
         "national": pv["national"],
-        "stars": pv["stars"],
+        "stars": pv.get("stars") or [],
+        "stars_doubt": pv.get("stars_doubt") or [],
         "postseason": bool(pv.get("postseason")),
         "facts": preview_facts(pv),
         "score": pv.get("_score", 0),
@@ -2262,6 +2327,7 @@ def build_tomorrow(game_date):
     """
     notes = load_idle_notes()
     stars_by_team = focus_stars_by_team()
+    injuries = fetch_injuries()     # None = 名单没拉到，下面就不写球员出战
 
     for i in range(1, LOOKAHEAD_DAYS + 1):
         day = game_date + timedelta(days=i)
@@ -2274,7 +2340,7 @@ def build_tomorrow(game_date):
         if not previews:
             continue
 
-        pick = pick_preview(previews, stars_by_team)   # 顺带把每场的 _score 算出来
+        pick = pick_preview(previews, stars_by_team, injuries)   # 顺带把每场的 _score 算出来
         picks = pick_previews(previews)
         info = {
             "date": str(day),
