@@ -4,8 +4,15 @@
   <link>https://nba.20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Fri, 01 Jan 2027 01:37:20 GMT</lastBuildDate>
+  <lastBuildDate>Fri, 01 Jan 2027 06:51:41 GMT</lastBuildDate>
   <atom:link href="https://nba.20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>热火 109-114 雷霆</title>
+      <link>https://nba.20120122.xyz/report/2026-12-31.html</link>
+      <guid isPermaLink="true">https://nba.20120122.xyz/report/2026-12-31.html</guid>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+      <description>今天 9 场，最胶着的是热火 109-114 雷霆：交替领先 23 次，打平 11 次，直到终场分差都没超过 5 分。</description>
+    </item>
     <item>
       <title>被放倒之后，没人站出来</title>
       <link>https://nba.20120122.xyz/digest/028.html</link>
@@ -138,12 +145,5 @@
       <guid isPermaLink="true">https://nba.20120122.xyz/english/033.html</guid>
       <pubDate>Fri, 25 Dec 2026 00:00:00 GMT</pubDate>
       <description>dismantle 在篮球语境里是指把对手的防线或体系拆解到崩溃，也就是大比分击溃对手。</description>
-    </item>
-    <item>
-      <title>库里带伤硬扛，勇士仍难止颓</title>
-      <link>https://nba.20120122.xyz/digest/023.html</link>
-      <guid isPermaLink="true">https://nba.20120122.xyz/digest/023.html</guid>
-      <pubDate>Fri, 25 Dec 2026 00:00:00 GMT</pubDate>
-      <description>库里右肘肿胀仍出战，勇士不敌快船，伤情与球队困境交织。</description>
     </item>
 </channel></rss>
