@@ -270,6 +270,26 @@ def published_at(a: dict) -> str:
     return f"{d} {hh:02d}:{mm:02d}"
 
 
+def shown_date(a: dict) -> str:
+    """列表/卡片上露出来的那个「稿件日期」，全站同一个口径。
+
+    2027-01-01 用户指出首页不统一：卡片上的每日篮球英语写 2026-12-31，
+    正下方「最近更新」同一篇写 2027-01-01。原因是卡片/栏目页走 list_label
+    （英语=北京比赛日，12-30 那场球算 12-31），而最近更新走 published_at
+    （真实出稿时刻，这期 1-1 09:37 才出）。英语早档出稿日期永远比比赛日
+    晚一天，两处就一直差一天。
+
+    现在统一成 list_label 的主日期：
+      · 战报 → 北京比赛日；文摘 → 北京出稿日；英语 → 北京比赛日（休赛期/词库期是北京当日）
+      · 留洋例外：list_label 是比赛周区间（11-23 — 11-29），取区间右端
+        —— 否则最新一期留洋顶在最前却写着 11-23，看着比下面的 12-05 还旧。
+    排序仍用 published_at（真实出稿时刻），这里只管显示。
+    """
+    if a.get("kind") == "ncaa":
+        return published_at(a)[:10]
+    return list_label(a)[0] or published_at(a)[:10]
+
+
 def beijing_label(label: str, us_date: str) -> str:
     """把「美国比赛日」的日期标签换成北京时间。
 
@@ -1598,12 +1618,11 @@ def write_home(out: Path, groups: dict[str, list[dict]], base: str = "") -> None
         rows: list[str] = []
         for a in picked:
             c = COL[a["kind"]]
-            # 日期一律用「北京出稿日」= 排序键的日期部分。留洋的 list_label 是比赛周区间
-            # （11-30 — 12-04），排在最前却写着 11-30，看着比下面的 12-05 还旧，自相矛盾。
+            # 日期口径和栏目页/首页卡片统一，见 shown_date()；排序另按 published_at。
             rows.append(
                 f'<li><a href="{a["url"]}">'
                 f'<span class="meta">'
-                f'<span class="date">{esc(published_at(a)[:10])}</span>'
+                f'<span class="date">{esc(shown_date(a))}</span>'
                 f'<span class="tag" style="color:{c["color"]}">{esc(c["short"])}</span>'
                 f'</span>'
                 f'<span class="ttl">{home_list_title(a)}</span>'
@@ -1617,7 +1636,7 @@ def write_home(out: Path, groups: dict[str, list[dict]], base: str = "") -> None
         # 只有这么点东西。链接直接进栏目归档（根目录页面，相对路径通用）。
         older = ""
         if has_older and no == total_pages and picked:
-            last_day = esc(published_at(picked[-1])[:10])
+            last_day = esc(shown_date(picked[-1]))
             older = (
                 f'<p class="recent-more">再往前到 {last_day}，更早的稿件按栏目看：'
                 f'<a href="report/index.html">战报</a> · '
