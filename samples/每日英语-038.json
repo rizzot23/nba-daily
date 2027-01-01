@@ -1,0 +1,124 @@
+{
+  "no": 38,
+  "date": "2026-12-30",
+  "date_label": "2026 年 12 月 30 日比赛日",
+  "word": "sit out",
+  "title": "明明在名单上，这场却不打",
+  "summary": "sit out 不只是“坐在外面”，NBA 里特指这场球不打——可能是伤停，也可能是主动轮休。",
+  "context_lead": "节礼日之后的赛程一挤，各队伤情和轮休的消息满天飞。今天凯尔特人主场之外的芝加哥照样赢球，13 连胜；太阳在主场靠最后 51 秒两记三分顶住 76 人；勇士和火箭打到最后一秒才分出 1 分。",
+  "context_bullets": [
+    "凯尔特人 115-100 击败公牛，拿到常规赛 13 连胜，普里查德替补 27 分。",
+    "太阳 123-117 压住 76 人，布克 36 分，迈尔斯·布里奇斯赛季新高 33 分；最后 51 秒 Colin Gillespie 的三分让太阳 118-117 反超。",
+    "勇士 106-105 险胜火箭，波杰姆斯基 26 分、6 记三分，之后因左髋问题提前离场。",
+    "活塞 115-97 送给鹈鹕 9 连败，以赛亚·乔 20 分。"
+  ],
+  "context_close": "但今天最显眼的不是谁得分，而是谁没上场——76 人那边，詹姆斯在自己 42 岁生日这天没打。",
+  "quote": "Colin Gillespie and Devin Booker made 3-pointers in the final minute to lift the Phoenix Suns past Philadelphia, 123-117 on Wednesday night with LeBron James sitting out for the 76ers on his 42nd birthday.",
+  "quote_source": "ESPN / AP，太阳 vs 76人赛后稿（2026-12-30）",
+  "other_quotes": [
+    {
+      "en": "Rockets star Kevin Durant sat out against his former team to rest",
+      "cn": "火箭球星 杜兰特 轮休，缺阵对阵老东家的这场球"
+    },
+    {
+      "en": "Wizards forward Kyshawn George (right groin) sat for the third straight game.",
+      "cn": "奇才前锋凯肖恩·乔治（右腹股沟）连续第三场没打"
+    },
+    {
+      "en": "Joel Embiid (ankle) also was inactive for Philadelphia.",
+      "cn": "恩比德（脚踝）同样没有为 76 人上阵"
+    }
+  ],
+  "meaning": "**sit out** = （一场比赛或一段时间）不打、缺阵。常见搭配：sit out a game / sit out the season / sit out practice；也可以只用一个 sit（sat for the third straight game）。",
+  "contrast_intro": "它跟 miss、sit 这几个词长得像，但语气不一样。",
+  "contrast": [
+    {
+      "usage": "sit out（+ 比赛/赛季）",
+      "cn": "主动选择不打，常是轮休、谨慎处理、或者伤病干脆歇着",
+      "example": "Quickley sat out Tuesday's game with a sprained finger. 奎克利因为手指扭伤，周二那场没打。"
+    },
+    {
+      "usage": "miss（+ 比赛）",
+      "cn": "更中性，偏“因伤因病被动缺席”，没票也要错过哨声",
+      "example": "Curry missed his second straight game with a bone bruise. 库里因为膝盖骨挫伤，连续第二场缺席。"
+    },
+    {
+      "usage": "sit（不带 out）",
+      "cn": "常指教练不让上、坐板凳；也可泛指缺阵",
+      "example": "He sat the whole fourth quarter. 整个第四节他都坐在板凳上。"
+    }
+  ],
+  "extra": [
+    "伤情报告里的几种写法：out、inactive、not with team、sitting out，各有侧重，但核心都是“这场不上”。",
+    "sit out 后面接的是“事情”，不是“人”：sit out the game / sit out the road trip；不要写成 sit out him。",
+    "日常里也能用：sit this one out 意思是“这轮我不参与”。"
+  ],
+  "why_title": "为什么不用 miss",
+  "why": [
+    "miss a game 只是“缺席”这个事实，用不用都能说；sit out 自带画面——人还在名单里，但这场选择不打。",
+    "轮休、脚踝、腹股沟，今天素材里这三种情况都用 sit out/sit 来表达，说明它最贴比赛语境。",
+    "标题里“明明在名单上”正好点出 sit out 的那层主动意味，比一个干巴巴的“缺席”更有信息。"
+  ],
+  "examples": [
+    {
+      "tag": "赛场",
+      "en": "James sat out on his 42nd birthday, resting his back after a triple-double the night before. 詹姆斯 42 岁生日这天没打，前一晚刚拿三双，这场给背部放个假。",
+      "cn": "描述轮休的真实用法"
+    },
+    {
+      "tag": "日常",
+      "en": "I'm going to sit this round out and let you guys play. 这一轮我不上了，你们玩。",
+      "cn": "sit out 也能用在牌桌、游戏、讨论里"
+    },
+    {
+      "tag": "易混",
+      "en": "With a 20-point lead, they sat back and let the clock run. 领先 20 分以后他们就收着打，让时间自己走。",
+      "cn": "sit back 是“放松地等着看”，跟 sit out 完全不是一回事"
+    }
+  ],
+  "takeaway": "**sit out = 这场我不打；是伤是休，看上下文。**",
+  "closing": "明天见。",
+  "source_note": "原句引自 2026-12-30 ESPN / AP 赛后报道，仅作语言讲解引用，出处已标明；中文讲解、译文与例句均为原创。",
+  "disclaimer": "本文内容基于公开赛事资料独立撰写，与 NBA 及任何转播平台无关联。",
+  "generated_at": "2027-01-01T09:37:20+08:00",
+  "_words_history": [
+    "每日英语-001 hold off（2026-11-07）",
+    "每日英语-002 snap（2026-11-11）",
+    "每日英语-003 shy of（2026-11-13）",
+    "每日英语-004 seal（2026-11-18）",
+    "每日英语-005 squander（2026-11-22）",
+    "每日英语-006 clinch（2026-11-24）",
+    "每日英语-007 for good（2026-12-01）",
+    "每日英语-008 coast to（2026-12-02）",
+    "每日英语-009 tune up（2026-12-03）",
+    "每日英语-010 spoil（2026-12-04）",
+    "每日英语-011 run into（2026-12-05）",
+    "每日英语-012 down the stretch（2026-12-06）",
+    "每日英语-013 alley-oop（2026-12-07）",
+    "每日英语-014 pick-and-roll（2026-12-08）",
+    "每日英语-015 claw back（2026-12-07）",
+    "每日英语-016 let on（2026-12-08）",
+    "每日英语-017 squeak past（2026-12-10）",
+    "每日英语-018 dagger（2026-12-12）",
+    "每日英语-019 settle for（2026-12-11）",
+    "每日英语-020 go-ahead（2026-12-12）",
+    "每日英语-021 turnover（2026-12-13）",
+    "每日英语-022 at the buzzer（2026-12-14）",
+    "每日英语-023 skid（2026-12-15）",
+    "每日英语-024 humble（2026-12-16）",
+    "每日英语-025 rally（2026-12-17）",
+    "每日英语-026 wire-to-wire（2026-12-18）",
+    "每日英语-027 short-handed（2026-12-19）",
+    "每日英语-028 ice the win（2026-12-20）",
+    "每日英语-029 grind out（2026-12-21）",
+    "每日英语-030 match（2026-12-22）",
+    "每日英语-031 put away（2026-12-23）",
+    "每日英语-032 double-double（2026-12-26）",
+    "每日英语-033 dismantle（2026-12-25）",
+    "每日英语-034 keep at bay（2026-12-26）",
+    "每日英语-035 reeling（2026-12-27）",
+    "每日英语-036 come up empty（2026-12-28）",
+    "每日英语-037 hang on（2026-12-29）",
+    "038 sit out（2026-12-30）"
+  ]
+}
