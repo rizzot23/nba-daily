@@ -4,7 +4,7 @@
   <link>https://nba.20120122.xyz/</link>
   <description>战报、每日篮球英语、中国球员留洋追踪</description>
   <language>zh-CN</language>
-  <lastBuildDate>Sat, 02 Jan 2027 06:08:29 GMT</lastBuildDate>
+  <lastBuildDate>Sat, 02 Jan 2027 15:16:18 GMT</lastBuildDate>
   <atom:link href="https://nba.20120122.xyz/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>库里和科尔被绕过的交易</title>
@@ -26,6 +26,13 @@
       <guid isPermaLink="true">https://nba.20120122.xyz/digest/029.html</guid>
       <pubDate>Fri, 01 Jan 2027 00:00:00 GMT</pubDate>
       <description>Windhorst 列出决定 2027 年 NBA 走势的七个大问题。</description>
+    </item>
+    <item>
+      <title>中国球员留洋周报 · 2026 年 12 月 30 日 — 1 月 1 日</title>
+      <link>https://nba.20120122.xyz/ncaa/2026-12-30_2027-01-01.html</link>
+      <guid isPermaLink="true">https://nba.20120122.xyz/ncaa/2026-12-30_2027-01-01.html</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 GMT</pubDate>
+      <description>19 人 · 7 场比赛</description>
     </item>
     <item>
       <title>热火 109-114 雷霆</title>
@@ -138,12 +145,5 @@
       <guid isPermaLink="true">https://nba.20120122.xyz/report/2026-12-26.html</guid>
       <pubDate>Sat, 26 Dec 2026 00:00:00 GMT</pubDate>
       <description>今天 8 场，最胶着的是黄蜂 111-107 老鹰：交替领先 21 次，打平 10 次，直到终场分差都没超过 5 分。</description>
-    </item>
-    <item>
-      <title>把对手挡在门外</title>
-      <link>https://nba.20120122.xyz/english/034.html</link>
-      <guid isPermaLink="true">https://nba.20120122.xyz/english/034.html</guid>
-      <pubDate>Sat, 26 Dec 2026 00:00:00 GMT</pubDate>
-      <description>「keep/hold sb at bay」就是把对手挡在外线，不让他靠近得势；日常也能说「挡开压力、把坏情绪压住」。</description>
     </item>
 </channel></rss>
